@@ -41,7 +41,9 @@ For a new checkout, run `git clone -b dev https://github.com/Stempyx3D/bsscomb.g
 
 ## Implementation order
 
-Check [progress](PROGRESS.md) and the current dev tip. [M0](milestones/M0.md) shipped in PR #4. Start M1 on feature/hive-core from updated dev after the workspace setup lands. Preserve the archive. Implement typed data and import boundaries before the editor and full matcher. Use [release gates](ROADMAP.md) for the sequence.
+Check [progress](PROGRESS.md) and the current dev tip. [M0](milestones/M0.md) shipped in PR #4. [M1](milestones/M1.md) introduces the archive catalog and import previews. Use [release gates](ROADMAP.md) for the sequence.
+
+Run `corepack pnpm catalog` from the root to regenerate the three tracked data files from the frozen archive. Review the diff before committing. Run `node scripts/catalog.mjs --check` for read-only verification. The regular test command runs that comparison, Vitest and V8 coverage with a 95% line minimum per package source file. See `coverage/coverage-summary.json` for individual results.
 
 ## Regression checks for the archived data
 

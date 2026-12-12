@@ -1,0 +1,11 @@
+{
+  "name": "@bsscomb/hive-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@bsscomb/shared": "workspace:*",
+    "@bsscomb/game-data": "workspace:*"
+  }
+}

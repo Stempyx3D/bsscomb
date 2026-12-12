@@ -10,5 +10,11 @@
     "noEmit": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["apps/web/src", "playwright.config.ts", "smoke"]
+  "include": [
+    "apps/web/src",
+    "packages",
+    "vitest.config.ts",
+    "playwright.config.ts",
+    "smoke"
+  ]
 }
