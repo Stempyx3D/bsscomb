@@ -21,3 +21,13 @@ Maintain dated template records for mixed, blue, red and white builds by progres
 Keep the default flow local. Before using a hosted provider, show the provider and fields to be sent. Exclude save names, unrelated builds and credentials. Treat imported strings as data. Accept only structured suggestions with recognized IDs. Discard stale, malformed or invalid plans. Never execute generated code.
 
 Test denied consent, unavailable provider, invented combo, an attempted locked-bee replacement and a changed draft during a request. Each case must preserve the original draft and allow offline use. Applying a verified preview requires player confirmation and supports undo.
+
+## Personalization and cost
+
+Offer chat and forms with Quick, Detailed, Beginner, Expert and Critical styles. Derive a provisional stage from slots, levels, gifted progress, quests, equipment, amulets, SSA, tools, mythics and objectives. Check active play, macro support or available resources only where relevant. Ask about missing essentials, explain the inference and accept corrections.
+
+Keep editable facts, rejected proposals and goals separate from conversations for each profile. Support independent deletion and opt-out. Offer weighted goals and a roadmap of equipment, gifting, mutations and transition checkpoints. Recalculate after profile changes. Recommendations include priority, confidence, sources, tradeoffs and Preview, Alternative, Reject and Explain controls.
+
+Permit typed read, highlight, compare, calculate, solve and propose-build operations only. Validate arguments and results. A response never authorizes an edit. Prefer local calculations, [retrieval](KNOWLEDGE_BASE.md) and deterministic advice. Quota exhaustion returns those options. Scope private caches to profile, revision, consent and catalog. Invalidate on deletion.
+
+Keep adapters replaceable for hosted, user-key and later local inference. Evaluate Workers AI first against a fixed set of sourced questions. Compare factual support, refusals on unknowns, valid suggestions, latency and spend. Gate deployment on [security and audience review](SECURITY.md).

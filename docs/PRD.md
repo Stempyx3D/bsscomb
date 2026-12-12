@@ -1,6 +1,6 @@
 # Hive planner requirements
 
-Draft for review. Start with the [development plan](DEVELOPMENT.md) for milestones and regression data. The [prototype](../materials/Honeycomb-Night.html) preserves the previous editor. The sections below describe intended behavior.
+Approved scope under [Q1–Q106](DECISIONS.md). Start with the [development plan](DEVELOPMENT.md) for milestones and regression data. The [prototype](../materials/Honeycomb-Night.html) preserves the previous editor. The sections below describe intended behavior.
 
 ## First usable release
 
@@ -16,9 +16,13 @@ A player can recreate a hive, see which patterns match and compare a new layout 
 
 Verify the controls at 360 and 1366 CSS pixels wide. No dialog may hide its confirmation controls or require horizontal page scrolling. After initial loading, verify the editor and matcher with networking disabled.
 
+The v0.1 acceptance run also requires multiple tabs, Standard and Sandbox, optional level, gifted status, mutation and lock controls, local roster-preserving search, step previews, snapshots, named versions, PNG and SVG export and installable offline reopen. Verify comparison of changed attributes, positions, species counts and supported bonuses. Unknown bonuses stay unknown. Use English strings behind translation keys. No account prompt may block this path.
+
+Accept mixed, blue, red, white, attack, puffshroom, support and custom builds. A new guest can edit an empty hive immediately. Use a guest profile locally until multi-profile controls arrive. Detailed equipment and inventory editors arrive in M10. See [milestone gates](ROADMAP.md).
+
 ## Follow-up releases
 
-1. Add the [placement solver](HIVE_ENGINE.md) with pinned slots, required bees, a replacement budget and preview. Test the six-combo fixture before introducing AI.
+1. Extend the [placement solver](SOLVER.md) with approved replacements, priorities and resource budgets. Test the six-combo fixture before introducing AI.
 2. Add the [assistant](AI_ASSISTANT.md) with player context and optional online explanations. A player can decline online processing and still calculate layouts.
 
 ## Boundaries and decisions
