@@ -1,10 +1,10 @@
 # Release gates
 
-See [M0 verification](milestones/M0.md) for the initial shell and screenshots. Track progress by adding the PR and verification result when each gate passes. Deliver small testable slices. Prototype comparison can run alongside M0 and M1.
+See [current progress](PROGRESS.md) and [M0 verification](milestones/M0.md) for the initial shell and screenshots. Track progress by adding the PR and verification result when each gate passes. Deliver small testable slices. Prototype comparison can run alongside M0 and M1.
 
 | Stage | Exit evidence |
 |---|---|
-| M0 | Fresh checkout installs reproducibly, shows an app shell and runs CI. See [task](M0.md). |
+| M0 | Merged via [#4](https://github.com/Stempyx3D/bsscomb/pull/4). See [verification](milestones/M0.md) for the shell and smoke tests. |
 | M1 | Catalog audit, provenance and typed coordinates, identity and import adapters pass archived fixtures. |
 | M2 | Owner-approved interactive design and documented responsive component states. |
 | M3 | SVG board supports keyboard, drag and tap placement and reversible swaps. |
