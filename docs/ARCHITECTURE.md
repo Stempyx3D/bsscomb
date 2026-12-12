@@ -1,6 +1,6 @@
-# Proposed architecture
+# Architecture
 
-Status is draft. The first milestone delivers a tested TypeScript library. The UI framework, hosting and AI provider remain replaceable.
+M0 bootstraps a pnpm workspace. M1 starts the typed core. Selected stack under Q75–Q90. Separate adapters keep the local planner usable without a server.
 
 ## Components
 
@@ -18,6 +18,12 @@ Parse incoming JSON as data. Validate version, dimensions, codes and uniqueness 
 
 Local saves belong to one browser origin and profile. Provide an export reminder when moving from the standalone HTML to a hosted app. Bundle catalog and permitted assets locally. Cache a consistent version of the app for offline reopen and test that an interrupted update preserves the previous version.
 
-## First implementation PR
+## Dependency direction
 
-Branch from dev as feature/hive-core. Add a reproducible install, type checking and fixture tests with documented commands. Run the [snapshot checks](DEVELOPMENT.md) without a browser. Add CI for both dev and main pull requests once commands exist. Introduce a backend only if measured search limits or hosted model credentials require one.
+- apps/web composes React, Vite, Tailwind, shadcn/ui, Radix, Lucide and Motion. Use custom SVG for the board. Zustand holds tab state, Immer captures reversible edits and TanStack Query caches remote reads. Dexie is the durable local source.
+- packages/hive-core consumes validated game-data and owns the matcher. hive-solver and hive-stats depend on core. Core imports no React, storage or AI code. Keep interchange schemas in shared and validate untrusted boundaries with Zod.
+- packages/storage persists revisions and outbox together. sync passes revisions through a transport. packages/ui owns accessible controls. knowledge and ai-assistant consume typed facts and return proposals only.
+- apps/api uses Hono on Cloudflare Workers for quotas, remote inference and privileged operations. Supabase provides Postgres, authentication and row policies. No privileged key in the PWA. Deploy static assets through Cloudflare. No heavy solver workloads in request handlers.
+- Add Rust/WASM only if [measurements](TESTING.md) justify migration. Consider services/optimizer with Python CP-SAT for bounded, explicitly requested remote jobs. Both return the same plan schema and require local validation.
+
+Create workspace packages when consumed. Check boundaries in CI. Workbox preloads the matching shell and permitted resources. Keep updates waiting while edits are pending. Save, confirm activation, migrate and test the new version before evicting the last recoverable data. Never cache authenticated responses in shared asset caches.
