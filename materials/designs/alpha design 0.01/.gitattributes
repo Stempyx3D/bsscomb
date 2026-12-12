@@ -1,0 +1,2 @@
+# Preserve the frozen snapshot byte for byte across platforms.
+bsscomb-alpha-design-0.01.html -text !eol
