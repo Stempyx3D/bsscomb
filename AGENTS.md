@@ -1,20 +1,16 @@
 # Working on bsscomb
 
-## Branches
+Read [docs](docs/README.md), the [roadmap](docs/ROADMAP.md), [audit](docs/AUDIT.md) and relevant [decisions](docs/DECISIONS.md). Begin implementation with [M0](docs/M0.md). Planning documents describe target behavior. Check what actually exists before running commands.
 
-- Use `dev` for integration and as the base for new work. Check the current branch and working tree before editing.
-- For independent changes, branch from an up-to-date `dev` using `feature/<topic>`, `fix/<topic>` or `docs/<topic>`. Target `dev` in pull requests.
-- Reserve `main` for tested releases promoted from `dev`. Do not push routine work to `main`. GitHub may suggest it as the default PR target.
-- Keep unrelated changes intact. Never store API keys, personal exports or local databases in Git.
+## Authorized workflow
 
-## Project context
+- Check status, branch, upstream and local instructions. Preserve unrelated work. Start from updated dev on a focused feature/, fix/, docs/, refactor/ or test/ branch. Never push directly to protected branches.
+- Within assigned scope, implement, install necessary project dependencies, test, correct issues, update documentation, commit, push and open a PR targeting dev. Review the actual diff, base, head SHA, comments and checks.
+- Squash-merge into dev only under the owner's applicable authorization after all applicable checks pass, no unresolved issues remain and GitHub permits the merge. Recheck if the head changes. No CI on a docs-only change calls for manual verification. Missing applicable implementation checks are a blocker. Report the PR and verified resulting commit.
+- Never merge into main without explicit owner confirmation for that release. Never bypass branch protection. Obtain permission before changing security settings, spending money or performing destructive production operations. Discuss changes to confirmed architecture first. These instructions grant no credentials or extra permissions.
 
-Read [the development plan](docs/DEVELOPMENT.md) before starting a milestone. The HTML file in `materials/` is a frozen reference for the migration. Build new application code outside that folder.
+## Engineering rules
 
-## Engineering checks
+Keep materials/ frozen. Keep the deterministic core independent of UI, services and AI. Validate imports and solver results before mutating drafts. Preserve roster identities, locks and JSON compatibility. Snapshot before migrations and optimization. External processing needs opt-in. Never commit credentials, private exports or databases.
 
-- Preserve existing JSON imports. Make migrations reversible and reject invalid files before changing the active draft.
-- Keep hive rules independent from rendering and AI providers. Validate every proposed arrangement with the same deterministic matcher used by the editor.
-- For placement changes, test count preservation, coordinates, duplicates, event uniqueness, overlap and impossible constraints. Show replacements before applying them.
-- Keep the planner usable without credentials or network access. Send only the required data to optional external providers after user opt-in.
-- Run relevant tests and build checks. Report commands, results, remaining risks and any checks you could not run. Update docs when adding commands or changing behavior.
+Test relevant behavior and [budgets](docs/TESTING.md). Document new commands, assumptions and migration paths. Report results, skipped checks and remaining risks. Do not claim live mechanics, asset clearance or completed milestones without evidence.
