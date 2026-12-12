@@ -5,7 +5,7 @@ See [current progress](PROGRESS.md) and [M0 verification](milestones/M0.md) for 
 | Stage | Exit evidence |
 |---|---|
 | M0 | Merged via [#4](https://github.com/Stempyx3D/bsscomb/pull/4). See [verification](milestones/M0.md) for the shell and smoke tests. |
-| M1 | Catalog audit, provenance and typed coordinates, identity and import adapters pass archived fixtures. |
+| M1 | Catalog audit, provenance and typed coordinates, identity and import adapters pass archived fixtures. [Local evidence, pending review](milestones/M1.md). |
 | M2 | Owner-approved interactive design and documented responsive component states. |
 | M3 | SVG board supports keyboard, drag and tap placement and reversible swaps. |
 | M4 | Matcher passes fixture and overlap checks with selectable outlines and status reasons. |
