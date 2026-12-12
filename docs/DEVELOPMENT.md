@@ -4,7 +4,32 @@ bsscomb helps Bee Swarm Simulator players plan hives, compare combinations and u
 
 ## Getting started
 
-Open [Honeycomb Night](../materials/Honeycomb-Night.html) locally in a browser. The standalone prototype needs no installation. Use **Builds** to switch presets and **Import** to load a JSON file. Download a library backup before switching browser profiles or moving files. The repository has no application build commands yet.
+Use Node.js 24.12.0 from `.node-version`. Its bundled Corepack reads the pnpm 10.33.0 pin from package.json. Run these commands from the repository root. In Windows PowerShell use `corepack.cmd` if script execution is restricted.
+
+```sh
+corepack pnpm install --frozen-lockfile
+corepack pnpm dev
+```
+
+Open the Vite URL. Press Tab to focus the help question and Enter to toggle the answer. Stop the server with Ctrl+C. The shell needs no accounts, environment variables or network services.
+
+## Verification
+
+```sh
+corepack pnpm exec playwright install chromium --only-shell
+corepack pnpm format:check
+corepack pnpm lint
+corepack pnpm typecheck
+corepack pnpm test
+corepack pnpm build
+corepack pnpm test:smoke
+```
+
+On Linux runners add `--with-deps` to the browser installation. Repeat installation after Playwright upgrades if the executable is missing. If the frozen install fails, verify the Node and pnpm pins and that both manifests match the committed lockfile. Run the build again after edits. Smoke tests serve `apps/web/dist` on loopback port 4173 and require the port to be free. Find screenshots under `test-results/`.
+
+## Archived prototype
+
+Open [Honeycomb Night](../materials/Honeycomb-Night.html) locally in a browser. The standalone prototype needs no installation. Use **Builds** to switch presets and **Import** to load a JSON file. Download a library backup before switching browser profiles or moving files.
 
 For a new checkout, run `git clone -b dev https://github.com/Stempyx3D/bsscomb.git`. Create topic branches from `dev` and return them to `dev` by pull request. Promote stable releases from `dev` to `main` after review, test and build checks, a browser smoke test, and a save compatibility check.
 

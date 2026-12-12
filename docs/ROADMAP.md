@@ -1,6 +1,6 @@
 # Release gates
 
-All milestones are planned. Track progress by adding the PR and verification result when each gate passes. Deliver small testable slices. Prototype comparison can run alongside M0 and M1.
+See [M0 verification](milestones/M0.md) for the initial shell and screenshots. Track progress by adding the PR and verification result when each gate passes. Deliver small testable slices. Prototype comparison can run alongside M0 and M1.
 
 | Stage | Exit evidence |
 |---|---|
