@@ -13,6 +13,12 @@ corepack pnpm dev
 
 Open the Vite URL. Press Tab to focus the help question and Enter to toggle the answer. Stop the server with Ctrl+C. The shell needs no accounts, environment variables or network services.
 
+## Workspace
+
+Open the repository root in VS Code. Install the recommended extensions and choose **Use Workspace Version** if prompted for TypeScript. The repository points at the pinned local SDK. An explicit save formats JS and TS (including JSX and TSX) with Prettier and applies ESLint fixes. JSON, JSONC, CSS, HTML and YAML get formatting without lint fixes. Markdown preserves intentional trailing spaces. Treat materials as read-only.
+
+Git checks out text as LF, including the archived HTML, and preserves binary screenshots. Prettier keeps existing line endings to avoid rewriting older Windows working trees. Existing checkouts can retain CRLF until files are checked out again. For byte-level archive verification use a fresh checkout or hash the committed blob. Never reset local work to fix line endings. Keep personal Codex configuration and other local editor files out of commits.
+
 ## Verification
 
 ```sh
@@ -35,7 +41,7 @@ For a new checkout, run `git clone -b dev https://github.com/Stempyx3D/bsscomb.g
 
 ## Implementation order
 
-Start with [M0](M0.md) on feature/project-bootstrap. After merge, create feature/hive-core from updated dev for M1. Preserve the archive. Implement typed data and import boundaries before the editor and full matcher. Use [release gates](ROADMAP.md) for the sequence.
+Check [progress](PROGRESS.md) and the current dev tip. [M0](milestones/M0.md) shipped in PR #4. Start M1 on feature/hive-core from updated dev after the workspace setup lands. Preserve the archive. Implement typed data and import boundaries before the editor and full matcher. Use [release gates](ROADMAP.md) for the sequence.
 
 ## Regression checks for the archived data
 
@@ -45,6 +51,13 @@ Start with [M0](M0.md) on feature/project-bootstrap. After merge, create feature
 - The five starters in order have 4, 4, 5, 6 and 0 matches. The six-combo preset includes Battle Momentum, Blue Team Go!, Emboldening Song, Hyper Pop, The Infants and Unexpected Surprise.
 - Round-trip version 1 JSON with the original case-sensitive species codes and hyphen for empty slots. Import version 2 library backups with draft and builds. Handle repeated imports, an unknown species, duplicate event bees, storage denial and malformed JSON without losing data.
 - These are snapshot tests. Verify new live-game rules separately and record evidence before updating fixtures.
+
+## Independent review
+
+1. The implementer opens a PR to dev and supplies the base and head SHAs, changed paths, local results, limitations and relevant screenshots. Use the [PR checklist](../.github/pull_request_template.md) manually if GitHub does not prefill it.
+2. A separate reviewer starts with a fresh context. Read AGENTS.md, the relevant decisions and acceptance criteria. Check the actual diff against the current base before reading the implementation summary. Inspect changed behavior, boundary cases, data loss, credentials, accessibility and test gaps as relevant. Reproduce the highest-risk behavior independently. For workspace changes verify a clean checkout, extension IDs, ignored files, line endings and the archive digest.
+3. Record the reviewed base and head, checks performed, findings with file locations, untested risks and a verdict in the PR or linked handoff. Use a comment if the same GitHub account authored the change. Do not self-approve or invent independent evidence. Return defects to the implementer for fixes and regression tests where practical.
+4. The coordinator verifies the current head, effective base diff, review threads, comments and Verify / web results. Rerun review after a new head or changed base diff. Wait for missing or pending checks. Only squash into dev once the review is clear and all applicable checks pass. Stop on conflicts or missing permissions. Never bypass protections. Verify the merge SHA on dev. A release into main always needs explicit owner confirmation.
 
 ## Delivery
 

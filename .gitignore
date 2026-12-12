@@ -1,3 +1,9 @@
+# Local tools and personal workspace files
+/.codex/config.toml
+/.vscode/*
+!/.vscode/settings.json
+!/.vscode/extensions.json
+
 # Logs
 logs
 *.log

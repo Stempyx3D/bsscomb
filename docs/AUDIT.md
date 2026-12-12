@@ -22,7 +22,7 @@ Against the [prototype digest](../materials/README.md), a separate Python calcul
 
 ## Remaining gates
 
-- M0 can start. No additional product decision blocks scaffolding. The current branch has no app CI. Verify required jobs run before relying on them. Changing rulesets needs separate approval.
+- At the time of this audit, scaffolding was ready to start and application CI was pending. [M0 verification](milestones/M0.md) now covers the shell and PR checks. See [current progress](PROGRESS.md) for the next task. Changing rulesets needs separate approval.
 - M1 and M8 must verify game data and permission to publish assets. Avoid new distribution of unverified assets. Owner selects the M2 prototype before production UI.
 - Before enforcing performance budgets, baseline actual devices. Treat solver optimality and numerical honey projections as unproven without evidence.
 - Before accounts or AI, review SMTP delivery, audience eligibility, privacy, isolation, retention, licensing, quotas and actual cost. Zero recurring spend is a target. Keep services disabled when gates fail.

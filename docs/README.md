@@ -1,6 +1,6 @@
 # bsscomb engineering guide
 
-Start with the [106 decisions](DECISIONS.md), [audit](AUDIT.md) and [M0 task](M0.md). This branch holds the plan and reference HTML. M0 starts implementation.
+Start with the [106 decisions](DECISIONS.md), [audit](AUDIT.md) and [current handoff](PROGRESS.md). See [the review procedure](DEVELOPMENT.md#independent-review) before merging.
 
 | Question | Read |
 |---|---|

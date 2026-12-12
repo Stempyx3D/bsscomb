@@ -9,3 +9,4 @@ AGENTS.md
 .github/pull_request_template.md
 docs/*.md
 !docs/DEVELOPMENT.md
+!docs/PROGRESS.md
