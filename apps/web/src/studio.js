@@ -1850,7 +1850,7 @@ export function mount(store, png) {
       return true;
     }
 
-    svg.addEventListener(
+    $("canvas").addEventListener(
       "click",
       (e) => {
         if (ignoreGroupClick && e.detail) {
@@ -1980,8 +1980,10 @@ export function mount(store, png) {
       svg.style.transform = "translate(" + px + "px," + py + "px)";
       positionActions();
     }
-    function beginPan(e) {
+    function beginPan(e, tapSlot = null) {
       pan = {
+        tapSlot,
+        moved: false,
         id: e.pointerId,
         x: e.clientX,
         y: e.clientY,
@@ -1993,8 +1995,18 @@ export function mount(store, png) {
     }
     function endPan(e) {
       if (!pan || (e.pointerId != null && e.pointerId !== pan.id)) return;
+      const { moved, tapSlot } = pan;
       pan = null;
       boxEl.classList.remove("panning");
+      if (e.type !== "pointerup") return;
+      if (moved || tapSlot !== null) ignoreGroupClick = true;
+      if (!moved && tapSlot !== null) {
+        if (tapSlot >= 0) choose(tapSlot);
+        else {
+          clear();
+          board();
+        }
+      }
     }
     boxEl.addEventListener("auxclick", (e) => {
       if (e.button === 1) e.preventDefault();
@@ -2010,6 +2022,31 @@ export function mount(store, png) {
           e.stopImmediatePropagation();
           beginPan(e);
           return;
+        }
+        // Only claim unused drag surfaces. Shift-drag still draws a marquee.
+        if (
+          e.button === 0 &&
+          !space &&
+          !(e.shiftKey && (tool === "s" || tool === "v"))
+        ) {
+          const slot = e.target.closest("[data-cell]");
+          const selecting =
+            !adding &&
+            !moving &&
+            !bee &&
+            showing() < 0 &&
+            (tool === "v" || tool === "s");
+          if (
+            !slot ||
+            (selecting && tool === "v" && hive[slot.dataset.cell] === "-")
+          ) {
+            beginPan(
+              e,
+              selecting ? (slot ? Number(slot.dataset.cell) : -1) : null,
+            );
+            e.stopImmediatePropagation();
+            return;
+          }
         }
         if (adding || e.button !== 0 || showing() >= 0) return;
         if (space || tool === "h") {
@@ -2050,6 +2087,12 @@ export function mount(store, png) {
         if (pan && e.pointerId === pan.id) {
           e.preventDefault();
           e.stopImmediatePropagation();
+          if (
+            !pan.moved &&
+            Math.hypot(e.clientX - pan.x, e.clientY - pan.y) < 6
+          )
+            return;
+          pan.moved = true;
           const x = pan.l + ((pan.x - e.clientX) * cfg.pan) / 100,
             y = pan.t + ((pan.y - e.clientY) * cfg.pan) / 100;
           svg.style.transform = "";
@@ -6310,6 +6353,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
               draw();
             } else endPaint(e);
             gesture = null;
+            endPan(e);
             start = [dist(e), zoom];
             e.preventDefault();
           }
