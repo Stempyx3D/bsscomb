@@ -10,7 +10,7 @@ The Interface scale setting under Appearance changes the editor immediately and 
 
 ## Try it
 
-Run `corepack pnpm build` then `corepack pnpm exec vite preview apps/web`. Visit the printed loopback address. The worker caches a successful production build. After the first load, try reloading offline on the same origin. A new worker waits for existing clients to close. The development server does not install this worker.
+Run `corepack pnpm build` then `corepack pnpm exec vite preview apps/web`. Visit the printed loopback address. The worker caches a successful production build. After the first load, try reloading offline on the same origin. Each tab can reload independently after the update is installed, edits are saved and dialogs are closed. The development server does not install this worker.
 
 - Start editing the five gifted Basic Bees. Select two slots or use the arrow keys and Enter. Right-click a configurable tool or activate it twice. Drag to paint, gift or erase. Undo the stroke. Drag a selected group or active combo to move it.
 - Add a combo, pick its location and use the checkmark. Test the reuse choice with an unlocked bee outside any active combo. The model applies the required traits to the preview. Check the preview before confirming replacements.
@@ -19,7 +19,7 @@ Run `corepack pnpm build` then `corepack pnpm exec vite preview apps/web`. Visit
 
 ## Implementation and checks
 
-The app imports the M1 coordinates, typed catalog, bounded JSON reader and legacy previews. Trait requirements and gifted values in rules.ts are transcribed from the approved reference and keyed to the archive order. Keep the sequence guard and review these estimates against live data before release. The private preview uses the supplied faces from Alpha 0.13. Its update log is illustrative.
+The app imports the M1 coordinates, typed catalog, bounded JSON reader and legacy previews. Trait requirements and gifted values in rules.ts are transcribed from the approved reference and keyed to the archive order. Keep the sequence guard and review these estimates against live data before release. The private preview uses the supplied faces from Alpha 0.13. Alpha 0.1.0 is the first release candidate. Older changelog entries describe design iterations.
 
 The preview uses the browser IndexedDB API directly. Dexie remains a planned adapter. A dedicated studio13 key stores the workspace and revision. The previous active record is retained as a backup. A transaction checks the revision before writing so another tab cannot silently overwrite a newer revision. On conflict export work, close the stale tab, reload the current tab and import the backup separately. A failed load leaves the previous database in place. The migration covers the same browser origin. Keep exported backups.
 
