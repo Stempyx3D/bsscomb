@@ -6402,7 +6402,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
             ...measurePair(fingers.values()),
             zoom,
             rect: svg.getBoundingClientRect(),
-            pinching: false,
+            frame: null,
           };
         },
         { capture: true, passive: false },
@@ -6416,45 +6416,58 @@ Settings could not be saved|Не вдалося зберегти налашту�
           e.stopImmediatePropagation();
           e.preventDefault();
           if (fingers.size !== 2) return;
-          const next = measurePair(fingers.values());
-          // Ignore small changes in finger spacing during a two-finger pan.
-          if (
-            Math.abs(next.distance - pair.distance) >
-            Math.max(10, pair.distance * 0.06)
-          )
-            pair.pinching = true;
-          if (pair.pinching) {
-            zoom = Math.min(
-              3,
-              Math.max(
-                1,
-                (pair.zoom * next.distance) / Math.max(1, pair.distance),
-              ),
-            );
-            sizeBoard();
-          }
-          const r = svg.getBoundingClientRect(),
-            origin = pair.rect;
-          const x =
-            pair.x +
-            ((next.x - pair.x) * cfg.pan) / 100 -
-            ((pair.x - origin.left) * r.width) / origin.width;
-          const y =
-            pair.y +
-            ((next.y - pair.y) * cfg.pan) / 100 -
-            ((pair.y - origin.top) * r.height) / origin.height;
-          panTo(
-            boxEl.scrollLeft - px + r.left - x,
-            boxEl.scrollTop - py + r.top - y,
-          );
+          // Browsers deliver one pointer event per finger. Read both once per frame.
+          pair.frame ??= requestAnimationFrame(renderPair);
         },
         { capture: true, passive: false },
       );
+      function renderPair() {
+        if (!pair) return;
+        pair.frame = null;
+        if (fingers.size !== 2) return;
+        const next = measurePair(fingers.values());
+        // Ignore small changes in finger spacing during a two-finger pan.
+        const pinch =
+          Math.abs(next.distance - pair.distance) >
+          Math.max(10, pair.distance * 0.06);
+        if (pinch || zoom !== pair.zoom) {
+          zoom = !pinch
+            ? pair.zoom
+            : Math.min(
+                3,
+                Math.max(
+                  1,
+                  (pair.zoom * next.distance) / Math.max(1, pair.distance),
+                ),
+              );
+          sizeBoard();
+        }
+        const r = svg.getBoundingClientRect(),
+          origin = pair.rect;
+        const x =
+          pair.x +
+          ((next.x - pair.x) * cfg.pan) / 100 -
+          ((pair.x - origin.left) * r.width) / origin.width;
+        const y =
+          pair.y +
+          ((next.y - pair.y) * cfg.pan) / 100 -
+          ((pair.y - origin.top) * r.height) / origin.height;
+        panTo(
+          boxEl.scrollLeft - px + r.left - x,
+          boxEl.scrollTop - py + r.top - y,
+        );
+      }
       for (const event of ["pointerup", "pointercancel"])
         window.addEventListener(
           event,
           (e) => {
-            if (!fingers.delete(e.pointerId) || !pair) return;
+            if (!fingers.has(e.pointerId)) return;
+            if (pair?.frame != null) {
+              window.cancelAnimationFrame(pair.frame);
+              renderPair();
+            }
+            fingers.delete(e.pointerId);
+            if (!pair) return;
             ignoreGroupClick = true;
             e.stopImmediatePropagation();
             if (!fingers.size) pair = null;

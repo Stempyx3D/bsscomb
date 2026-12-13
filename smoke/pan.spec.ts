@@ -108,6 +108,26 @@ test.describe("phone", () => {
       await expect(bee).toHaveAttribute("aria-label", label!);
       await expect(button).toHaveAttribute("aria-pressed", "true");
     }
+    await page.locator("#belt [data-tool=v]").tap();
+    await page.locator("#fit").tap();
+    const center = (await page.locator("[data-cell='22']").boundingBox())!;
+    const cx = center.x + center.width / 2,
+      cy = center.y + center.height / 2;
+    const original = (await board.boundingBox())!;
+    for (let i = 0; i <= 5; i++)
+      await session.send("Input.dispatchTouchEvent", {
+        type: i ? "touchMove" : "touchStart",
+        touchPoints: [
+          { x: cx - i * 14, y: cy + i * 8, id: 1 },
+          { x: cx + 80 - i * 13, y: cy + i * 8, id: 2 },
+        ],
+      });
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+    await expect(page.locator("#scale")).toHaveText("100%");
+    expect((await board.boundingBox())!.x - original.x).toBeCloseTo(-67.5, 0);
     await page.locator("#fit").tap();
     for (let i = 0; i <= 5; i++)
       await session.send("Input.dispatchTouchEvent", {
