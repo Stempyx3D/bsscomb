@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 // Each build has an isolated cache. A new worker waits until existing tabs close.
 export default defineConfig({
   base: "./",
+  build: { cssMinify: false },
   plugins: [
     {
       name: "offline-shell",

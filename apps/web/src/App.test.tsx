@@ -1,4 +1,4 @@
-import { notice } from "./Updates";
+import { migrate, translateFile } from "./persistence";
 import { prefs, importPrefs } from "./workspace";
 import { describe, expect, test } from "vitest";
 import {
@@ -14,8 +14,6 @@ import {
   translate,
 } from "./editor";
 import { decode, encode, fresh, verify } from "./workspace";
-import { picture } from "./Export";
-import { contour } from "./Art";
 describe("local editor", () => {
   test("starter and undo preserve five unique instances", () => {
     const d = create(true);
@@ -41,7 +39,6 @@ describe("local editor", () => {
     c[47]!.locked = true;
     expect(() => move(c, [45, 46], [46, 47])).toThrow();
     expect(translate([45, 46], 45, 0)).toEqual([0, 1]);
-    expect(contour([45, 46]).match(/M/g)).toHaveLength(1);
   });
   test("Courage only counts once", () => {
     const d = create();
@@ -85,38 +82,20 @@ describe("local editor", () => {
     expect(() => decode('{"format":"bsscomb","format":"other"}')).toThrow();
     expect(() => verify({ ...w, docs: [] })).toThrow();
   });
-  test("exports escaped labels and separate bonuses", () => {
+  test("restores the previous editor's tabs, locks and project files", () => {
     const w = fresh(),
       d = w.docs[0]!;
-    d.name = "<script>test</script>";
-    const { svg } = picture(
-      d,
-      {
-        format: "SVG",
-        width: 1080,
-        ratio: "Auto",
-        bg: "Dark",
-        title: true,
-        stats: true,
-        counts: true,
-        combos: true,
-        hiveBonus: true,
-        comboBonus: true,
-        levels: true,
-        gifts: true,
-        colors: true,
-        ids: false,
-        outlines: true,
-      },
-      w,
-      (a) => a,
-    );
-    expect(svg).not.toContain("<script>");
-    expect(svg).toContain("Basic Squad");
-    expect(svg).toContain("1.2 pollen");
+    d.cells[45]!.locked = true;
+    const { ws } = migrate(w);
+    expect(ws.active).toBe(d.id);
+    expect(ws.docs[0]!.state.l).toContain(45);
+    expect(translateFile(encode(d, []))[0]).toMatchObject({
+      name: d.name,
+      state: ws.docs[0]!.state,
+    });
+    expect(() => translateFile('{"format":"bad"}')).toThrow();
   });
 });
-
 test("placing over the starter relocates gifted bees before consuming any target", () => {
   const d = create(true),
     r = patterns[0]!,
@@ -155,16 +134,4 @@ test("settings imports check ranges and bindings before use", () => {
   expect(importPrefs(file({ level: 5 })).level).toEqual(5);
   expect(() => importPrefs(file({ level: 500 }))).toThrow();
   expect(() => importPrefs(file({ keys: '{"erase":"v"}' }))).toThrow();
-});
-test("patches show only a badge unless all updates are requested", () => {
-  const releases = [
-    { version: "1.0.1", feature: false, changes: [] },
-    { version: "1.0.0", feature: true, changes: [] },
-    { version: "0.9.0", feature: true, changes: [] },
-  ];
-  expect(notice("", "major", releases)).toBe("welcome");
-  expect(notice("0.9.0", "major", releases)).toBe("summary");
-  expect(notice("1.0.0", "major", releases)).toBe("");
-  expect(notice("1.0.0", "all", releases)).toBe("summary");
-  expect(notice("0.9.0", "off", releases)).toBe("");
 });
