@@ -227,6 +227,7 @@ test("Alpha release appears once after a 0.13 upgrade and has Ukrainian tool lab
   });
   await p.goto("/");
   await expect(p.locator("#news17")).toContainText("Alpha 0.1.0");
+  await expect(p.locator("#news17")).toContainText("Drag with two fingers");
   await p.click("#go17");
   await p.click("#openPrefs10");
   await p.selectOption("#opt-lang", { index: 1 });
@@ -240,6 +241,7 @@ test("Alpha release appears once after a 0.13 upgrade and has Ukrainian tool lab
   );
   await p.keyboard.press("Escape");
   await p.click("#change17");
+  await expect(p.locator("#detail17")).toContainText("двома пальцями");
   await expect(p.locator("#detail17")).toContainText(
     "Локальний редактор вуликів",
   );

@@ -12,17 +12,13 @@ Read this alongside [the roadmap](ROADMAP.md). Confirm the current branch, remot
 | M2       | Merged    | [#8](https://github.com/Stempyx3D/bsscomb/pull/8) and [#9](https://github.com/Stempyx3D/bsscomb/pull/9), [c39ebcf](https://github.com/Stempyx3D/bsscomb/commit/c39ebcf094880b3ea595b7c424a9a794178a0e28), [Alpha 0.13](milestones/M2.md) |
 | M3–M8    | In review | [Integrated editor preview and remaining gates](milestones/editor.md)                                                                                                                                                                    |
 
+## Alpha 0.1.0 release candidate
+
+[Editor changes #13](https://github.com/Stempyx3D/bsscomb/pull/13) and [canvas navigation #14](https://github.com/Stempyx3D/bsscomb/pull/14) merged into dev at [ba40f4c](https://github.com/Stempyx3D/bsscomb/commit/ba40f4ccce8b410d8b445c57b3a335cad890f3f6) and [0df3142](https://github.com/Stempyx3D/bsscomb/commit/0df3142359b8e9f1a6746bee5cf4c3dc80da8edf). The [PR #14 checks](https://github.com/Stempyx3D/bsscomb/actions/runs/49116941414) passed. Independent Chromium touch tests covered all 13 tools, fast swipes and pinching. The owner confirmed two-finger movement on a physical phone. Broader device and accessibility testing remains open.
+
 ## Next action
 
-Review the Alpha 0.1.0 candidate against dev. Verify CI before merging. Production hosting, release tags and deployment are separate owner decisions. Physical device testing is deferred.
-
-## Canvas navigation (in review)
-
-`feature/canvas-pan` follows [#13](https://github.com/Stempyx3D/bsscomb/pull/13). Drag the background with any tool to pan. Select also accepts drags from empty slots. Shift-drag with Select or Multi-select keeps the selection rectangle. Pan uses the configured sensitivity and leaves zoom and edits unchanged.
-
-After phone feedback on [#14](https://github.com/Stempyx3D/bsscomb/pull/14), two fingers move the hive from any slot with any tool. Changing the distance between the fingers zooms around their midpoint. The second contact cancels an unfinished stroke. One finger still edits bees.
-
-Build, typecheck, lint, unit and browser smoke suites passed locally for the initial version. The updated `smoke/pan.spec.ts` covers mouse, one-finger drags, two-finger movement and pinch. Physical phone retesting remains open. Require independent review and CI before merging into dev.
+Review `docs/alpha-0.1.0-handoff` for the [release notes](milestones/alpha-0.1.0.md), bilingual in-app changelog and status updates. After integration, recheck the latest dev head against main. Keep the release in draft until [staging checks](milestones/alpha-0.1.0.md#before-public-deployment) and owner approval. No production release or tag has been made.
 
 ## Updating this record
 

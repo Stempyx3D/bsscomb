@@ -9,7 +9,7 @@ Reset and the starter preset use the first-launch layout. Only A1–E1 contain g
 - Occupied cells receive independent IDs retained through JSON export, undo and swaps. Older files without IDs remain readable.
 - Each successful changed workspace write keeps one prior version in the same IndexedDB transaction. Invalid workspace content with a readable revision can recover that version. The replacement transaction retains the damaged record. An unreadable database or invalid revision still requires manual recovery. Export JSON regularly because clearing site data removes all local copies.
 - A failed write warns the user even on narrow screens. The tests simulate a transaction abort, not hardware failure or an actual full disk.
-- Verified a saved edit across a local upgrade from the previous dev build to this build. Close older tabs once to activate the first update. Subsequent workers offer reload, check for unsaved data, and require other editor tabs to close. The two-tab test exercises an offline reload with a changed cache key under the production content policy.
+- Verified a saved edit across a local upgrade from the previous dev build to this build. Older 0.13 tabs may need one online reload. For Alpha 0.1.0, save edits and close dialogs before accepting the update in each tab. Other editor tabs can stay open. The two-tab test exercises an offline reload with a changed cache key under the production content policy.
 
 ## Catalog and language
 
