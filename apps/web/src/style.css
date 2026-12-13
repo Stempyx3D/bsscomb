@@ -3447,6 +3447,7 @@ section.tight:has(#brushStrip:not([hidden])) .slotLine:has(#idleTitle:empty) {
   font-size: 11px;
 }
 #notice8 {
+  pointer-events: none;
   bottom: 68px;
   left: 50%;
   transform: translateX(-50%);

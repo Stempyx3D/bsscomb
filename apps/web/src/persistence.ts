@@ -47,6 +47,10 @@ export function translateFile(text: string) {
     value &&
     typeof value === "object" &&
     ("h" in value ||
+      (!("format" in value) &&
+        "version" in value &&
+        value.version === 1 &&
+        "state" in value) ||
       ("format" in value &&
         value.format === "bsscomb" &&
         "version" in value &&

@@ -4092,17 +4092,10 @@ export function mount(store, png) {
             )
             .join("") || "<p>No closed tabs.</p>"),
       );
-      $("upload6").onchange = async (e) => {
-        try {
-          let f = e.target.files[0];
-          if (!f) return;
-          if (f.size > 1000000) throw Error("File too large");
-          let x = JSON.parse(await f.text());
-          create(x.name || f.name, x.state || x);
-          dlg.close();
-        } catch (err) {
-          $("saveInfo").textContent = "Import failed. " + err.message;
-        }
+      $("upload6").onchange = (e) => {
+        const file = e.target.files[0];
+        e.target.value = "";
+        return read8(file);
       };
       $("find6").oninput = $("folder6").onchange = listPresets;
       listPresets();

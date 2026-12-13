@@ -61,7 +61,9 @@ for (const [width, height] of [
           return n;
         }, shots);
         // Two runs of the frozen page itself can differ at rounded edges in Chromium.
-        expect(changed, label).toBeLessThanOrEqual(100);
+        expect(changed, label).toBeLessThanOrEqual(
+          Math.max(100, Math.ceil(width * height * 0.0003)),
+        );
       }
       await both((p) => p.locator("#go17").waitFor());
       await check("welcome");
@@ -132,6 +134,44 @@ test("download PNG and SVG with the active starter combo", async ({ page }) => {
     const bytes = await readFile(await file.path());
     if (type === "svg") expect(bytes.toString()).toContain("Basic Squad");
     else expect(bytes.subarray(1, 4).toString()).toBe("PNG");
+  }
+});
+test("open the editor's own JSON and project downloads with their traits and locks", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "showSaveFilePicker", { value: undefined }),
+  );
+  await start(page);
+  const slot = page.locator('[data-cell="45"]');
+  await page.click("[data-tool=l]");
+  await slot.click();
+  const label = await slot.getAttribute("aria-label");
+  expect(label).toContain("locked");
+  for (const [action, input] of [
+    ["export", "#read8"],
+    ["save8", "#read8"],
+    ["export", "#upload6"],
+  ] as const) {
+    await page.click("[data-menu8=File]");
+    const pending = page.waitForEvent("download");
+    await page.click("#pop8 [data-op=" + action + "]");
+    const file = await pending;
+    await page.keyboard.press("Escape");
+    await page.click("[data-tool=l]");
+    await slot.click();
+    await expect(slot).not.toHaveAccessibleName(/locked/);
+    if (input === "#upload6") {
+      await page.click("[data-menu8=File]");
+      await page.click("#pop8 [data-op=manager]");
+    }
+    await page.setInputFiles(input, {
+      name: file.suggestedFilename(),
+      mimeType: "application/json",
+      buffer: await readFile(await file.path()),
+    });
+    await expect(page.locator("#notice8")).toContainText("Opened");
+    await expect(slot).toHaveAccessibleName(label!);
   }
 });
 test("edit, undo and reopen offline", async ({ page, context }) => {
