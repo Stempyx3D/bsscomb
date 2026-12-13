@@ -16,6 +16,12 @@ test("a complete update reloads independently offline without interrupting anoth
     .split("\n")[0]!
     .trim();
   const server = createServer(async (req, res) => {
+    // Pages redirects explicit index documents to their directory URL.
+    if (req.url === "/index.html") {
+      res.writeHead(308, { Location: "/" });
+      res.end();
+      return;
+    }
     const file = req.url === "/" ? "index.html" : req.url!.slice(1);
     try {
       if (!/^(assets\/)?[\w.-]+$/.test(file)) throw Error();
@@ -65,6 +71,8 @@ test("a complete update reloads independently offline without interrupting anoth
     await p.click("[data-tool=e]");
     await p.click('[data-cell="45"]');
     await expect(p.locator("#saveState")).toHaveAttribute("data-saved", "true");
+    await p.reload();
+    await expect(p.locator('[data-cell="45"]')).toHaveAccessibleName(/Empty/i);
     for (const fault of ["missing", "fallback"]) {
       broken = fault;
       const result = await p.evaluate(async () => {
