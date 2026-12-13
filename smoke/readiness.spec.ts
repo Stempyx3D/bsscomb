@@ -198,6 +198,24 @@ test("desktop scale defaults to the enlarged baseline, saves locally and leaves 
       ).toBeLessThanOrEqual(1);
   }
 });
+test("level mutation switches and their labels use the hand cursor", async ({
+  page,
+}) => {
+  await start(page);
+  await page.click("[data-tool=b]", { button: "right" });
+  for (const field of ["#statForm", "#brushStrip"]) {
+    const toggle = page
+      .locator(field + ' input[data-field="paired"]:visible')
+      .first();
+    await expect(toggle).toHaveCSS("cursor", "pointer");
+    await expect(toggle.locator("..")).toHaveCSS("cursor", "pointer");
+  }
+  await expect(page.locator("#statForm input[type=number]")).toHaveCSS(
+    "cursor",
+    "text",
+  );
+  await expect(page.locator("#cq")).toHaveCSS("cursor", "text");
+});
 test("Share follows browser file support and sends the generated PNG", async ({
   page,
 }) => {
