@@ -2,13 +2,14 @@ import { test, expect } from "@playwright/test";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname } from "node:path";
-test("update waits for other tabs, then reloads the saved hive offline", async ({
+test("a complete update reloads independently offline without interrupting another tab", async ({
   page: p,
   context,
   browserName,
 }) => {
   test.skip(browserName !== "chromium");
   let next = false;
+  let broken = false;
   const root = "apps/web/dist/";
   const policy = (await readFile(root + "_headers", "utf8"))
     .split("Content-Security-Policy: ")[1]!
@@ -19,6 +20,10 @@ test("update waits for other tabs, then reloads the saved hive offline", async (
     try {
       if (!/^(assets\/)?[\w.-]+$/.test(file)) throw Error();
       let data = await readFile(root + file, "utf8");
+      if (broken && file === "sw.js")
+        data = data
+          .replace('const key=prefix+"', 'const key=prefix+"broken-')
+          .replace("const shell=[", 'const shell=["missing-file.js",');
       if (next && file === "sw.js")
         data = data.replace('const key=prefix+"', 'const key=prefix+"next-');
       const types: Record<string, string> = {
@@ -50,21 +55,54 @@ test("update waits for other tabs, then reloads the saved hive offline", async (
     await p.click("[data-tool=e]");
     await p.click('[data-cell="45"]');
     await expect(p.locator("#saveState")).toHaveAttribute("data-saved", "true");
+    broken = true;
+    const result = await p.evaluate(async () => {
+      const reg = await navigator.serviceWorker.ready;
+      const failed = new Promise<string>((resolve) => {
+        reg.addEventListener(
+          "updatefound",
+          () => {
+            const worker = reg.installing!;
+            worker.addEventListener("statechange", () => {
+              if (["activated", "redundant"].includes(worker.state))
+                resolve(worker.state);
+            });
+          },
+          { once: true },
+        );
+      });
+      await reg.update();
+      return failed;
+    });
+    expect(result).toBe("redundant");
+    await expect(p.locator("#refreshBuild")).toBeHidden();
+    broken = false;
     const other = await context.newPage();
     await other.goto(u);
     await other.waitForSelector("#board");
+    await other.click("#openPrefs10");
+    await expect(other.locator("dialog[open]")).toBeVisible();
     next = true;
     await p.evaluate(async () => {
       await (await navigator.serviceWorker.ready).update();
     });
     const button = p.locator("#refreshBuild");
-    await button.click();
-    await expect(button).toContainText("Close other editor tabs");
-    await other.close();
+    await expect(button).toContainText("Update ready");
+    await expect(other.locator("#refreshBuild")).toContainText("Update ready");
+    await expect(other.locator("dialog[open]")).toBeVisible();
+    await other.keyboard.press("Escape");
+    await other
+      .locator("#saveState")
+      .evaluate((el) => el.setAttribute("data-saved", "false"));
+    await other.click("#refreshBuild");
+    await expect(other.locator("#refreshBuild")).toContainText("Save changes");
+
     await context.setOffline(true);
     await Promise.all([p.waitForEvent("load"), button.click()]);
     await expect(p.locator('[data-cell="45"]')).toHaveAccessibleName(/Empty/i);
     await expect(button).toBeHidden();
+    await expect(other.locator("#refreshBuild")).toContainText("Save changes");
+    await other.close();
   } finally {
     server.close();
     server.closeAllConnections();

@@ -14,7 +14,7 @@ Read this alongside [the roadmap](ROADMAP.md). Confirm the current branch, remot
 
 ## Next action
 
-Review feature/local-release-checks against dev and check CI. The release candidate still needs live data validation, accessibility review and hosting verification. Physical device testing is deferred at the owner's request.
+Review the Alpha 0.1.0 candidate against dev. Verify CI before merging. Production hosting, release tags and deployment are separate owner decisions. Physical device testing is deferred.
 
 ## Updating this record
 

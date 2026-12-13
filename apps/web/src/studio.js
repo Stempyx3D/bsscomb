@@ -1,3 +1,4 @@
+import { alphaVersion, releaseLabel, releaseEntry } from "./version";
 /* global structuredClone,document,matchMedia,window,innerWidth,innerHeight,requestAnimationFrame,DOMPoint,clearTimeout,setTimeout,performance,MouseEvent,ResizeObserver,MutationObserver,crypto,FormData,Blob,URL,navigator,File,confirm,Image,ClipboardItem */
 import ukExtra from "./uk.json";
 import { bonuses, catalog10, mutations, mut10, mutationColors } from "./rules";
@@ -1672,9 +1673,27 @@ export function mount(store, png) {
       $("findBee").focus({ preventScroll: true });
     }
     let busy11 = new Set();
+    // Use the same one-unit default as the manual requirement repair.
+    function comboTraits(r, k, t) {
+      const gift = r.gift.includes(r.cells[k][0]) && !t.gifted;
+      const mutate = r.mut && t.mutation !== r.mut;
+      if (!gift && !mutate) return t;
+      return {
+        ...t,
+        ...(gift ? { gifted: true } : {}),
+        ...(mutate ? { mutation: r.mut, amount: 1 } : {}),
+      };
+    }
     function makePlan(r, path, reuse = true) {
       const src = path.map((i, k) => (hive[i] === r.cells[k][0] ? i : -1));
-      if (path.some((i, k) => locked.has(i) && src[k] < 0)) return null;
+      if (
+        path.some(
+          (i, k) =>
+            locked.has(i) &&
+            (src[k] < 0 || comboTraits(r, k, traits[i]) !== traits[i]),
+        )
+      )
+        return null;
       const pool = hive
         .map((_, i) => i)
         .filter((i) => !locked.has(i) && !src.includes(i));
@@ -3219,7 +3238,7 @@ export function mount(store, png) {
         preview
           .map(
             (v, i) =>
-              `<g role="button" tabindex="${i === current ? 0 : -1}" data-cell="${i}" aria-label="${label(i)} ${esc(tr10(nameOf(v)))}${v === "-" ? "" : esc(tr10(statText(traits[i])))}${locked.has(i) ? " " + esc(tr10("locked")) : ""}" class="${i === first ? "chosen" : ""}" transform="translate(${point(i)})" opacity="${selected.length ? (selected.includes(i) ? 1 : 0.3) : prefs.dim && !matchesAt(i).length ? 0.42 : 1}"><title>${label(i)} · ${nameOf(v)}${v === "-" ? "" : statText(traits[i])}</title>${v === "-" ? '<polygon points="46,0 23,39 -23,39 -46,0 -23,-39 23,-39" fill="#354462"/><text fill="white" font-size="24" text-anchor="middle" y="7">+</text>' : face(v)}</g>`,
+              `<g role="button" tabindex="${i === current ? 0 : -1}" data-cell="${i}" aria-label="${label(i)} ${esc(tr10(nameOf(v)))}${v === "-" ? "" : esc(tr10(statText(traits[i])))}${locked.has(i) ? " " + esc(tr10("locked")) : ""}" class="${i === first ? "chosen" : ""}" transform="translate(${point(i)})" opacity="${selected.length ? (selected.includes(i) ? 1 : 0.3) : prefs.dim && !matchesAt(i).length ? 0.42 : 1}"><title>${label(i)} · ${esc(tr10(nameOf(v)))}${v === "-" ? "" : esc(tr10(statText(traits[i])))}</title>${v === "-" ? '<polygon points="46,0 23,39 -23,39 -46,0 -23,-39 23,-39" fill="#354462"/><text fill="white" font-size="24" text-anchor="middle" y="7">+</text>' : face(v)}</g>`,
           )
           .join("") +
         recipes
@@ -3788,7 +3807,7 @@ export function mount(store, png) {
       uid = () => crypto.randomUUID?.() || Date.now() + "-" + Math.random(),
       stamp = () => new Date().toISOString(),
       date = (s) =>
-        new Date(s).toLocaleString([], {
+        new Date(s).toLocaleString(cfg.lang === "English" ? "en-GB" : "uk-UA", {
           month: "short",
           day: "numeric",
           hour: "2-digit",
@@ -4202,7 +4221,13 @@ export function mount(store, png) {
             if (
               ($("folder6").value && $("folder6").value !== s.folder) ||
               ($("fav6").ariaPressed === "true" && !liked) ||
-              ![s.name, s.tags, s.desc, s.folder]
+              ![
+                s.name,
+                s.tags,
+                s.desc,
+                s.folder,
+                ...(i >= ws.snaps.length ? [tr10(s.name), tr10(s.desc)] : []),
+              ]
                 .join(" ")
                 .toLowerCase()
                 .includes($("find6").value.toLowerCase())
@@ -4216,7 +4241,7 @@ export function mount(store, png) {
                 'aria-label="Favorite preset"',
               ) +
               "<div><b>" +
-              esc(s.name) +
+              esc(i < ws.snaps.length ? s.name : tr10(s.name)) +
               "</b><small>" +
               esc(
                 [s.folder, s.tags, s.desc, s.time && date(s.time)]
@@ -4445,13 +4470,13 @@ export function mount(store, png) {
             label(i) +
             " · " +
             nameOf(v) +
-            statText(t) +
+            tr10(statText(t)) +
             " · " +
             matchesAt(i)
               .map((x) => x.r.title)
               .join(", ") +
             " · " +
-            tools.find((x) => x[0] === tool)[3];
+            tr10(tools.find((x) => x[0] === tool)[3]);
         const pass =
           matchSlot(i) &&
           (!$("rar").value || rarity(v) === $("rar").value) &&
@@ -5091,6 +5116,21 @@ Settings could not be saved|Не вдалося зберегти налашту�
     function tr10(s) {
       if (cfg.lang === "English") return s;
       if (Object.hasOwn(uk10, s)) return uk10[s];
+      const action =
+        /^(Placed|Updated|Moved|Removed|Swapped|Move|Replace|Dismiss|Set level|Replaces|Lose|Gain|Saved|Lv|Missing|Remove|Place) (.+)$/.exec(
+          s,
+        );
+      if (/^Updated \d+ slots?$/.test(s))
+        return "Оновлено комірок — " + s.split(" ")[1];
+      if (/^Place .+, \d+ in hive$/.test(s))
+        return s.replace(
+          /^Place (.+), (\d+) in hive$/,
+          "Розмістити $1, у вулику $2",
+        );
+      if (/^Place .+ on hive$/.test(s))
+        return s.replace(/^Place (.+) on hive$/, "Розмістити $1 у вулику");
+      if (action && !s.includes(" · ") && uk10[action[1]])
+        return uk10[action[1]] + " " + action[2];
       const amount = /^(.+?) (\+\d.*)$/.exec(s);
       if (amount && Object.hasOwn(uk10, amount[1]))
         return uk10[amount[1]] + " " + amount[2];
@@ -5101,8 +5141,34 @@ Settings could not be saved|Не вдалося зберегти налашту�
           .map((x) => tr10(x))
           .join(" · ");
       return s
-        .replace(/^Place (.+), (\d+) in hive$/, "Розмістити $1, у вулику $2")
-        .replace(/^Place (.+) on hive$/, "Розмістити $1 у вулику")
+        .replace(/^Latest (\d+) states$/, "Останні стани — $1")
+        .replace(/^(\d+) selected$/, "Вибрано — $1")
+        .replace(/^(\d+) changed slots$/, "Змінено комірок — $1")
+        .replace(
+          /^(.+) is locked\. Use the padlock to unlock\.$/,
+          "Комірку $1 заблоковано. Натисніть замок, щоб розблокувати.",
+        )
+        .replace(/^(.+) is locked\.$/, "Комірку $1 заблоковано.")
+        .replace(/^(.+) is empty\.$/, "Комірка $1 порожня.")
+        .replace(
+          /^Unlock (.+) to move this combo\.$/,
+          "Розблокуйте $1 для переміщення комбінації.",
+        )
+        .replace(
+          /^Drag (.+) or tap a gold dot for (.+)$/,
+          "Перетягніть $1 або торкніться золотої крапки для $2",
+        )
+        .replace(/^Opened (.+) in a new tab$/, "Відкрито $1 у новій вкладці")
+        .replace(
+          /^Only one (.+) Bee is allowed\.$/,
+          "У вулику може бути лише одна бджола $1.",
+        )
+        .replace(/^(.+) Bee placed$/, "Розміщено бджолу $1")
+        .replace(
+          /^Could not open file\. (.+)$/,
+          (_, reason) =>
+            uk10["Could not open file."] + " " + (uk10[reason] || reason),
+        )
         .replace(/^Favorite (.+)$/, "До обраного · $1")
         .replace(/^Preview (.+)$/, "Переглянути $1")
         .replace(/^Highlight (.+)$/, "Підсвітити $1")
@@ -5647,7 +5713,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
               5: "Select and your default tool stay visible.",
               6: "Choose a shortcut, then press a letter or number. Esc cancels.",
               7: "Turning off autosave keeps the last local recovery copy.",
-              10: "Alpha 0.13 · 125 Test Realm patterns · 13 Dec 2026",
+              10: releaseLabel + " · " + tr10("125 Test Realm patterns"),
             }[i];
             return (
               '<section class="prefSection"><h3>' +
@@ -6464,7 +6530,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
       const { path, src } = o;
 
       const targets = path.map((j, k) =>
-        src[k] < 0 ? fresh() : traits[src[k]],
+        comboTraits(r, k, src[k] < 0 ? fresh() : traits[src[k]]),
       );
       if (paused) {
         $("accept9").disabled = false;
@@ -6519,7 +6585,20 @@ Settings could not be saved|Не вдалося зберегти налашту�
               : cell(j).style.opacity;
         });
       }
-      if (paused) position9();
+      if (paused) {
+        const changes = [];
+        if (r.gift)
+          changes.push(
+            tr10("Gifted") +
+              " ×" +
+              r.cells.filter(([v]) => r.gift.includes(v)).length,
+          );
+        if (r.mut) changes.push(tr10(r.mut) + " ×" + path.length);
+        if (changes.length)
+          $("status").textContent +=
+            " · " + tr10("Auto setup") + ": " + changes.join(", ");
+        position9();
+      }
     }
     function commitAdd(i) {
       if (!adding) return;
@@ -6631,11 +6710,15 @@ Settings could not be saved|Не вдалося зберегти налашту�
         input[j] = r.cells[k][0];
         raw[j] = fresh();
       });
+      const configured = relocate(raw, from, path);
+      path.forEach((j, k) => {
+        configured[j] = comboTraits(r, k, configured[j]);
+      });
       finishEdit(
         relocate(input, from, path),
         index,
         "Placed " + r.title,
-        relocate(raw, from, path),
+        configured,
         { r, p: path },
       );
     };
@@ -8032,11 +8115,12 @@ Settings could not be saved|Не вдалося зберегти налашту�
     function guide8() {
       modal(
         "Quick guide",
-        "<article><h3>Place a combo</h3><p>Choose + on the combo card. Click or tap the destination. Empty slots are used first. On a full hive, replacements are limited to the highlighted area. Use the checkmark to confirm or the four arrows to move again. Click empty canvas, right-click or press Esc to cancel.</p></article><article><h3>Save your work</h3><p>File → Save project keeps one hive, its snapshots, favorites and display options in a .bssc file. Open it again here or drop it onto the editor. Recent files are local copies.</p><p>JSON transfers the current layout and bee stats. PNG and SVG export the entire hive at any zoom.</p></article><article><h3>Work locally</h3><p>Browser recovery belongs to this copy of the editor. Save a .bssc backup before moving to another version or clearing site data.</p></article>",
+        "<article><h3>Place a combo</h3><p>Choose + on the combo card. Click or tap the destination. Empty slots are used first. On a full hive, replacements are limited to the highlighted area. Gifts and mutations are applied automatically. Use the checkmark to confirm or the four arrows to move again. Click empty canvas, right-click or press Esc to cancel.</p></article><article><h3>Save your work</h3><p>File → Save project keeps one hive, its snapshots, favorites and display options in a .bssc file. Open it again here or drop it onto the editor. Recent files are local copies.</p><p>JSON transfers the current layout and bee stats. PNG and SVG export the entire hive at any zoom.</p></article><article><h3>Work locally</h3><p>Browser recovery belongs to this copy of the editor. Save a .bssc backup before moving to another version or clearing site data.</p></article>",
       );
     }
 
     const releases17 = [
+      releaseEntry,
       [
         "0.13",
         "Changelog & updates",
@@ -8327,7 +8411,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
         return (
           '<article class="story17"><small>Alpha ' +
           r[0] +
-          (r[0] === "0.13" ? " · " + day : "") +
+          (r[0] === alphaVersion ? " · " + day : "") +
           "</small><h3>" +
           r[uk ? 2 : 1] +
           "</h3>" +
@@ -8473,7 +8557,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
         cfg.updates === "All updates" ||
         releases17
           .slice(0, index > 0 ? index : 1)
-          .some((r) => r[0].split(".").length === 2)
+          .some((r) => r[0] === alphaVersion || r[0].split(".").length === 2)
       )
         open17("summary");
     }
