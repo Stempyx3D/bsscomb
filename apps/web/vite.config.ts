@@ -5,6 +5,35 @@ import { createHash } from "node:crypto";
 export default defineConfig({
   base: "./",
   build: { cssMinify: false },
+  css: {
+    postcss: {
+      plugins: [
+        {
+          postcssPlugin: "editor-whole-pixels",
+          // Keep the original measurements readable in the stylesheet. Round each
+          // length individually, leaving breakpoints, hairlines and SVGs alone.
+          Declaration(decl) {
+            if (
+              !decl.source?.input.file?.endsWith("style.css") ||
+              (/^(letter-spacing|stroke|border(-\w+)?$|outline$|box-shadow)/.test(
+                decl.prop,
+              ) &&
+                !decl.prop.endsWith("radius")) ||
+              decl.value.includes("var(--ui-factor)")
+            )
+              return;
+            decl.value = decl.value.replace(
+              /(?<![\d.])(-?\d+)px\b/g,
+              (length, number) =>
+                Math.abs(Number(number)) < 2 || Math.abs(Number(number)) > 2000
+                  ? length
+                  : `round(nearest, ${length} * var(--ui-factor), 1px)`,
+            );
+          },
+        },
+      ],
+    },
+  },
   plugins: [
     {
       name: "offline-shell",

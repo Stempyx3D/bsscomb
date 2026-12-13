@@ -21,6 +21,14 @@ for (const [width, height] of [
     test.setTimeout(60000);
     const ref = await browser.newPage({ viewport: { width, height } });
     await page.setViewportSize({ width, height });
+    // The archived desktop used today's 80% preset. Mobile keeps its original baseline.
+    if (width > 960)
+      await page.addInitScript(() =>
+        localStorage.setItem(
+          "bsscomb.preferences.09",
+          JSON.stringify({ uiScale: "80%" }),
+        ),
+      );
     try {
       await Promise.all([ref.goto(alpha), page.goto("/")]);
       const both = async (f: (p: Page) => Promise<unknown>) =>
@@ -93,6 +101,98 @@ for (const [width, height] of [
     }
   });
 }
+test("desktop scale defaults to the enlarged baseline, saves locally and leaves hive zoom alone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await start(page);
+  const open = async () => {
+    await page.click("#openPrefs10");
+    await page.click('#cats10 button:has-text("Appearance")');
+  };
+  const field = page.locator("#opt-uiScale");
+  const sizes = () =>
+    page.evaluate(() =>
+      [
+        "header",
+        "#menus8 button",
+        ".species",
+        ".recipe",
+        "#belt button",
+        "footer",
+      ].map((selector) => {
+        const css = getComputedStyle(document.querySelector(selector)!);
+        return [
+          css.fontSize,
+          css.paddingTop,
+          css.paddingLeft,
+          css.marginBottom,
+        ].map(parseFloat);
+      }),
+    );
+  await expect(page.locator("body")).toHaveCSS("font-size", "18px");
+  await page.click("#plus");
+  const zoom = await page.locator("#scale").textContent();
+  await open();
+  await expect(field).toHaveValue("100%");
+  for (const option of ["120%", "110%", "100%", "90%", "80%"]) {
+    await field.selectOption(option);
+    await expect(field).toHaveValue(option);
+    expect((await sizes()).flat().every(Number.isInteger)).toBe(true);
+    await expect(page.locator("#scale")).toHaveText(zoom!);
+  }
+  await page.keyboard.press("Escape");
+  await expect(page.locator("body")).toHaveCSS("font-size", "14px");
+  await page.reload();
+  await open();
+  await expect(field).toHaveValue("80%");
+  await page.click("[data-default=uiScale]");
+  await expect(field).toHaveValue("100%");
+  await field.selectOption("120%");
+  await page.keyboard.press("Escape");
+  for (const width of [970, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 720 });
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const menu = document
+            .querySelector("#viewMenu")!
+            .getBoundingClientRect();
+          const pane = document
+            .querySelector("#links")!
+            .getBoundingClientRect();
+          return (
+            menu.right <= pane.left &&
+            ["#catalog", "#list"].every(
+              (id) => document.querySelector(id)!.clientHeight >= 120,
+            )
+          );
+        }),
+      )
+      .toBe(true);
+  }
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await open();
+  await page.click("[data-default=uiScale]");
+  await page.keyboard.press("Escape");
+  for (const width of [1920, 1366, 1280, 970, 390]) {
+    await page.setViewportSize({ width, height: width === 1280 ? 720 : 800 });
+    await expect(page.locator("body")).toHaveCSS(
+      "font-size",
+      width === 390 ? "14px" : "18px",
+    );
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+    await expect(page.locator("#hiveTitle")).toBeVisible();
+    if (width >= 1280)
+      expect(
+        await page
+          .locator("#belt")
+          .evaluate((el) => el.scrollHeight - el.clientHeight),
+      ).toBeLessThanOrEqual(1);
+  }
+});
 test("Share follows browser file support and sends the generated PNG", async ({
   page,
 }) => {

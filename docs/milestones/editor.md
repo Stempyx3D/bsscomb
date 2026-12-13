@@ -4,6 +4,10 @@ Branch `feature/local-hive-editor` starts at [dev c39ebcf](https://github.com/St
 
 [Desktop](editor-desktop.png) · [Phone viewport](editor-mobile.png) · [Alpha 0.13](M2.md)
 
+## Interface scale
+
+The Interface scale setting under Appearance changes the editor immediately and remembers the choice in this browser. Desktop 100% uses the larger baseline. Choose 80% to restore the Alpha desktop size. Phone 100% keeps the original phone layout. The old partial scale preference is retired. Canvas zoom and export dimensions remain independent. Keep browser zoom at 100% for the reference view.
+
 ## Try it
 
 Run `corepack pnpm build` then `corepack pnpm exec vite preview apps/web`. Visit the printed loopback address. The worker caches a successful production build. After the first load, try reloading offline on the same origin. A new worker waits for existing clients to close. The development server does not install this worker.
@@ -19,7 +23,7 @@ The app imports the M1 coordinates, typed catalog, bounded JSON reader and legac
 
 The preview uses the browser IndexedDB API directly. Dexie remains a planned adapter. A dedicated studio13 key stores the workspace and revision. The previous active record is retained as a backup. A transaction checks the revision before writing so another tab cannot silently overwrite a newer revision. On conflict export work, close the stale tab, reload the current tab and import the backup separately. A failed load leaves the previous database in place. The migration covers the same browser origin. Keep exported backups.
 
-Local checks used Node 24.12.0, pinned pnpm and dependencies from an identical lockfile. Run the [verification commands](../DEVELOPMENT.md#verification). Unit checks cover the domain model and project migration. Chromium compares the rendered UI to the frozen HTML at 1366 x 800 and 375 x 780 with a 0.03% raster tolerance per view (minimum 100 pixels). It also exercises undo, offline reload, conflicts, downloads and simulated sharing. Package coverage excludes the web UI. The controller still uses Alpha slot state internally. Full migration to the typed command model remains open.
+Local checks used Node 24.12.0, pinned pnpm and dependencies from an identical lockfile. Run the [verification commands](../DEVELOPMENT.md#verification). Unit checks cover the domain model and project migration. Chromium compares the rendered UI to the frozen HTML at 1366 x 800 (80% desktop) and 375 x 780 (100% phone) with a 0.03% raster tolerance per view (minimum 100 pixels). It also exercises undo, offline reload, conflicts, downloads and simulated sharing. Package coverage excludes the web UI. The controller still uses Alpha slot state internally. Full migration to the typed command model remains open.
 
 ## Release checks still open
 

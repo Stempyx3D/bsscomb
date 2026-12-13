@@ -3980,9 +3980,8 @@ body
 body :is(.species .arm span, #list .comboHead small, #list .summary, .note) {
   font-size: calc(var(--fs10) - 2px) !important;
 }
-body
-  :is(#tabs6, header, aside > .row, aside > .sorter, #nav6, .boardHead .bar) {
-  zoom: var(--s10);
+:root {
+  --ui-factor: 1;
 }
 body[data-paper="Solid"] main section:not(.prefSection) {
   background: #101722;
@@ -4963,5 +4962,78 @@ body #catalog .species button.arm[aria-pressed="true"] :is(div, span) {
   .head17,
   .foot17 {
     padding: 6px 12px;
+  }
+}
+
+/* Preserve space for the hive and the complete toolbar on shorter desktops. */
+.scaled-desktop
+  section.tight
+  .slotLine:has(#idleTitle:empty):has(#selection[hidden]) {
+  display: none;
+}
+.scaled-desktop #stage #belt button {
+  flex-shrink: 1;
+  min-height: 1.875rem;
+}
+.scaled-desktop.narrow-ui header > small {
+  display: none;
+}
+.scaled-desktop.compact-ui #menus8 button,
+.scaled-desktop.narrow-ui[lang="uk"] #menus8 button {
+  display: none;
+}
+.scaled-desktop.compact-ui #menus8 #more8,
+.scaled-desktop.narrow-ui[lang="uk"] #menus8 #more8 {
+  display: flex;
+}
+.scaled-desktop.narrow-ui #stage #belt {
+  gap: 1px;
+}
+.scaled-desktop.narrow-ui #stage #belt button {
+  min-height: 1.625rem;
+}
+.scaled-desktop.narrow-ui #stage #belt button svg {
+  max-height: 1.5rem;
+}
+.scaled-desktop.narrow-ui #stage #belt button[data-tool] {
+  margin-top: 0;
+}
+.scaled-desktop.narrow-ui #stage #belt button[data-tool]:before {
+  display: none;
+}
+@container (max-width: 440px) {
+  .scaled-desktop .boardHead .bar {
+    padding-inline: 3px;
+    gap: 2px;
+  }
+  .scaled-desktop
+    .boardHead
+    .bar
+    button:is(#minus, #scale, #plus, #fit, #full, #keys, #viewMenu) {
+    min-width: 0;
+    padding-inline: 0;
+    width: auto;
+    flex: 1 1 0;
+  }
+  .scaled-desktop .boardHead .bar button#scale {
+    flex-grow: 1.6;
+  }
+}
+/* Keep filters reachable without squeezing the lists into a single line. */
+@media (min-width: 961px) and (max-height: 850px) {
+  .scaled-desktop
+    aside
+    > :is(
+      .note,
+      .sub,
+      .row,
+      .sorter,
+      .filterline,
+      #controls,
+      #query,
+      #nav6,
+      #advanced6
+    ) {
+    --ui-factor: 1;
   }
 }
