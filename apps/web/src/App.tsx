@@ -1,6 +1,7 @@
 import { ToolIcon, shortcuts } from "./Tools";
 import { Preferences } from "./Preferences";
 import {
+  useMemo,
   useEffect,
   useRef,
   useState,
@@ -49,7 +50,7 @@ const ExportPanel = lazy(() =>
   import("./Export").then((m) => ({ default: m.ExportPanel })),
 );
 
-const version = "0.1.0-alpha.1";
+import { Updates, notice, version } from "./Updates";
 const tools = [
   ["select", "➤", "Select", "Вибір"],
   ["multi", "⛶", "Multi-select", "Кілька бджіл"],
@@ -70,22 +71,53 @@ function Dialog({
   close,
   children,
   large = false,
+  anchor,
 }: {
   title: string;
   close: () => void;
   children: ReactNode;
   large?: boolean;
+  anchor?: number;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current!;
     d.showModal();
+    const cell = document.querySelector('[data-slot="' + anchor + '"]');
+    if (cell && window.innerWidth > 960) {
+      const r = cell.getBoundingClientRect();
+      d.style.width = "370px";
+      d.style.margin = "0";
+      d.style.left =
+        Math.max(
+          8,
+          Math.min(window.innerWidth - 380, r.x + r.width / 2 - 185),
+        ) + "px";
+      d.style.top =
+        Math.max(
+          8,
+          Math.min(
+            window.innerHeight - d.offsetHeight - 10,
+            r.bottom + 8 + d.offsetHeight < window.innerHeight
+              ? r.bottom + 8
+              : r.top - d.offsetHeight - 8,
+          ),
+        ) + "px";
+    }
     return () => d.close();
   }, []);
   return (
     <dialog
       ref={ref}
       className={large ? "large" : ""}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          (e.target as HTMLElement).blur();
+          close();
+        }
+      }}
       onCancel={close}
       onClick={(e) => {
         if (e.target === ref.current) close();
@@ -131,19 +163,7 @@ function Editor({ db }: { db: Store | null }) {
   const d = w.docs.find((x) => x.id === w.active)!,
     s = w.settings;
   const t: T = (a, b) => (s.uk ? b : a);
-  const [modal, M] = useState(
-    !db
-      ? "recovery"
-      : !w.read
-        ? "welcome"
-        : w.read !== version &&
-            s.updates !== "off" &&
-            (s.updates === "all" ||
-              w.read.split(".").slice(0, 2).join(".") !==
-                version.split(".").slice(0, 2).join("."))
-          ? "log"
-          : "",
-  );
+  const [modal, M] = useState(!db ? "recovery" : notice(w.read, s.updates));
   const [panel, P] = useState(""),
     [wide, X] = useState(false),
     [menu, U] = useState(""),
@@ -167,9 +187,7 @@ function Editor({ db }: { db: Store | null }) {
     [paint, Y] = useState<Board>(),
     [moving, G] = useState<number[]>([]);
   const [pending, I] = useState<ReturnType<typeof decode>>(),
-    [compare, K] = useState(""),
-    [readSearch, F] = useState(""),
-    [filter, E] = useState("");
+    [compare, K] = useState("");
   const firstLoad = useRef(true);
   const file = useRef<HTMLInputElement>(null),
     timer = useRef(0);
@@ -182,7 +200,7 @@ function Editor({ db }: { db: Store | null }) {
     skip?: boolean;
     seen: Set<number>;
   } | null>(null);
-  const matching = resolve(d),
+  const matching = useMemo(() => resolve(d), [d]),
     sel = selection[0],
     picked = sel === undefined ? null : d.cells[sel],
     selected = tool === "select" && picked ? sel : undefined;
@@ -255,11 +273,10 @@ function Editor({ db }: { db: Store | null }) {
     X(false);
   }
   function close() {
-    if (modal === "welcome" || modal === "log") update({ read: version });
+    if (modal === "welcome" || modal === "log" || modal === "summary")
+      update({ read: version });
     M("");
     Q("");
-    F("");
-    E("");
   }
   function newDoc(doc: Doc) {
     equip("select");
@@ -435,6 +452,7 @@ function Editor({ db }: { db: Store | null }) {
     Y(c);
   }
   function press(i: number) {
+    if (tool === "pan") return;
     if (menu || look) {
       cancel();
       return;
@@ -449,8 +467,13 @@ function Editor({ db }: { db: Store | null }) {
     }
     const b = d.cells[i];
     if (tool === "add") {
-      if (b?.locked) {
-        say(t("Locked", "Заблоковано"));
+      if (b) {
+        say(
+          t(
+            "Choose an empty slot or use Replace",
+            "Виберіть порожню комірку або Заміна",
+          ),
+        );
         return;
       }
       const c = d.cells.slice();
@@ -602,11 +625,21 @@ function Editor({ db }: { db: Store | null }) {
       say(t("Locked or outside hive", "Заблоковано або поза вуликом"));
     }
   }
+  const warning = (indices: number[]) =>
+    indices.length
+      ? t("Replaces ", "Заміна ") +
+        indices
+          .map((j) => slots[j]!.id + " " + info(d.cells[j]!.code).name)
+          .join(", ")
+      : "";
+  let replaced: number[] = [];
   let shown = paint ?? d.cells,
     valid = false;
   if (place && spot.length)
     try {
-      shown = placement(d, place, spot, s.reuse !== "new", traits).cells;
+      const proposal = placement(d, place, spot, s.reuse !== "new", traits);
+      shown = proposal.cells;
+      replaced = proposal.replacements;
       valid = true;
     } catch {
       valid = false;
@@ -659,6 +692,14 @@ function Editor({ db }: { db: Store | null }) {
         })
       }
     />
+  );
+  const beeLibrary = useMemo(
+    () => library(false),
+    [d, wide, w.recent, w.favorites, look, s.uk],
+  );
+  const comboLibrary = useMemo(
+    () => library(true),
+    [d, wide, w.recent, w.favorites, look, s.uk],
   );
   const menuButton = (k: string, n: string, child: ReactNode) => (
     <div className="menu">
@@ -741,7 +782,7 @@ function Editor({ db }: { db: Store | null }) {
     note ||
     (place
       ? valid
-        ? place.name
+        ? warning(replaced) || place.name
         : t("Choose an unlocked position", "Виберіть вільну позицію")
       : look
         ? look.name + " · " + t("Tap to dismiss", "Торкніться, щоб закрити")
@@ -799,7 +840,19 @@ function Editor({ db }: { db: Store | null }) {
             const data = decode(await f.text());
             I(data);
             choose("import");
-          } catch {
+          } catch (err) {
+            if (
+              err instanceof Error &&
+              err.message === "Unsupported empty-slot lock"
+            ) {
+              say(
+                t(
+                  "This file locks empty slots. Unlock them in the original editor before exporting.",
+                  "Файл містить заблоковані порожні комірки. Розблокуйте їх перед експортом.",
+                ),
+              );
+              return;
+            }
             say(
               t(
                 "Invalid or unsupported file. Hive unchanged.",
@@ -837,6 +890,7 @@ function Editor({ db }: { db: Store | null }) {
           )}
           {help}
         </nav>
+        <small className="desktop">{version}</small>
         <small className="save" role="status">
           {status === "saved"
             ? t("Saved locally", "Збережено")
@@ -923,7 +977,7 @@ function Editor({ db }: { db: Store | null }) {
       </div>
       <main>
         <aside className={"bees " + (panel === "bees" ? "show" : "")}>
-          {library(false)}
+          {beeLibrary}
         </aside>
         <section className={s.grid ? "lines" : s.dots ? "dots" : ""}>
           <div className="bar">
@@ -1072,7 +1126,7 @@ function Editor({ db }: { db: Store | null }) {
           </div>
         </section>
         <aside className={"combos " + (panel === "combos" ? "show" : "")}>
-          {library(true)}
+          {comboLibrary}
           <small className="foot">
             {t(
               "Estimated bonuses · archive rules",
@@ -1094,7 +1148,12 @@ function Editor({ db }: { db: Store | null }) {
       </nav>
       {modal && (
         <Dialog
-          large={modal === "export" || modal === "compare"}
+          large={modal === "export" || modal === "compare" || modal === "log"}
+          anchor={
+            modal === "replace" || modal === "bee" || modal === "pickCombo"
+              ? sel
+              : undefined
+          }
           close={close}
           title={
             (
@@ -1103,6 +1162,7 @@ function Editor({ db }: { db: Store | null }) {
                 history: t("History", "Історія"),
                 pickCombo: t("Place combo", "Додати комбінацію"),
                 welcome: t("Welcome to bsscomb", "Вітаємо в bsscomb"),
+                summary: t("What’s new", "Що нового"),
                 log: t("Changelog", "Журнал змін"),
                 recovery: t("Storage unavailable", "Сховище недоступне"),
                 reuse: t("Reuse bees?", "Використати наявних бджіл?"),
@@ -1265,46 +1325,13 @@ function Editor({ db }: { db: Store | null }) {
               </small>
             </>
           )}
-          {modal === "log" && (
-            <>
-              <div className="flex">
-                <input
-                  placeholder={t("Search releases", "Пошук оновлень")}
-                  value={readSearch}
-                  onChange={(e) => F(e.target.value)}
-                />
-                <select value={filter} onChange={(e) => E(e.target.value)}>
-                  <option value="">{t("All changes", "Усі зміни")}</option>
-                  <option value="tools">{t("Editor", "Редактор")}</option>
-                  <option value="files">{t("Files", "Файли")}</option>
-                </select>
-              </div>
-              <article>
-                <strong>{version}</strong>
-                {[
-                  [
-                    "tools",
-                    t(
-                      "Edit, lock, paint and move bees. Check combo requirements and bonuses.",
-                      "Змінюйте й переміщуйте бджіл. Перевіряйте комбінації та бонуси.",
-                    ),
-                  ],
-                  [
-                    "files",
-                    t(
-                      "Save projects locally and export PNG or SVG.",
-                      "Зберігайте проєкти локально й експортуйте PNG або SVG.",
-                    ),
-                  ],
-                ].map(
-                  ([k, v]) =>
-                    (!filter || filter === k) &&
-                    (version + v)
-                      .toLowerCase()
-                      .includes(readSearch.toLowerCase()) && <p key={k}>{v}</p>,
-                )}
-              </article>
-            </>
+          {(modal === "log" || modal === "summary") && (
+            <Updates
+              t={t}
+              summary={modal === "summary"}
+              read={w.read}
+              all={() => M("log")}
+            />
           )}
           {modal === "settings" && (
             <>
@@ -1396,6 +1423,17 @@ function Editor({ db }: { db: Store | null }) {
                   "У вулику є вільні бджоли для цієї комбінації. Використати їх?",
                 )}
               </p>
+              {place && (
+                <small>
+                  {warning(
+                    placement(d, place, spot, false, traits).replacements,
+                  ) &&
+                    t("Add New · ", "Нові · ") +
+                      warning(
+                        placement(d, place, spot, false, traits).replacements,
+                      )}
+                </small>
+              )}
               <div className="row">
                 <button className="primary" onClick={() => putCombo(true)}>
                   {t("Use old", "Використати наявних")}
@@ -1492,7 +1530,7 @@ function Editor({ db }: { db: Store | null }) {
                     put({
                       ...d,
                       snapshots: [
-                        { ...frame(d), name: name.slice(0, 80) },
+                        { ...frame(d), name: name.trim().slice(0, 80) },
                         ...d.snapshots,
                       ],
                     });

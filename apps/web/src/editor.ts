@@ -212,13 +212,38 @@ export function placement(
       if (reuse || unique || p.includes(n)) src[k] = n;
     }
   });
-  const from = src.filter((i) => i >= 0),
-    to = p.filter((_, k) => src[k]! >= 0);
   if (p.some((i) => c[i]?.locked)) throw Error("Locked");
-  const out = from.length ? move(c, from, to) : c.slice();
+  // Each new bee consumes one donor slot. Prefer empty cells, then low-impact
+  // occupants of the target shape. Never discard an unrelated off-shape bee.
+  const vacant = p.filter((j) => !src.includes(j));
+  const free = slots.map((s) => s.index).filter((j) => !p.includes(j) && !c[j]);
+  const rank = (j: number) =>
+    used.has(j)
+      ? 3
+      : c[j]?.gifted || c[j]?.mutation || info(c[j]!.code).rarity === "Event"
+        ? 2
+        : 1;
+  const added = src.filter((j) => j === -1).length;
+  const donors = [
+    ...vacant.filter((j) => !c[j]),
+    ...free,
+    ...vacant.filter((j) => c[j]).sort((a, b) => rank(a) - rank(b)),
+  ].slice(0, added);
+  const replacements = donors.filter((j) => c[j] !== null);
+  const spare = donors.filter(
+    (j) => !p.some((n, k) => n === j && src[k] === -1),
+  );
+  const from = src.map((j, k) =>
+    j !== -1 ? j : donors.includes(p[k]!) ? p[k]! : spare.shift()!,
+  );
+  const staged = c.slice();
+  from.forEach((j, k) => {
+    if (src[k] === -1) staged[j] = bee(r.codes[k]!, traits);
+  });
+  const out = move(staged, from, p);
   p.forEach((j, k) => {
     const code = r.codes[k]!,
-      b = src[k] === -1 ? bee(code, traits) : out[j]!;
+      b = out[j]!;
     out[j] = {
       ...b,
       gifted: b.gifted || r.gift.includes(code),
@@ -231,12 +256,6 @@ export function placement(
     cells: validate(out),
     priority: [key, ...f.priority.filter((t) => t !== key)].slice(0, 125),
     optional,
+    replacements,
   };
 }
-export const stamp = (b: Bee, t: Traits) => ({
-  ...b,
-  level: t.level,
-  gifted: t.gifted,
-  mutation: t.mutation,
-  amount: t.amount,
-});

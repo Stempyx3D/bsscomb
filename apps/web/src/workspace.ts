@@ -10,6 +10,7 @@ import {
   type Frame,
   type Bee,
 } from "./editor";
+import { shortcuts } from "./Tools";
 import { mutations } from "./rules";
 import { readJson } from "../../../packages/shared/src";
 import { previewImport } from "../../../packages/hive-core/src";
@@ -58,6 +59,63 @@ export const prefs = {
   keys: "{}",
 };
 export type Prefs = typeof prefs;
+export function validatePrefs(value: unknown): Prefs {
+  record(value);
+  const out = { ...prefs };
+  for (const key of Object.keys(prefs) as (keyof Prefs)[]) {
+    const v = value[key];
+    check(typeof v === typeof prefs[key]);
+    Object.assign(out, { [key]: v });
+  }
+  const limits: Partial<Record<keyof Prefs, [number, number]>> = {
+    level: [1, 25],
+    amount: [0, 100],
+    font: [12, 18],
+    scale: [85, 115],
+    face: [60, 110],
+    pan: [25, 200],
+    wheel: [25, 200],
+    limit: [5, 100],
+    width: [360, 4096],
+    left: [0, 480],
+    right: [0, 560],
+  };
+  for (const [k, [low, high]] of Object.entries(limits)) {
+    const n = Number(out[k as keyof Prefs]);
+    check(n >= low && n <= high && (k === "amount" || Number.isInteger(n)));
+  }
+  check(
+    ["ask", "old", "new"].includes(out.reuse) &&
+      ["major", "all", "off"].includes(out.updates) &&
+      ["PNG", "SVG"].includes(out.image) &&
+      ["Dark", "Light", "Transparent"].includes(out.bg) &&
+      ["bssc", "json"].includes(out.format) &&
+      ["Midnight", "Light", "System", "Forest", "Plum", "Graphite"].includes(
+        out.theme,
+      ),
+  );
+  check(
+    mutations.includes(out.mut) &&
+      /^#[0-9a-f]{6}$/i.test(out.accent) &&
+      Object.hasOwn(shortcuts, out.defaultTool) &&
+      out.newName.length <= 80,
+  );
+  const map = readJson(out.keys);
+  record(map);
+  for (const [k, v] of Object.entries(map))
+    check(
+      Object.hasOwn(shortcuts, k) && typeof v === "string" && /^[a-z]$/.test(v),
+    );
+  const bindings = Object.values({ ...shortcuts, ...map });
+  check(new Set(bindings).size === bindings.length);
+  return out;
+}
+export function importPrefs(text: string) {
+  const raw = readJson(text);
+  record(raw);
+  check(raw.format === "bsscomb-settings" && raw.version === 1);
+  return validatePrefs(raw.settings);
+}
 export type Workspace = {
   docs: Doc[];
   active: string;
@@ -147,6 +205,7 @@ function alpha(x: unknown, name: string): Frame {
       l.every((i) => Number.isInteger(i) && i >= 0 && i < 50) &&
       Array.isArray(kept),
   );
+  if (l.some((i) => h[i] === "-")) throw Error("Unsupported empty-slot lock");
   const priority = [...(p ? [p] : []), ...kept].map((pair) => {
     check(
       Array.isArray(pair) && pair.length === 2 && pair.every(Number.isInteger),
@@ -233,8 +292,7 @@ export function verify(w: Workspace) {
       Array.isArray(w.recent) &&
       w.presets,
   );
-  for (const [k, v] of Object.entries(prefs))
-    check(typeof w.settings[k as keyof Prefs] === typeof v);
+  validatePrefs(w.settings);
   for (const d of [...w.docs, ...w.trash]) {
     title(d.id);
     parseFrame(d);
@@ -275,6 +333,7 @@ export async function connect() {
       .then(
         () =>
           new Promise<void>((resolve, reject) => {
+            verify(data);
             const tx = db.transaction("workspace", "readwrite"),
               store = tx.objectStore("workspace"),
               r = store.get("active");

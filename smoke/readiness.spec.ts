@@ -124,3 +124,52 @@ test("touch controls, lock, trait editing and cancel", async ({ browser }) => {
   await expect(cell(page, 22)).toHaveAttribute("aria-label", /Empty/);
   await page.close();
 });
+
+test("starter survives add, pan and combo relocation across reload", async ({
+  page,
+}) => {
+  await open(page);
+  await page.locator(".bees .plus").first().click();
+  await cell(page, 45).click();
+  await expect(cell(page, 45)).toHaveAttribute("aria-label", /Basic/);
+  await page.keyboard.press("Escape");
+  await cell(page, 45).focus();
+  await page.keyboard.press("h");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Enter");
+  await expect(cell(page, 45)).toHaveAttribute("aria-label", /Basic/);
+  await page.locator(".combos input[type=search]").fill("Battle Momentum");
+  await page.locator(".combos .plus").first().click();
+  await cell(page, 45).click();
+  await page.getByTitle("Confirm", { exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText("Saved locally");
+  await page.reload();
+  await expect(page.locator('g[aria-label*="Basic"]')).toHaveCount(5);
+  await expect(page.locator('g[aria-label*="Empty"]')).toHaveCount(42);
+  await page.keyboard.press("Control+z");
+  await expect(cell(page, 45)).toHaveAttribute("aria-label", /Basic/);
+});
+test("trim snapshot names before limiting length, persist and reimport", async ({
+  page,
+}) => {
+  await open(page);
+  await page.locator(".tabs").getByText("Snapshots").click();
+  page.once("dialog", async (d) => {
+    await d.accept(" ".repeat(80) + "abc");
+  });
+  await page.getByText("Create snapshot").click();
+  await expect(page.getByRole("dialog")).toContainText("abc");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("status")).toHaveText("Saved locally");
+  await page.reload();
+  await expect(cell(page, 45)).toHaveAttribute("aria-label", /Basic/);
+  const pending = page.waitForEvent("download");
+  await page.keyboard.press("Control+s");
+  await page
+    .locator("input[type=file]")
+    .setInputFiles(await (await pending).path());
+  await page.getByText("Open in new tabs").click();
+  await page.locator(".tabs").getByText("Snapshots").click();
+  await expect(page.getByRole("dialog")).toContainText("abc");
+});

@@ -1,7 +1,8 @@
+import { useState } from "react";
 import type { T } from "./Library";
 import { mutations } from "./rules";
 import { shortcuts } from "./Tools";
-import { download, prefs, type Prefs } from "./workspace";
+import { download, importPrefs, prefs, type Prefs } from "./workspace";
 
 export function Preferences({
   s,
@@ -14,6 +15,7 @@ export function Preferences({
   update: (v: Partial<Prefs>) => void;
   labels: Record<string, string>;
 }) {
+  const [error, setError] = useState(false);
   function field(
     k: keyof Prefs,
     title: string,
@@ -159,6 +161,42 @@ export function Preferences({
         >
           {t("Export settings", "Експорт налаштувань")}
         </button>
+        <label className="row">
+          {t("Import settings", "Імпорт налаштувань")}
+          <input
+            type="file"
+            accept=".json"
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (!f) return;
+              try {
+                if (f.size > 32000) throw Error();
+                const next = importPrefs(await f.text());
+                setError(false);
+                if (
+                  confirm(
+                    t(
+                      "Replace your settings with this file?",
+                      "Замінити налаштування з файлу?",
+                    ),
+                  )
+                )
+                  update(next);
+              } catch {
+                setError(true);
+              }
+            }}
+          />
+        </label>
+        {error && (
+          <p role="alert">
+            {t(
+              "Unsupported settings. Nothing changed.",
+              "Непідтримувані налаштування. Змін немає.",
+            )}
+          </p>
+        )}
         <button
           onClick={() =>
             update({

@@ -1,3 +1,5 @@
+import { notice } from "./Updates";
+import { prefs, importPrefs } from "./workspace";
 import { describe, expect, test } from "vitest";
 import {
   bee,
@@ -113,4 +115,56 @@ describe("local editor", () => {
     expect(svg).toContain("Basic Squad");
     expect(svg).toContain("1.2 pollen");
   });
+});
+
+test("placing over the starter relocates gifted bees before consuming any target", () => {
+  const d = create(true),
+    r = patterns[0]!,
+    p = r.paths.find((p) => p.includes(45))!;
+  const plan = placement(d, r, p, true, defaults);
+  expect(plan.replacements).toEqual([]);
+  expect(plan.cells.filter(Boolean)).toHaveLength(8);
+  for (const b of d.cells.slice(45)) expect(plan.cells).toContainEqual(b);
+  const full = { ...d, cells: d.cells.map((x) => x ?? bee("B")) };
+  const taken = placement(full, r, p, false, defaults);
+  expect(taken.replacements.sort()).toEqual(p.slice().sort());
+  expect(taken.cells.filter(Boolean)).toHaveLength(50);
+});
+test("legacy Alpha projects never silently discard empty locks", () => {
+  const state = {
+    h: Array(50).fill("-"),
+    traits: Array(50).fill(defaults),
+    l: [0],
+  };
+  const load = () =>
+    decode(
+      JSON.stringify({ format: "bsscomb", version: 1, name: "sample", state }),
+    );
+  expect(load).toThrow("empty-slot");
+  state.h[0] = "B";
+  expect(load().docs[0]!.cells[0]?.locked).toBe(true);
+});
+
+test("settings imports check ranges and bindings before use", () => {
+  const file = (patch: object) =>
+    JSON.stringify({
+      version: 1,
+      format: "bsscomb-settings",
+      settings: { ...prefs, ...patch },
+    });
+  expect(importPrefs(file({ level: 5 })).level).toEqual(5);
+  expect(() => importPrefs(file({ level: 500 }))).toThrow();
+  expect(() => importPrefs(file({ keys: '{"erase":"v"}' }))).toThrow();
+});
+test("patches show only a badge unless all updates are requested", () => {
+  const releases = [
+    { version: "1.0.1", feature: false, changes: [] },
+    { version: "1.0.0", feature: true, changes: [] },
+    { version: "0.9.0", feature: true, changes: [] },
+  ];
+  expect(notice("", "major", releases)).toBe("welcome");
+  expect(notice("0.9.0", "major", releases)).toBe("summary");
+  expect(notice("1.0.0", "major", releases)).toBe("");
+  expect(notice("1.0.0", "all", releases)).toBe("summary");
+  expect(notice("0.9.0", "off", releases)).toBe("");
 });

@@ -953,3 +953,39 @@ textarea {
     top: 55px;
   }
 }
+
+.log-layout {
+  display: grid;
+  grid-template-columns: 205px minmax(0, 1fr);
+  gap: 16px;
+}
+.log-layout select {
+  max-width: 100%;
+}
+.versions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: auto;
+}
+.log-layout li {
+  margin: 10px 0;
+}
+.log-layout ul {
+  padding-left: 20px;
+}
+@media (max-width: 700px) {
+  .log-layout {
+    display: block;
+  }
+  .log-layout > .stack {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+  .versions {
+    grid-column: 1/-1;
+    flex-direction: row;
+  }
+}
