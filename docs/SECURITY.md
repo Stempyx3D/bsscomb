@@ -1,16 +1,7 @@
-# Trust boundaries and rollout gates
+# Privacy and safety
 
-| Boundary | Control and acceptance check |
-|---|---|
-| Browser | Parse imports and links as bounded data. Escape text, disallow executable markup and external SVG references. Test malformed and oversized payloads. |
-| Account | Authenticate every remote operation. Enforce owner isolation with Postgres row policies and server checks. Test two unrelated users, anonymous reads and expired sessions. |
-| Keys | Hosted credentials stay in server secret storage. Keep personal keys out of logs, URLs, exports, synced records and bundles. Use session memory by default with explicit destination disclosure. Disable unsupported routes. |
-| Inference | Allow only approved providers and structured operations. Limit input, output, concurrency and spend. Treat generated text as untrusted. Verify locally before confirmation. |
-| Sharing | Publish an allowlist of fields. Use unguessable revocable tokens, enforce read-only access and test revoked links. Separate public listing from private sharing. |
-| Delivery | Separate credentials, databases and caches across environments. Previews use synthetic fixtures. Untrusted PR jobs receive no deployment secrets. Review dependency changes. |
+Keep hive data, preferences and read markers in the browser. Do not send them to analytics, error collectors or external processing services. Only a deliberate download, clipboard operation or OS share action may hand a chosen export to another application. Explain that anyone with the same browser profile can access the workspace.
 
-Default to local processing. Offer a field preview before external inference, persistent preferences, revocation, account export and deletion. Clear derived memory and cached data when applicable. Analytics and error reporting are opt-in. Allowlist event categories and coarse durations. Exclude identifiers, raw requests, hive data, inventories, free text, chat, secrets and sensitive URLs. Test opt-out with network inspection.
+Treat files, stored records and catalogs as untrusted. Enforce [import limits](DATA_MODEL.md#import-and-recovery), validate before writes and render user text as text. Escape titles and labels in XML. Build standalone SVG from trusted elements without scripts, remote references or event attributes. Bound bitmap dimensions before allocating a canvas. Never execute a design file as part of catalog extraction.
 
-Before M11 review audience, age and privacy rules, retention, deletion and email delivery. Before M13 verify provider eligibility for the audience, model license, data handling, cost caps and abuse controls. No hosted fallback without consent. Before public submissions provide moderation, reporting and takedown handling. Before v0.1 verify art and data rights.
-
-A suspected credential leak requires stopping the affected route and notifying the owner for authorized remediation. Never alter repo security, bypass protections or activate paid services as part of routine development.
+Serve pinned local assets over HTTPS with a restrictive content policy. Keep prototypes, private saves, secrets and development fixtures out of production builds. Verify provenance and permission before shipping artwork. Test offline upgrades and recovery on storage failure.

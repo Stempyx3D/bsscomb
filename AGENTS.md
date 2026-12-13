@@ -1,6 +1,6 @@
 # Working on bsscomb
 
-Read [docs](docs/README.md), the [roadmap](docs/ROADMAP.md), [audit](docs/AUDIT.md) and relevant [decisions](docs/DECISIONS.md). Read [the handoff](docs/PROGRESS.md) before choosing a task and verify it against GitHub. Planning documents describe target behavior. Check what actually exists before running commands.
+Read [docs](docs/README.md), the [roadmap](docs/ROADMAP.md), [audit](docs/AUDIT.md) and relevant [decisions](docs/DECISIONS.md). Read [the handoff](docs/PROGRESS.md) before choosing a task and verify it against GitHub. The [local editor decision](docs/decisions/2026-12-13-local-editor.md) supersedes conflicting planning documents. Planning documents describe target behavior. Check what actually exists before running commands.
 
 ## Authorized workflow
 
@@ -14,6 +14,6 @@ Read [docs](docs/README.md), the [roadmap](docs/ROADMAP.md), [audit](docs/AUDIT.
 
 ## Engineering rules
 
-Keep materials/ frozen. Keep the deterministic core independent of UI, services and AI. Validate imports and solver results before mutating drafts. Preserve roster identities, locks and JSON compatibility. Snapshot before migrations and optimization. External processing needs opt-in. Never commit credentials, private exports or databases.
+Preserve existing design snapshots and the original archive byte for byte. Add owner-approved designs in new version folders. Keep the deterministic core independent of UI and storage. Validate imports before mutating drafts. Preserve identities, locks and JSON compatibility. Checkpoint before migrations. Keep player data local. Never commit credentials, private saves or databases.
 
 Test relevant behavior and [budgets](docs/TESTING.md). Document new commands, assumptions and migration paths. Report results, skipped checks and remaining risks. Do not claim live mechanics, asset clearance or completed milestones without evidence.

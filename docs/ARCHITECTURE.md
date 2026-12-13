@@ -1,29 +1,15 @@
-# Architecture
+# Local editor architecture
 
-M0 bootstraps a pnpm workspace. M1 starts the typed core. Selected stack under Q75–Q90. Separate adapters keep the local planner usable without a server.
+The production target is a static React and TypeScript application built by Vite in the existing pnpm workspace. The current readiness screen and M1 packages are the starting point. Use [Alpha 0.13](milestones/M2.md) for interaction and visual review. Keep its inline scripts and embedded assets outside the app bundle.
 
-## Components
+## Boundaries
 
-| Component | Responsibility | Boundary |
-| --- | --- | --- |
-| Core | Catalog, coordinates, matching and import validation | Pure functions. No DOM, storage or network. |
-| Editor | React and TypeScript with Vite, SVG hexes, accessible controls and change previews | Apply validated commands to a draft. Render the same matches returned by core. |
-| Local storage | IndexedDB for named builds, revisions and draft | Use a transaction for each confirmed import. Preserve the last good revision on failure. |
-| Search | Web Worker running the [solver](HIVE_ENGINE.md) | Tag requests with the draft revision. Drop stale results and support cancel. |
-| Optional service | Validate requests and contact the selected provider | Keep credentials server-side, cap requests and return structured [assistant](AI_ASSISTANT.md) responses. |
+- The UI translates pointer, keyboard and touch input into the same commands. Render an accessible SVG board and derive export graphics from the same scene. Keep hover, pan and unfinished placement previews separate from committed data.
+- The deterministic core validates commands against a versioned catalog, preserves instance IDs and locks, and derives matches and bonuses. It has no React, storage or network dependency.
+- Editor state groups each committed operation into one reversible history entry. Recompute derived selectors from the committed state. Keep batches atomic and cancel previews without a write.
+- A browser adapter stores versioned records using Dexie and IndexedDB. The prototype uses localStorage. Its private keys are not a production migration contract. Move builds between them via validated files.
+- Bundle English and Ukrainian release notes with the app. Cache versioned static assets for offline restart. Keep the last working version available until an upgrade is ready. Flush pending edits and checkpoint data before migration or reload.
 
-## Data flow and recovery
+## Deployment
 
-Parse incoming JSON as data. Validate version, dimensions, codes and uniqueness before preview. Keep explicit adapters for v1 and v2. Never run scripts from uploaded files. Include format and catalog versions in new backups. A migration writes a new revision before switching the active pointer. Test rollback using the original export.
-
-Local saves belong to one browser origin and profile. Provide an export reminder when moving from the standalone HTML to a hosted app. Bundle catalog and permitted assets locally. Cache a consistent version of the app for offline reopen and test that an interrupted update preserves the previous version.
-
-## Dependency direction
-
-- apps/web composes React, Vite, Tailwind, shadcn/ui, Radix, Lucide and Motion. Use custom SVG for the board. Zustand holds tab state, Immer captures reversible edits and TanStack Query caches remote reads. Dexie is the durable local source.
-- packages/hive-core consumes validated game-data and owns the matcher. hive-solver and hive-stats depend on core. Core imports no React, storage or AI code. Keep interchange schemas in shared and validate untrusted boundaries with Zod.
-- packages/storage persists revisions and outbox together. sync passes revisions through a transport. packages/ui owns accessible controls. knowledge and ai-assistant consume typed facts and return proposals only.
-- apps/api uses Hono on Cloudflare Workers for quotas, remote inference and privileged operations. Supabase provides Postgres, authentication and row policies. No privileged key in the PWA. Deploy static assets through Cloudflare. No heavy solver workloads in request handlers.
-- Add Rust/WASM only if [measurements](TESTING.md) justify migration. Consider services/optimizer with Python CP-SAT for bounded, explicitly requested remote jobs. Both return the same plan schema and require local validation.
-
-Create workspace packages when consumed. Check boundaries in CI. Workbox preloads the matching shell and permitted resources. Keep updates waiting while edits are pending. Save, confirm activation, migrate and test the new version before evicting the last recoverable data. Never cache authenticated responses in shared asset caches.
+Serve static files over HTTPS. No sign-in, application server, remote database, provider secrets or player telemetry are required. Use separate origins for previews and releases. A different origin cannot read an existing workspace. Offer file export before a site move.

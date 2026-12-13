@@ -1,20 +1,21 @@
-# Editor interaction contract
+# Alpha 0.13 interaction contract
 
-Before production UI, compare at least two interactive layouts using the same dense hive and phone viewport. Exercise selecting a species, tracing overlapping combos and undoing a swap. Record the owner's choice, screenshots, typography, spacing, colors, density, breakpoints and motion tokens. Respect reduced motion and visible focus.
+Use the [interactive reference and walkthrough](milestones/M2.md). Keep the hive visible during direct editing. Desktop uses the bee catalog on the left, canvas and tool rail in the center, and combo library on the right. Phone uses a single work area with switchable panels and tool explanations above the icon. The expanded library scrolls without overlapping rows.
 
-## Desktop and phone
+## Editing
 
-Desktop has resizable, collapsible catalog and inspector panes around a zoomable board. Preserve proportions in fullscreen. Tabs retain independent drafts, zoom, selection and undo. Mobile uses bottom navigation and tool sheets. Keep the selected slot visible above sheets, with explicit Apply and Cancel. Preserve a non-drag path and a text label for each control.
+- Select is the default. Show the selected coordinate and name. Selecting a second slot swaps immediately. With Select only, show lock on the left, delete on the right and edit above the cell. On phones put the side actions at the canvas edges. Trait edits take effect immediately. Close by cross or canvas tap.
+- Rename via pencil and checkmark. Keep zoom, fit and fullscreen distinct. The display menu toggles slot IDs and outlines. Middle-drag pans the canvas.
+- Catalog cards have a favorite and centered add control. Brush fills empty slots. Eyedropper samples a bee and equips Brush. Eraser clears by stroke. A gifting stroke takes its target state from the first bee. Level and mutation use the configured value. Right-click opens tool settings on desktop. Provide a visible touch equivalent.
+- Replace opens a searchable picker anchored to the slot. A selected group can be dragged directly. Combo selection on an unrelated bee falls back to Select. Move the selected shape together and return displaced bees to vacated cells. Preserve locks and reject an invalid move atomically.
+- Gifted bees have a gold edge. Combo outlines connect along the inset perimeter. Draw levels above the outlines at lower left. Color the number by mutation and include text equivalents.
 
-| Intent | Operation and feedback |
-|---|---|
-| Place | Drag or arm a catalog tool and tap repeatedly. Escape clears the tool. Arrow keys navigate slots, Enter confirms and Escape cancels. |
-| Swap | Drag between slots or select two slots. Reject prohibited edits before changing either slot. |
-| Inspect | Right click, double click or open Properties on touch. Shift-select or toggle multiselect for bulk edits. Show mixed values and change only specified fields. |
-| Find | Filter by name, rarity, color, ability, token or combo. Show quantity, favorites, recent picks and hover or focus details. |
-| Inspect patterns | Toggle all active, selected, wanted, missing or hidden. Hover or focus previews temporarily. Use distinct outlines, labels and a list to select shared cells. |
-| Compare | Highlight changes or unchanged cells between revisions. On mobile switch synchronized views at the same focus. Show gains, losses, unknowns and cost assumptions. |
+## Combos and exports
 
-Layer SVG background, slot boundaries, clipped full-hex art, gifted and level indicators, mutation and beequip badges, combo borders, focus and preview. Avoid clipping shared edges. Provide a readable alternative list. Changing labels, density, accent or overlay colors must preserve contrast. Export only chosen layers. Strip private notes and remote references. Test PNG and self-contained SVG at multiple scales.
+Cards show the shape, name, recipe, effect, availability and status. The magnifier toggles the canvas preview. Tapping the canvas dismisses it. Add starts placement. Pick a valid destination, then confirm with the checkmark or reposition with Move. Cancel via cross, background, Escape or secondary click. Never require manual selection of extra bees. Offer **Use old** or **Add New** only for eligible unused bees when prompting is enabled. The mutation indicator uses the required mutation color.
 
-Standard enforces known restrictions. Sandbox permits marked violations with warnings. A future layout may unlock extra slots in a separate draft. Never present it as the current roster. Imported screenshot recognition in M16 produces a review grid with uncertain cells before saving.
+Export preview supports aspect ratio, width, background, presets, zoom and independent content toggles. Show species icons, names, counts and gold gifted bonuses with a dash for absent values. Show combo effects in gold below active titles. Omit empty sections and flow long lists into additional space without clipping. Verify the output against the preview.
+
+## Updates
+
+Place Changelog immediately after Settings, before version and save status. Use the compact menu on phones. Provide search, change-type filter and selectable releases. Welcome and summaries dismiss via button, Escape or backdrop. Major updates only is the default. Feature releases open a summary since last viewed. Patches show an unread dot. All updates opens either kind. Disabled suppresses prompts and the dot. Manual history stays available.

@@ -1,6 +1,8 @@
 # bsscomb
 
-bsscomb is a hive planner in development for Bee Swarm Simulator. The M0 screen checks that the app loads and supports keyboard interaction.
+bsscomb is a local Bee Swarm Simulator hive editor in development. Open the editor without an account, plan a hive and keep backups on your device.
+
+**Try the [Alpha 0.13 design](materials/designs/alpha%20design%200.13/README.md)** for the interactive experience. The production workspace currently contains the readiness screen, catalog and hive core. See the [design handoff](docs/milestones/M2.md) and [implementation status](docs/PROGRESS.md).
 
 With Node.js 24.12.0 and its bundled Corepack, run the following from the repository root.
 

@@ -1,5 +1,7 @@
 # Placement and optimization
 
+> Historical proposal outside the current product. See the [local editor decision](decisions/2026-12-13-local-editor.md).
+
 M7 ships local rearrangement only. M9 adds generation and approved substitutions. M10 supplies real profile budgets. Use the [engine contract](HIVE_ENGINE.md) for coordinates and replay validation.
 
 ## Input and result

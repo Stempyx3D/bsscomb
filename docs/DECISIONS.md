@@ -1,5 +1,7 @@
 # Confirmed planning decisions
 
+> Historical record. The [local editor decision](decisions/2026-12-13-local-editor.md) overrides conflicting recommendations.
+
 Baseline approved December 12, 2026. These are commitments about intended behavior, not evidence that features already ship. Keep IDs stable. Record superseding decisions, affected IDs, alternatives, consequences and approval in a dated decision record. See the [audit](AUDIT.md) for implementation boundaries.
 
 ## U1 Product

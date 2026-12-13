@@ -1,5 +1,7 @@
 # Revision-based sync
 
+> Historical proposal outside the current product. See the [local editor decision](decisions/2026-12-13-local-editor.md).
+
 Guest edits, offline startup and local export require no account. Offer Google, Discord and email through Supabase. Configure a production email provider before public email login. Select profiles, builds, inventory, preferences, roadmap, conversations, memory and named versions independently. Keep undo, personal keys and unselected data local. Show referenced dependencies before enabling sync.
 
 ## Protocol
