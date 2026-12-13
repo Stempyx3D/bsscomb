@@ -1399,7 +1399,7 @@ function choose(i){
  if(showing()>=0){untrace();goCell(i);return}
  candidate=null;current=i;lit=-1
  if(bee){place(bee,i);return}
- if(useTool(i))return
+ if(useTool(i)){if(target<0&&!moving)goCell(i);return}
  if(first!==i&&(locked.has(i)||locked.has(first))){clear();first=i}
  else if(first===i)clear()
  else if(first<0)first=i
