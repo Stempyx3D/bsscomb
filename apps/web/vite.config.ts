@@ -43,7 +43,8 @@ export default defineConfig({
         order: "post",
         handler(_, bundle) {
           const files = Object.keys(bundle).filter((k) => !k.endsWith(".map"));
-          const digest = createHash("sha256");
+          // Version the cache even if the generated app files are unchanged.
+          const digest = createHash("sha256").update("scope-index-v2");
           const integrity: Record<string, string> = {};
           function track(name: string, source: string | Uint8Array) {
             digest.update(name).update(source);
@@ -67,13 +68,15 @@ export default defineConfig({
             source: `
  const prefix="bsscomb-shell-"+self.registration.scope+"::"
  const key=prefix+"${digest.digest("hex").slice(0, 20)}"
+ // Pages redirects index.html. Cache the scope URL directly so navigation never replays a redirect.
  const shell=${JSON.stringify(files)}
+ const urlFor=file=>new URL(file==="index.html"?"./":file,self.registration.scope)
  const integrity=${JSON.stringify(integrity)}
  // Switch only after the complete shell is cached. Existing pages keep their live state.
  self.addEventListener("install",e=>e.waitUntil((async()=>{
  if(shell.some(file=>!integrity[file]))throw Error("Missing shell integrity")
  const cache=await caches.open(key)
- await cache.addAll(shell.map(file=>new Request(new URL(file,self.registration.scope),{cache:"reload",integrity:integrity[file]})))
+ await cache.addAll(shell.map(file=>new Request(urlFor(file),{cache:"reload",redirect:"error",integrity:integrity[file]})))
  await self.skipWaiting()
  })()))
  self.addEventListener("activate",e=>e.waitUntil((async()=>{
@@ -84,7 +87,7 @@ export default defineConfig({
  if(e.request.method!=="GET"||!e.request.url.startsWith(self.registration.scope))return
  const req=e.request.mode==="navigate"?"index.html":e.request.url.slice(self.registration.scope.length)
  if(!shell.includes(req))return
- e.respondWith(caches.open(key).then(async c=>(await c.match(req,{ignoreVary:true}))||fetch(e.request)))
+ e.respondWith(caches.open(key).then(async c=>(await c.match(urlFor(req),{ignoreVary:true}))||fetch(e.request)))
  })
  `,
           });
