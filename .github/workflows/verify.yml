@@ -1,0 +1,43 @@
+name: Verify
+on:
+  pull_request:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+      - run: sha256sum --check <<< '48cb4abf448e9525c9cbe8350a4c30e72e000070a2fbc7173afc75c2f2cf4a96  materials/Honeycomb-Night.html'
+      - run: corepack pnpm install --frozen-lockfile
+      - run: corepack pnpm format:check
+      - run: corepack pnpm lint
+      - run: corepack pnpm typecheck
+      - run: corepack pnpm test
+      - run: corepack pnpm build
+      - run: corepack pnpm exec playwright install chromium --only-shell --with-deps
+      - run: corepack pnpm test:smoke
+
+  compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+      - run: corepack pnpm install --frozen-lockfile
+      - run: corepack pnpm build
+      - run: corepack pnpm exec playwright install --with-deps firefox webkit
+      - run: corepack pnpm exec playwright test smoke/release.spec.ts --browser=firefox --browser=webkit

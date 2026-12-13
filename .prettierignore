@@ -1,0 +1,13 @@
+materials/
+pnpm-lock.yaml
+**/dist/
+test-results/
+playwright-report/
+coverage/
+# Keep historical planning documents in their original format.
+AGENTS.md
+.github/pull_request_template.md
+docs/*.md
+!docs/DEVELOPMENT.md
+!docs/PROGRESS.md
+data/**/archive.json

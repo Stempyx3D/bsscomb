@@ -1,3 +1,9 @@
+# Local tools and personal workspace files
+/.codex/config.toml
+/.vscode/*
+!/.vscode/settings.json
+!/.vscode/extensions.json
+
 # Logs
 logs
 *.log
@@ -150,6 +156,10 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo (https://turborepo.dev/)
 .turbo
+
+# Playwright
+test-results/
+playwright-report/
 
 # Nx (https://nx.dev/)
 .nx/cache

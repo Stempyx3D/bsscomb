@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "revision": "archive-2026-12-12.1",
+  "engineRange": ">=0.1.0 <0.2.0",
+  "source": {
+    "path": "materials/Honeycomb-Night.html",
+    "sha256": "48cb4abf448e9525c9cbe8350a4c30e72e000070a2fbc7173afc75c2f2cf4a96",
+    "observed": "2026-12-12",
+    "author": null,
+    "gameUpdate": null,
+    "upstream": "https://hive-combos.netlify.app/",
+    "confidence": "archive-only",
+    "reuse": "unverified",
+    "reproduce": "corepack pnpm catalog"
+  },
+  "sha256": {
+    "bees": "17fa8f62389a36b51aa4ecc33e76f00fbbb8efecad4420b1135e3ea3cc919617",
+    "combinations": "d9e15d4b061d1d765946a5d458775f0245d70b4fc7d163645b896aba6ec6d673"
+  }
+}
