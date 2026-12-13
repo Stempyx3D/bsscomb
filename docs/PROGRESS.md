@@ -4,19 +4,17 @@ Read this alongside [the roadmap](ROADMAP.md). Confirm the current branch, remot
 
 ## Current state
 
-| Stage    | State     | Evidence                                                                                                                                                                                                |
-| -------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Planning | Merged    | [PR #3](https://github.com/Stempyx3D/bsscomb/pull/3), [106 decisions](DECISIONS.md) and [audit](AUDIT.md)                                                                                               |
-| M0       | Merged    | [PR #4](https://github.com/Stempyx3D/bsscomb/pull/4), [46cd835](https://github.com/Stempyx3D/bsscomb/commit/46cd8357912626b94abdeaabe0f2031c10110b98), [verification and screenshots](milestones/M0.md) |
-| M1       | Merged    | [#6](https://github.com/Stempyx3D/bsscomb/pull/6), [f9c568d](https://github.com/Stempyx3D/bsscomb/commit/f9c568de4ffb10e76c98749da7c89183d05515ee), [evidence](milestones/M1.md)                        |
-| M2       | In review | [Alpha 0.13 design and walkthrough](milestones/M2.md)                                                                                                                                                   |
-| M3–M8    | Planned   | [Local editor gates](ROADMAP.md)                                                                                                                                                                        |
-
-The app currently provides a keyboard-accessible readiness screen. The standalone prototype remains separate. M0 verified the browser shell at 360 and 1366 CSS pixels. There are no physical-device benchmarks yet.
+| Stage    | State     | Evidence                                                                                                                                                                                                                                 |
+| -------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Planning | Merged    | [PR #3](https://github.com/Stempyx3D/bsscomb/pull/3), [106 decisions](DECISIONS.md) and [audit](AUDIT.md)                                                                                                                                |
+| M0       | Merged    | [PR #4](https://github.com/Stempyx3D/bsscomb/pull/4), [46cd835](https://github.com/Stempyx3D/bsscomb/commit/46cd8357912626b94abdeaabe0f2031c10110b98), [verification and screenshots](milestones/M0.md)                                  |
+| M1       | Merged    | [#6](https://github.com/Stempyx3D/bsscomb/pull/6), [f9c568d](https://github.com/Stempyx3D/bsscomb/commit/f9c568de4ffb10e76c98749da7c89183d05515ee), [evidence](milestones/M1.md)                                                         |
+| M2       | Merged    | [#8](https://github.com/Stempyx3D/bsscomb/pull/8) and [#9](https://github.com/Stempyx3D/bsscomb/pull/9), [c39ebcf](https://github.com/Stempyx3D/bsscomb/commit/c39ebcf094880b3ea595b7c424a9a794178a0e28), [Alpha 0.13](milestones/M2.md) |
+| M3–M8    | In review | [Integrated editor preview and remaining gates](milestones/editor.md)                                                                                                                                                                    |
 
 ## Next action
 
-Review docs/alpha-0-13-local-editor against dev. Verify the frozen file digest and [desktop and mobile checks](milestones/M2.md). Keep draft [#8](https://github.com/Stempyx3D/bsscomb/pull/8) separate. After M2 merges, start M3 with Select, starter hive and undo. Validate mechanics and artwork before release.
+Independently review feature/local-hive-editor against dev. Verify editing, persistence, the release gates and CI. Physical-device measurements, permission checks and upgrade testing remain open.
 
 ## Updating this record
 

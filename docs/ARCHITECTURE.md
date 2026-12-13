@@ -1,6 +1,6 @@
 # Local editor architecture
 
-The production target is a static React and TypeScript application built by Vite in the existing pnpm workspace. The current readiness screen and M1 packages are the starting point. Use [Alpha 0.13](milestones/M2.md) for interaction and visual review. Keep its inline scripts and embedded assets outside the app bundle.
+The production target is a static React and TypeScript application built by Vite in the existing pnpm workspace. The private preview uses the approved [Alpha 0.13](milestones/M2.md) layout, extracted styles, a JavaScript interaction module and a separate face asset chunk. React mounts the static structure once. The controller owns dynamic content. The original HTML remains a test reference. Verify asset rights before any public deployment.
 
 ## Boundaries
 

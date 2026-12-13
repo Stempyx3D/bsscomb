@@ -1,0 +1,15 @@
+export const shortcuts: Record<string, string> = {
+  select: "v",
+  multi: "s",
+  replace: "r",
+  sample: "i",
+  brush: "q",
+  combo: "m",
+  place: "p",
+  level: "b",
+  gift: "g",
+  mut: "u",
+  lock: "l",
+  erase: "e",
+  pan: "h",
+};
