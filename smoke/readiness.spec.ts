@@ -148,6 +148,32 @@ test("desktop scale defaults to the enlarged baseline, saves locally and leaves 
   await expect(field).toHaveValue("80%");
   await page.click("[data-default=uiScale]");
   await expect(field).toHaveValue("100%");
+  await field.selectOption("120%");
+  await page.keyboard.press("Escape");
+  for (const width of [970, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 720 });
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const menu = document
+            .querySelector("#viewMenu")!
+            .getBoundingClientRect();
+          const pane = document
+            .querySelector("#links")!
+            .getBoundingClientRect();
+          return (
+            menu.right <= pane.left &&
+            ["#catalog", "#list"].every(
+              (id) => document.querySelector(id)!.clientHeight >= 120,
+            )
+          );
+        }),
+      )
+      .toBe(true);
+  }
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await open();
+  await page.click("[data-default=uiScale]");
   await page.keyboard.press("Escape");
   for (const width of [1920, 1366, 1280, 970, 390]) {
     await page.setViewportSize({ width, height: width === 1280 ? 720 : 800 });

@@ -5001,3 +5001,39 @@ body #catalog .species button.arm[aria-pressed="true"] :is(div, span) {
 .scaled-desktop.narrow-ui #stage #belt button[data-tool]:before {
   display: none;
 }
+@container (max-width: 440px) {
+  .scaled-desktop .boardHead .bar {
+    padding-inline: 3px;
+    gap: 2px;
+  }
+  .scaled-desktop
+    .boardHead
+    .bar
+    button:is(#minus, #scale, #plus, #fit, #full, #keys, #viewMenu) {
+    min-width: 0;
+    padding-inline: 0;
+    width: auto;
+    flex: 1 1 0;
+  }
+  .scaled-desktop .boardHead .bar button#scale {
+    flex-grow: 1.6;
+  }
+}
+/* Keep filters reachable without squeezing the lists into a single line. */
+@media (min-width: 961px) and (max-height: 850px) {
+  .scaled-desktop
+    aside
+    > :is(
+      .note,
+      .sub,
+      .row,
+      .sorter,
+      .filterline,
+      #controls,
+      #query,
+      #nav6,
+      #advanced6
+    ) {
+    --ui-factor: 1;
+  }
+}
