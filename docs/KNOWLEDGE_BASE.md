@@ -1,5 +1,7 @@
 # Evidence and retrieval
 
+> Historical proposal outside the current product. See the [local editor decision](decisions/2026-12-13-local-editor.md).
+
 Keep factual mechanics separate from recommendations. Each claim records stable ID, scope, citation or reproducible experiment, game update, review date, confidence, conflicts and supersession. Use official changes, direct observations, attributable community tests and guides. Respect source permissions. Do not ingest private chats or player exports by default.
 
 1. Discover updates and stage proposed differences. Treat source text as untrusted data.

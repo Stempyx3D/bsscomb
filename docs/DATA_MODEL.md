@@ -1,24 +1,17 @@
-# Records and interchange
+# Local data and interchange
 
-Domain records use stable opaque IDs. Store UTC timestamps for display and revision IDs for causality. Distinguish absent values from zero, false and known empty. These are logical records. Version the physical schema in migrations.
-
-| Record | Fields and invariants |
-|---|---|
-| Profile | owner scope, label, goals, inferred and corrected progression, equipment, resource balances, preferences and sync selection |
-| Hive | profile ID, build ID, title, mode, unlocked slot mask, revision ID, catalog version, 50 ordered cells each empty or referencing one unique instance |
-| Bee instance | instance ID, species ID, optional gifted flag, level, mutation type and roll, notes, energy if recorded, position, replacement and attribute locks |
-| Beequip | profile item ID, type, potential, wax history, rolls, bonuses. One assignment per build and compatible bee. Reuse across alternatives without consuming the inventory twice. |
-| Snapshot | parent build, revision, source operation, immutable payload, timestamp and optional name |
-| Assistant | profile-scoped conversation, ordered messages, editable facts with source and consent, tracked roadmap steps |
-| Outbox | operation ID, owner, device, entity ID, base revision, action, payload and retry state. Deletes create tombstones. |
-
-Profiles include collectors, masks, bags, belts, boots, guards, amulets with rolls and passives, planters and nectar. Duplicate profiles with new IDs and remapped relationships. Do not copy conversations or credentials implicitly.
+| Record | Required behavior |
+| --- | --- |
+| Workspace | Ordered open hive IDs, active ID, preferences, favorites and last viewed release. Restore references only after validation. |
+| Hive | Stable ID, revision, catalog revision, name, description and 50 ordered cells. Each nonempty cell refers to a distinct bee instance. |
+| Bee | Stable ID, species, gifted state, level, mutation type and value, locks. A swap moves the entire instance. |
+| Snapshot | Immutable hive state, owning hive, name and time. Restoring checkpoints the current revision first. |
+| Preferences | Language, view, tools, reuse prompts, update mode and export presets. Resetting preferences must leave hives intact. |
 
 ## Import and recovery
 
-1. Bound size and nesting, parse JSON as data, tolerate a leading BOM. Dispatch known versions before shape inference. Reject unsupported future versions without touching existing records.
-2. Read v1 title and slots. Preserve case-sensitive codes A–Z and a–t and hyphen empties. Also test 50-character strings, flat arrays, ten rows of five, title-array pairs, slots/bees/hive wrappers, species names, bee/type/name objects and sparse coordinate maps. Reject duplicate normalized keys, unknown species and malformed sizes. Null, blank, empty and none can represent empty slots.
-3. Read honeycomb-library v2 with optional draft and builds containing title, slots, id and time. Test the 5,000-build limit. Reject an invalid batch with build and cell diagnostics. Never trust imported IDs as ownership. Preview conflict choices, skip exact duplicates and preserve originals by default.
-4. Version the new full-fidelity format separately. Include catalog revision, independent instance identities, lock state and referenced inventory. Legacy export warns about lost fields. Save a rollback copy and commit confirmed import atomically. Test export and restore in a clean browser profile.
+The design writes a JSON envelope with format `bsscomb`, version 1, name, description, modified, state, display, favorites and snapshots. Treat .bssc and JSON project files as portable user input. Distinguish this envelope from legacy v1 by structure and discriminator. Keep settings exports separate. PNG and SVG are pictures only.
 
-Keep 100 local undo operations per active composition, 20 rotating autosaves per build, named versions until deleted within quota, and 30-day trash. Snapshot before import, migration and optimization. Warn before expiry when possible. Storage denial keeps an in-memory draft and a visible export action. Never indicate successful persistence after a failed write.
+Use [M1 legacy adapters and limits](milestones/M1.md) for their supported shapes. Add explicit project fixtures and an adapter before claiming Alpha compatibility. Validate byte size, nesting, versions, identifiers, cell counts, traits and references before mutation. Map external IDs into a fresh namespace. Reject malformed or newer data with a reason. Open valid imports separately by default.
+
+Commit affected records and the workspace pointer in one transaction. Show saved status only after success. On quota, access or migration failure retain the last valid state, keep unsaved work in memory and offer export and retry. Detect concurrent revisions before overwriting. Snapshot before migration and test rollback. Clearing site data or changing browser profiles can remove access to local saves. Encourage regular file backups.

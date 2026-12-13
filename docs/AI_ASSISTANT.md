@@ -1,5 +1,7 @@
 # Assistant behavior
 
+> Historical proposal outside the current product. See the [local editor decision](decisions/2026-12-13-local-editor.md).
+
 The [hive engine](HIVE_ENGINE.md) validates every layout. A language model may explain alternatives and translate player requests into proposed constraints. The player can inspect and correct constraints before a search.
 
 ## Context and evidence

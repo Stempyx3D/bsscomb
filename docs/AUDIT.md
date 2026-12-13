@@ -1,5 +1,7 @@
 # Planning audit · December 12, 2026
 
+> Historical record. The [local editor decision](decisions/2026-12-13-local-editor.md) overrides conflicting recommendations.
+
 Scope is the confirmed requirements, archived HTML and intended architecture. This is a desk review with an independent fixture calculation. No production application, device benchmark, live game verification or provider approval is claimed.
 
 ## Reconciled design issues

@@ -15,7 +15,7 @@ Open the Vite URL. Press Tab to focus the help question and Enter to toggle the 
 
 ## Workspace
 
-Open the repository root in VS Code. Install the recommended extensions and choose **Use Workspace Version** if prompted for TypeScript. The repository points at the pinned local SDK. An explicit save formats JS and TS (including JSX and TSX) with Prettier and applies ESLint fixes. JSON, JSONC, CSS, HTML and YAML get formatting without lint fixes. Markdown preserves intentional trailing spaces. Treat materials as read-only.
+Open the repository root in VS Code. Install the recommended extensions and choose **Use Workspace Version** if prompted for TypeScript. The repository points at the pinned local SDK. An explicit save formats JS and TS (including JSX and TSX) with Prettier and applies ESLint fixes. JSON, JSONC, CSS, HTML and YAML get formatting without lint fixes. Markdown preserves intentional trailing spaces. Treat existing snapshots as read-only.
 
 Git checks out text as LF, including the archived HTML, and preserves binary screenshots. Prettier keeps existing line endings to avoid rewriting older Windows working trees. Existing checkouts can retain CRLF until files are checked out again. For byte-level archive verification use a fresh checkout or hash the committed blob. Never reset local work to fix line endings. Keep personal Codex configuration and other local editor files out of commits.
 
@@ -33,7 +33,9 @@ corepack pnpm test:smoke
 
 On Linux runners add `--with-deps` to the browser installation. Repeat installation after Playwright upgrades if the executable is missing. If the frozen install fails, verify the Node and pnpm pins and that both manifests match the committed lockfile. Run the build again after edits. Smoke tests serve `apps/web/dist` on loopback port 4173 and require the port to be free. Find screenshots under `test-results/`.
 
-## Archived prototype
+## Design and archived prototype
+
+Review [Alpha 0.13](milestones/M2.md) locally. Keep new versions separate from the M1 data source.
 
 Open [Honeycomb Night](../materials/Honeycomb-Night.html) locally in a browser. The standalone prototype needs no installation. Use **Builds** to switch presets and **Import** to load a JSON file. Download a library backup before switching browser profiles or moving files.
 
@@ -63,6 +65,6 @@ Run `corepack pnpm catalog` from the root to regenerate the three tracked data f
 
 ## Delivery
 
-Local runs use fixtures. PR previews isolate untrusted changes. The shared development deployment tracks dev. Production follows explicitly approved releases from main. Use separate runtime secrets and databases. Tie deployments to commits and catalog versions. Retain the previous deployable build and data recovery point. Never reuse production credentials for preview tests.
+Local runs use fixtures. PR previews isolate untrusted changes. The shared development deployment tracks dev. Production follows explicitly approved releases from main. Keep preview storage isolated by origin. Retain the previous static build and a recovery path for saved data.
 
 Each PR describes scope, commands and results, skipped checks, visual evidence when appropriate and recovery implications. Link milestone evidence in [the roadmap](ROADMAP.md). Follow [agent rules](../AGENTS.md).
