@@ -657,7 +657,7 @@ $('belt').onclick=e=>{
  }
  equip(b.dataset.tool)
 }
-function equip(k){clear();tool=k;space=false;board();catalog()}
+function equip(k){const focused=document.activeElement?.closest('[data-cell]')?.dataset.cell;clear();tool=k;space=false;board();catalog();if(focused!==undefined)goCell(+focused)}
 function paintTools(msg){
  for(const b of $('belt').querySelectorAll('[data-tool]'))b.setAttribute('aria-pressed',b.dataset.tool===tool)
  $('canvas').classList.toggle('pan',tool==='h'||space)
