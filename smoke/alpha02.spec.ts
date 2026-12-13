@@ -23,6 +23,14 @@ for (const width of [1366, 961, 390, 320]) {
     expect(errors).toEqual([]);
     await expect(el(".recipe")).toHaveCount(125);
     await el("#fit").click();
+    await cell(2).focus();
+    await page.keyboard.press("s");
+    await expect(cell(2)).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Enter");
+    await expect(cell(3)).toHaveClass(/multi/);
+    await page.keyboard.press("v");
+    await expect(cell(3)).toBeFocused();
     const start = await center(2);
     const end = await center(3);
     const mouse = page.mouse;
