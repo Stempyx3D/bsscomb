@@ -1980,6 +1980,11 @@ export function mount(store, png) {
       svg.style.transform = "translate(" + px + "px," + py + "px)";
       positionActions();
     }
+    function panTo(x, y) {
+      svg.style.transform = "";
+      boxEl.scrollTo(x, y);
+      placeView(boxEl.scrollLeft - x, boxEl.scrollTop - y);
+    }
     function beginPan(e, tapSlot = null) {
       pan = {
         tapSlot,
@@ -2095,9 +2100,7 @@ export function mount(store, png) {
           pan.moved = true;
           const x = pan.l + ((pan.x - e.clientX) * cfg.pan) / 100,
             y = pan.t + ((pan.y - e.clientY) * cfg.pan) / 100;
-          svg.style.transform = "";
-          boxEl.scrollTo(x, y);
-          placeView(boxEl.scrollLeft - x, boxEl.scrollTop - y);
+          panTo(x, y);
         }
       },
       true,
@@ -4739,23 +4742,34 @@ export function mount(store, png) {
         return false;
       painting = {
         k: tool,
+        redo: later.slice(),
+        evicted: hist.length >= cfg.limit ? hist[0] : null,
         id: e.pointerId,
         seen: new Set(),
         n: 0,
         x: e.clientX,
         y: e.clientY,
       };
-      if (tool === "q" && hive[targetAt(e)] !== "-")
-        board(tr10("Brush skips occupied slots"));
       boxEl.setPointerCapture(e.pointerId);
       e.preventDefault();
       e.stopImmediatePropagation();
-      paintAt(+e.target.closest("[data-cell]").dataset.cell);
+      // Leave the first touch pending until it becomes a tap or a stroke.
+      painting.initial = +e.target.closest("[data-cell]").dataset.cell;
+      if (e.pointerType !== "touch") paintInitial();
       return true;
+    }
+    function paintInitial() {
+      const i = painting.initial;
+      if (i == null) return;
+      painting.initial = null;
+      if (tool === "q" && hive[i] !== "-")
+        board(tr10("Brush skips occupied slots"));
+      paintAt(i);
     }
     function endPaint(e) {
       if (!painting || (e.pointerId != null && e.pointerId !== painting.id))
         return;
+      if (e.type === "pointerup") paintInitial();
       const n = painting.n;
       painting = null;
       ignoreGroupClick = true;
@@ -4772,6 +4786,12 @@ export function mount(store, png) {
       "pointermove",
       (e) => {
         if (!painting || painting.id !== e.pointerId) return;
+        if (
+          painting.initial != null &&
+          Math.hypot(e.clientX - painting.x, e.clientY - painting.y) < 5
+        )
+          return;
+        paintInitial();
         const p = painting,
           dx = e.clientX - p.x,
           dy = e.clientY - p.y,
@@ -6342,44 +6362,109 @@ Settings could not be saved|Не вдалося зберегти налашту�
           if (d < -40) $(id).classList.toggle("tall6");
         };
       }
-      let start;
-      boxEl.addEventListener(
-        "touchstart",
+      // Measure from the original board, so a parallel swipe also works at fit.
+      let pair = null;
+      const fingers = new Map();
+      const measurePair = ([a, b]) => ({
+        x: (a.clientX + b.clientX) / 2,
+        y: (a.clientY + b.clientY) / 2,
+        distance: Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY),
+      });
+      window.addEventListener(
+        "pointerdown",
         (e) => {
-          if (e.touches.length === 2) {
-            if (painting?.n) {
-              restore(hist.pop());
-              painting = null;
-              draw();
-            } else endPaint(e);
-            gesture = null;
-            endPan(e);
-            start = [dist(e), zoom];
-            e.preventDefault();
+          if (e.pointerType !== "touch" || !boxEl.contains(e.target)) return;
+          if (e.isPrimary) {
+            fingers.clear();
+            pair = null;
           }
+          fingers.set(e.pointerId, e);
+          if (fingers.size < 2) return;
+          e.stopImmediatePropagation();
+          if (fingers.size > 2) return;
+          for (const id of fingers.keys()) boxEl.setPointerCapture(id);
+          e.preventDefault();
+          endPan({ type: "pointercancel" });
+          ignoreGroupClick = true;
+          if (painting?.n) {
+            restore(hist.pop());
+            if (painting.evicted) hist.unshift(painting.evicted);
+            later.splice(0, later.length, ...painting.redo);
+          }
+          const redraw = painting?.n || gesture || moving?.drag;
+          painting = null;
+          gesture = null;
+          $("marquee").hidden = true;
+          if (moving?.drag) moving = null;
+          if (moving) moving.pan = null;
+          if (redraw) draw();
+          pair = {
+            ...measurePair(fingers.values()),
+            zoom,
+            rect: svg.getBoundingClientRect(),
+            pinching: false,
+          };
         },
-        { passive: false },
+        { capture: true, passive: false },
       );
-      const dist = (e) =>
-        Math.hypot(
-          e.touches[1].clientX - e.touches[0].clientX,
-          e.touches[1].clientY - e.touches[0].clientY,
-        );
-      boxEl.addEventListener(
-        "touchmove",
+      window.addEventListener(
+        "pointermove",
         (e) => {
-          if (start && e.touches.length === 2) {
-            e.preventDefault();
-            changeZoom(
-              (start[1] * dist(e)) / start[0],
-              (e.touches[1].clientX + e.touches[0].clientX) / 2,
-              (e.touches[1].clientY + e.touches[0].clientY) / 2,
+          if (!fingers.has(e.pointerId)) return;
+          fingers.set(e.pointerId, e);
+          if (!pair) return;
+          e.stopImmediatePropagation();
+          e.preventDefault();
+          if (fingers.size !== 2) return;
+          const next = measurePair(fingers.values());
+          // Ignore small changes in finger spacing during a two-finger pan.
+          if (
+            Math.abs(next.distance - pair.distance) >
+            Math.max(10, pair.distance * 0.06)
+          )
+            pair.pinching = true;
+          if (pair.pinching) {
+            zoom = Math.min(
+              3,
+              Math.max(
+                1,
+                (pair.zoom * next.distance) / Math.max(1, pair.distance),
+              ),
             );
+            sizeBoard();
           }
+          const r = svg.getBoundingClientRect(),
+            origin = pair.rect;
+          const x =
+            pair.x +
+            ((next.x - pair.x) * cfg.pan) / 100 -
+            ((pair.x - origin.left) * r.width) / origin.width;
+          const y =
+            pair.y +
+            ((next.y - pair.y) * cfg.pan) / 100 -
+            ((pair.y - origin.top) * r.height) / origin.height;
+          panTo(
+            boxEl.scrollLeft - px + r.left - x,
+            boxEl.scrollTop - py + r.top - y,
+          );
         },
-        { passive: false },
+        { capture: true, passive: false },
       );
-      boxEl.addEventListener("touchend", () => (start = null));
+      for (const event of ["pointerup", "pointercancel"])
+        window.addEventListener(
+          event,
+          (e) => {
+            if (!fingers.delete(e.pointerId) || !pair) return;
+            ignoreGroupClick = true;
+            e.stopImmediatePropagation();
+            if (!fingers.size) pair = null;
+          },
+          true,
+        );
+      window.addEventListener("blur", () => {
+        pair = null;
+        fingers.clear();
+      });
       try {
         const raw = store.getItem(configKey);
         if (raw) cfg = parseCfg(JSON.parse(raw));
