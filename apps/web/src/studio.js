@@ -20,7 +20,7 @@ export function mount(store, png) {
     newName: "New hive",
     theme: "Midnight",
     accent: "#ffcf66",
-    scale: 100,
+    uiScale: "100%",
     font: 14,
     dense: false,
     animate: true,
@@ -154,6 +154,35 @@ export function mount(store, png) {
 
   function run() {
     const mobile = matchMedia("(max-width:960px)");
+    const uiFactor = () =>
+      ((mobile.matches ? 1 : 1.25) * parseInt(cfg.uiScale, 10)) / 100;
+    const uiPx = (value) => Math.round(value * uiFactor());
+    function applyScale() {
+      const root = document.documentElement;
+      root.style.setProperty("--ui-factor", String(uiFactor()));
+      for (const [key, n] of Object.entries({
+        "min-bees": 278,
+        "max-bees": 370,
+        "min-combos": 338,
+        "max-combos": 460,
+      })) {
+        root.style.setProperty("--" + key, uiPx(n) + "px");
+      }
+      document.body.style.setProperty("--fs10", uiPx(cfg.font) + "px");
+      root.classList.toggle(
+        "scaled-desktop",
+        !mobile.matches && uiFactor() > 1,
+      );
+      root.classList.toggle(
+        "narrow-ui",
+        !mobile.matches && innerWidth < uiPx(1220),
+      );
+      root.classList.toggle(
+        "compact-ui",
+        !mobile.matches && innerWidth < uiPx(890),
+      );
+    }
+    window.addEventListener("resize", applyScale);
     const label = (i) => "ABCDE"[i % 5] + (10 - Math.floor(i / 5)),
       point = (i) => [
         (i % 5) * 75,
@@ -709,8 +738,9 @@ export function mount(store, png) {
       for (const side of [-1, 1]) {
         const el = $(side < 0 ? "lockSlot" : "bin");
         el.style.width = el.style.height =
-          (mobile.matches ? 42 : Math.max(30, Math.min(42, s.height * 0.75))) +
-          "px";
+          (mobile.matches
+            ? 42
+            : Math.max(uiPx(30), Math.min(uiPx(42), s.height * 0.75))) + "px";
         const w = el.offsetWidth;
         const a = b.left + 4,
           z = b.left + canvas.clientWidth - w - 4;
@@ -736,7 +766,7 @@ export function mount(store, png) {
           "px";
       }
       const edit = $("editStats"),
-        w = Math.max(24, Math.min(34, Math.floor(s.height * 0.78)));
+        w = Math.max(uiPx(24), Math.min(uiPx(34), Math.floor(s.height * 0.78)));
       edit.style.width = edit.style.height = w + "px";
       edit.style.visibility =
         !b.width || y < b.top || y > b.bottom || x < b.left || x > b.right
@@ -1424,7 +1454,7 @@ export function mount(store, png) {
       );
       const r = $("viewMenu").getBoundingClientRect();
       Object.assign($("viewOptions").style, {
-        left: Math.max(4, r.right - 212) + "px",
+        left: Math.max(4, r.right - $("viewOptions").offsetWidth) + "px",
         top: r.bottom + 5 + "px",
       });
     }
@@ -1447,9 +1477,13 @@ export function mount(store, png) {
         high = (vp?.offsetTop || 0) + 8;
       const below = low - r.bottom - 6,
         above = r.top - high - 6,
-        up = below < 230 && above > below;
+        up = below < uiPx(230) && above > below;
       p.style.maxHeight =
-        Math.min(342, Math.max(172, up ? above : below), low - high) + "px";
+        Math.min(
+          uiPx(342),
+          Math.max(uiPx(172), up ? above : below),
+          low - high,
+        ) + "px";
       p.style.left =
         Math.max(
           8,
@@ -2493,10 +2527,10 @@ export function mount(store, png) {
       const area = box.closest("section"),
         width = box.clientWidth;
       const fullHeight =
-        box.clientHeight + (area.classList.contains("tight") ? 46 : 0);
+        box.clientHeight + (area.classList.contains("tight") ? uiPx(46) : 0);
       const tight =
         area.clientWidth > 560 &&
-        width - (Math.max(450, fullHeight) * 428) / 921 < 440;
+        width - (Math.max(uiPx(450), fullHeight) * 428) / 921 < uiPx(440);
       if (tight !== area.classList.contains("tight"))
         area.classList.toggle("tight", tight);
       const base = Math.max(
@@ -5104,7 +5138,11 @@ Settings could not be saved|Не вдалося зберегти налашту�
         [
           ["theme", "Theme", ["Midnight", "Light", "System", "Forest", "Plum"]],
           ["accent", "Accent color", "color"],
-          ["scale", "Interface scale (%)", [85, 115, 5]],
+          [
+            "uiScale",
+            "Interface scale (%)",
+            ["80%", "90%", "100%", "110%", "120%"],
+          ],
           ["font", "Font size (px)", [12, 18, 1]],
           ["dense", "Compact mode"],
           ["animate", "Animations"],
@@ -5240,7 +5278,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
         b.classList.toggle(k, val);
       b.dataset.paper = cfg.background;
       b.style.setProperty("--gold", cfg.accent);
-      b.style.setProperty("--fs10", cfg.font + "px");
+      applyScale();
       const rgb = cfg.accent
         .slice(1)
         .match(/../g)
@@ -5259,7 +5297,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
           ? "#141c29"
           : "#fff",
       );
-      b.style.setProperty("--s10", cfg.scale / 100);
+
       document.documentElement.lang = cfg.lang === "English" ? "en" : "uk";
     }
     function configApply(redraw = true) {
@@ -5671,8 +5709,8 @@ Settings could not be saved|Не вдалося зберегти налашту�
           u[k]
             ? u[k] + "px"
             : k === "left"
-              ? "clamp(278px,23vw,370px)"
-              : "clamp(338px,28vw,460px)",
+              ? "clamp(var(--min-bees),23vw,var(--max-bees))"
+              : "clamp(var(--min-combos),28vw,var(--max-combos))",
         );
       pressed("left6", !u.noL);
       pressed("right6", !u.noR);

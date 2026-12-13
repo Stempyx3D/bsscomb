@@ -3980,9 +3980,8 @@ body
 body :is(.species .arm span, #list .comboHead small, #list .summary, .note) {
   font-size: calc(var(--fs10) - 2px) !important;
 }
-body
-  :is(#tabs6, header, aside > .row, aside > .sorter, #nav6, .boardHead .bar) {
-  zoom: var(--s10);
+:root {
+  --ui-factor: 1;
 }
 body[data-paper="Solid"] main section:not(.prefSection) {
   background: #101722;
@@ -4964,4 +4963,41 @@ body #catalog .species button.arm[aria-pressed="true"] :is(div, span) {
   .foot17 {
     padding: 6px 12px;
   }
+}
+
+/* Preserve space for the hive and the complete toolbar on shorter desktops. */
+.scaled-desktop
+  section.tight
+  .slotLine:has(#idleTitle:empty):has(#selection[hidden]) {
+  display: none;
+}
+.scaled-desktop #stage #belt button {
+  flex-shrink: 1;
+  min-height: 1.875rem;
+}
+.scaled-desktop.narrow-ui header > small {
+  display: none;
+}
+.scaled-desktop.compact-ui #menus8 button,
+.scaled-desktop.narrow-ui[lang="uk"] #menus8 button {
+  display: none;
+}
+.scaled-desktop.compact-ui #menus8 #more8,
+.scaled-desktop.narrow-ui[lang="uk"] #menus8 #more8 {
+  display: flex;
+}
+.scaled-desktop.narrow-ui #stage #belt {
+  gap: 1px;
+}
+.scaled-desktop.narrow-ui #stage #belt button {
+  min-height: 1.625rem;
+}
+.scaled-desktop.narrow-ui #stage #belt button svg {
+  max-height: 1.5rem;
+}
+.scaled-desktop.narrow-ui #stage #belt button[data-tool] {
+  margin-top: 0;
+}
+.scaled-desktop.narrow-ui #stage #belt button[data-tool]:before {
+  display: none;
 }
