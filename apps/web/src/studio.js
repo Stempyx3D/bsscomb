@@ -3845,7 +3845,9 @@ export function mount(store, png) {
     const doc = () => ws.docs.find((d) => d.id === ws.active);
     const pack = (s) => ({
       h: s.h,
-      traits: s.traits,
+      traits: s.traits.map((t, i) =>
+        s.h[i] === "-" ? { ...t, id: undefined } : t,
+      ),
       l: s.l,
       kept: s.kept || [],
       p: s.preferred
@@ -4032,8 +4034,8 @@ export function mount(store, png) {
             .reverse()
             .map((x) => unpack(x.state)),
         );
-      delete d.history;
-      delete d.redo;
+      // Preserve property order so opening another tab cannot manufacture a revision.
+      d.state = pack(snapshot());
       lastState = JSON.stringify(d.state);
       hiveTitle = d.name;
       titleMode(false);
@@ -6285,6 +6287,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
           if (!d.id || typeof d.name !== "string" || !Array.isArray(d.log))
             throw Error();
           unpack(d.state);
+          for (const entry of d.log) unpack(entry.state);
           for (const f of [...(d.history || []), ...(d.redo || [])]) unpack(f);
         }
         for (const snap of data.snaps) unpack(snap.state);

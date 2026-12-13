@@ -59,54 +59,100 @@ test("stable IDs follow identical bees when swapped and undone", async ({
   await p.reload();
   expect(await ids()).toEqual(old);
 });
-test("recover previous save and retain damaged record", async ({ page: p }) => {
+test("opening a second tab after erasing keeps the first writer current", async ({
+  page: p,
+  context,
+}) => {
   await start(p);
   await p.click("[data-tool=e]");
   await p.click(a);
   await saved(p);
+  const q = await context.newPage();
+  await q.goto("/");
+  await saved(q);
+  await expect(q.locator(a)).toHaveAccessibleName(/Empty/i);
   await p.click(b);
   await saved(p);
-  await p.evaluate(
-    () =>
-      new Promise<void>((resolve, reject) => {
-        const req = indexedDB.open("bsscomb-editor");
-        req.onsuccess = () => {
-          const tx = req.result.transaction("workspace", "readwrite");
-          const table = tx.objectStore("workspace");
-          const read = table.get("studio13");
-          read.onsuccess = () =>
-            table.put({ ...read.result, raw: "broken" }, "studio13");
-          tx.oncomplete = () => {
-            req.result.close();
-            resolve();
-          };
-          tx.onabort = () => reject(tx.error);
-        };
-      }),
-  );
-  await p.reload();
-  await saved(p);
-  await expect(p.locator(a)).toHaveAccessibleName(/Empty/i);
-  await expect(p.locator(b)).toHaveAccessibleName(/Basic/);
-  expect(
-    await p.evaluate(
-      () =>
-        new Promise((resolve) => {
-          const req = indexedDB.open("bsscomb-editor");
-          req.onsuccess = () => {
-            const read = req.result
-              .transaction("workspace")
-              .objectStore("workspace")
-              .get("studio13.damaged");
-            read.onsuccess = () => {
-              resolve(read.result?.raw);
-              req.result.close();
-            };
-          };
-        }),
-    ),
-  ).toBe("broken");
+  await q.reload();
+  await expect(q.locator(b)).toHaveAccessibleName(/Empty/i);
 });
+for (const fault of ["broken", "null", "history", "no backup"])
+  test(
+    "recover previous save and retain damaged record: " + fault,
+    async ({ page: p }) => {
+      await start(p);
+      await p.click("[data-tool=e]");
+      await p.click(a);
+      await saved(p);
+      await p.click(b);
+      await saved(p);
+      const damaged = await p.evaluate(
+        (mode) =>
+          new Promise<string | null>((resolve, reject) => {
+            const req = indexedDB.open("bsscomb-editor");
+            req.onsuccess = () => {
+              const tx = req.result.transaction("workspace", "readwrite");
+              const table = tx.objectStore("workspace");
+              const read = table.get("studio13");
+              let raw: string | null = mode === "null" ? null : "broken";
+              read.onsuccess = () => {
+                if (mode === "no backup") table.delete("studio13.previous");
+                if (mode === "history") {
+                  const ws = JSON.parse(read.result.raw);
+                  delete ws.docs[0].history;
+                  ws.docs[0].log[1].state = null;
+                  raw = JSON.stringify(ws);
+                }
+                table.put({ ...read.result, raw }, "studio13");
+              };
+              tx.oncomplete = () => {
+                req.result.close();
+                resolve(raw);
+              };
+              tx.onabort = () => reject(tx.error);
+            };
+          }),
+        fault,
+      );
+      await p.reload();
+      if (fault === "no backup") {
+        await expect(p.locator("#saveState")).toContainText("Unsaved");
+        await p.click("[data-tool=e]");
+        await p.click(a);
+        expect(
+          await p.evaluate(
+            () =>
+              !window.dispatchEvent(
+                new Event("beforeunload", { cancelable: true }),
+              ),
+          ),
+        ).toBe(true);
+        expect((await project(p)).h[45]).toBe("-");
+        return;
+      }
+      await saved(p);
+      await expect(p.locator(a)).toHaveAccessibleName(/Empty/i);
+      await expect(p.locator(b)).toHaveAccessibleName(/Basic/);
+      expect(
+        await p.evaluate(
+          () =>
+            new Promise((resolve) => {
+              const req = indexedDB.open("bsscomb-editor");
+              req.onsuccess = () => {
+                const read = req.result
+                  .transaction("workspace")
+                  .objectStore("workspace")
+                  .get("studio13.damaged");
+                read.onsuccess = () => {
+                  resolve(read.result?.raw);
+                  req.result.close();
+                };
+              };
+            }),
+        ),
+      ).toBe(damaged);
+    },
+  );
 test("aborted save leaves current edits exportable", async ({ page: p }) => {
   await start(p);
   await p.evaluate(() => {

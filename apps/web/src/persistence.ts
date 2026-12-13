@@ -170,13 +170,11 @@ export async function storage() {
     const saved = await read<Stored>(studioKey);
     if (saved !== undefined) {
       previous = await read<Stored>("studio13.previous");
-      if (
-        !Number.isSafeInteger(saved.revision) ||
-        typeof saved.raw !== "string"
-      )
+      if (!Number.isSafeInteger(saved.revision) || saved.revision < 0)
         throw Error("Invalid workspace");
       revision = saved.revision;
-      cache.set(workspaceKey, saved.raw);
+      // Invalid payloads must still reach the editor's recovery path.
+      cache.set(workspaceKey, typeof saved.raw === "string" ? saved.raw : "");
     } else {
       // Leave the original IDB record untouched as a migration checkpoint.
       const old = await read<{ data: Workspace }>("active");
@@ -252,8 +250,9 @@ export async function storage() {
     if (
       dirty ||
       writing ||
-      (failed &&
-        document.getElementById("saveState")?.dataset.saved === "false")
+      document.querySelector(
+        '#saveState[data-failed="true"][data-saved="false"]',
+      )
     ) {
       e.preventDefault();
       e.returnValue = true;
@@ -265,6 +264,8 @@ export async function storage() {
         !previous ||
         failed ||
         typeof previous.raw !== "string" ||
+        !Number.isSafeInteger(previous.revision) ||
+        previous.revision < 0 ||
         previous.revision >= revision
       )
         return;
