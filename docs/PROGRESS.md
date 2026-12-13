@@ -16,6 +16,14 @@ Read this alongside [the roadmap](ROADMAP.md). Confirm the current branch, remot
 
 Review the Alpha 0.1.0 candidate against dev. Verify CI before merging. Production hosting, release tags and deployment are separate owner decisions. Physical device testing is deferred.
 
+## Canvas navigation (in review)
+
+`feature/canvas-pan` follows [#13](https://github.com/Stempyx3D/bsscomb/pull/13). Drag the background with any tool to pan. Select also accepts drags from empty slots. Shift-drag with Select or Multi-select keeps the selection rectangle. Pan uses the configured sensitivity and leaves zoom and edits unchanged.
+
+After phone feedback on [#14](https://github.com/Stempyx3D/bsscomb/pull/14), two fingers move the hive from any slot with any tool. Changing the distance between the fingers zooms around their midpoint. The second contact cancels an unfinished stroke. One finger still edits bees.
+
+Build, typecheck, lint, unit and browser smoke suites passed locally for the initial version. The updated `smoke/pan.spec.ts` covers mouse, one-finger drags, two-finger movement and pinch. Physical phone retesting remains open. Require independent review and CI before merging into dev.
+
 ## Updating this record
 
 Update this file in each milestone PR with its branch, scope, local checks, limitations, blockers and next action. Link detailed evidence under milestones/. Mark work in review while the PR is pending. Record the PR and resulting squash SHA in the merge report, then reconcile this table in the next change. Avoid a new PR solely to record its own SHA. Use [independent review](DEVELOPMENT.md#independent-review) before merging.

@@ -3108,6 +3108,7 @@ section.tight:has(#brushStrip:not([hidden])) .slotLine:has(#idleTitle:empty) {
 }
 #canvas:is([data-mode="g"], [data-mode="l"], [data-mode="b"], [data-mode="u"])
   #board,
+#canvas,
 #canvas #board {
   touch-action: none;
 }
