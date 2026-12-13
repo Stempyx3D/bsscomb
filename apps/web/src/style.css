@@ -5037,3 +5037,48 @@ body #catalog .species button.arm[aria-pressed="true"] :is(div, span) {
     --ui-factor: 1;
   }
 }
+
+#refreshBuild {
+  position: fixed;
+  bottom: 12px;
+  right: 12px;
+  max-width: calc(100vw - 24px);
+  background: var(--gold);
+  color: #161821;
+  z-index: 150;
+}
+#saveState[data-saved="false"] {
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  button[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+  #board .chosen polygon {
+    stroke: Highlight;
+  }
+}
+
+header small:has(#saveState[data-saved="false"][data-failed="true"]) {
+  display: block !important;
+  position: fixed;
+  bottom: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #202839;
+  padding: 6px 10px;
+  border: 1px solid #ffb397;
+  border-radius: 8px;
+  z-index: 145;
+  pointer-events: none;
+  white-space: nowrap;
+}

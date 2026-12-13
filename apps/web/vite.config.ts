@@ -1,4 +1,5 @@
 import { defineConfig } from "vite";
+import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 
 // Each build has an isolated cache. A new worker waits until existing tabs close.
@@ -49,6 +50,12 @@ export default defineConfig({
               .update(name)
               .update(file.type === "chunk" ? file.code : file.source);
           }
+          for (const asset of ["mark.svg", "manifest.webmanifest"]) {
+            files.push(asset);
+            digest.update(
+              readFileSync(new URL("./public/" + asset, import.meta.url)),
+            );
+          }
           this.emitFile({
             type: "asset",
             fileName: "sw.js",
@@ -57,6 +64,14 @@ export default defineConfig({
  const key=prefix+"${digest.digest("hex").slice(0, 20)}"
  const shell=${JSON.stringify(files)}
  self.addEventListener("install",e=>e.waitUntil(caches.open(key).then(c=>c.addAll(shell))))
+ self.addEventListener("message",e=>{
+ if(e.data!=="activate-if-alone"||!e.source)return
+ e.waitUntil((async()=>{
+ const open=(await self.clients.matchAll({type:"window",includeUncontrolled:true})).filter(c=>c.url.startsWith(self.registration.scope))
+ if(open.length===1&&open[0].id===e.source.id)await self.skipWaiting()
+ else e.source.postMessage("other-editors")
+ })())
+ })
  self.addEventListener("activate",e=>e.waitUntil((async()=>{
  for(const name of await caches.keys())if(name.startsWith(prefix)&&name!==key)await caches.delete(name)
  await self.clients.claim()

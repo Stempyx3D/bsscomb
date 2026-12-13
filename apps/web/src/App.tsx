@@ -8,7 +8,10 @@ export function App() {
       <header>
         <strong>bsscomb</strong>
         <small>
-          Alpha 0.13 · <span id="saveState">Local</span>
+          Alpha 0.13 ·{" "}
+          <span id="saveState" role="status">
+            Local
+          </span>
         </small>
         <span id="score"></span>
         <nav>
@@ -179,6 +182,7 @@ export function App() {
             >
               <svg
                 id="board"
+                role="group"
                 viewBox="-64 -52 428 921"
                 aria-label="Blue hive"
               ></svg>

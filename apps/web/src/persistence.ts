@@ -17,6 +17,7 @@ function toSlots(f: Frame) {
     traits: f.cells.map((b) =>
       b
         ? {
+            id: b.id,
             gifted: b.gifted,
             level: b.level,
             mutation: b.mutation,
@@ -122,7 +123,7 @@ export function migrate(w: Workspace) {
     accent: s.accent,
     face: s.face,
     format: s.format.toUpperCase(),
-    scale: s.scale,
+    uiScale: "100%",
     font: s.font,
     newName: s.newName || "New hive",
     reuse:
@@ -143,6 +144,8 @@ export function migrate(w: Workspace) {
 type Stored = { revision: number; raw: string };
 export async function storage() {
   const cache = new Map<string, string>();
+  let previous: Stored | undefined,
+    recovering = false;
   let db: IDBDatabase | undefined,
     revision = 0,
     failed = false,
@@ -166,10 +169,10 @@ export async function storage() {
       });
     const saved = await read<Stored>(studioKey);
     if (saved !== undefined) {
+      previous = await read<Stored>("studio13.previous");
       if (
         !Number.isSafeInteger(saved.revision) ||
-        typeof saved.raw !== "string" ||
-        !JSON.parse(saved.raw)?.docs?.length
+        typeof saved.raw !== "string"
       )
         throw Error("Invalid workspace");
       revision = saved.revision;
@@ -198,7 +201,13 @@ export async function storage() {
   let writing = false;
   const status = (message: string) => {
     const label = document.getElementById("saveState");
-    if (label) label.textContent = message;
+    if (label) {
+      if (label.dataset.autosave === "off" && message === "Saved locally")
+        return;
+      label.dataset.failed = String(failed);
+      label.dataset.saved = String(message === "Saved locally");
+      label.textContent = message;
+    }
   };
   function flush() {
     if (writing || failed || !db || !dirty) return;
@@ -221,10 +230,16 @@ export async function storage() {
           tx.abort();
           return;
         }
+        if (read.result) {
+          if (recovering) table.put(read.result, "studio13.damaged");
+          else if (read.result.raw !== raw)
+            table.put(read.result, "studio13.previous");
+        }
         table.put({ revision: revision + 1, raw }, studioKey);
       };
       tx.oncomplete = () => {
         revision++;
+        recovering = false;
         writing = false;
         if (dirty) flush();
         else status("Saved locally");
@@ -234,12 +249,31 @@ export async function storage() {
     }
   }
   window.addEventListener("beforeunload", (e) => {
-    if (dirty || writing) {
+    if (
+      dirty ||
+      writing ||
+      (failed &&
+        document.getElementById("saveState")?.dataset.saved === "false")
+    ) {
       e.preventDefault();
       e.returnValue = true;
     }
   });
   return {
+    recover() {
+      if (
+        !previous ||
+        failed ||
+        typeof previous.raw !== "string" ||
+        previous.revision >= revision
+      )
+        return;
+      return previous.raw;
+    },
+    acceptRecovery() {
+      recovering = true;
+      dirty = true;
+    },
     getItem(k: string) {
       if (k === workspaceKey) {
         if (failed) throw Error("Storage unavailable");

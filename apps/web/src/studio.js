@@ -1,4 +1,5 @@
 /* global structuredClone,document,matchMedia,window,innerWidth,innerHeight,requestAnimationFrame,DOMPoint,clearTimeout,setTimeout,performance,MouseEvent,ResizeObserver,MutationObserver,crypto,FormData,Blob,URL,navigator,File,confirm,Image,ClipboardItem */
+import ukExtra from "./uk.json";
 import { bonuses, catalog10, mutations, mut10, mutationColors } from "./rules";
 import { catalog } from "../../../packages/game-data/src";
 import { translateFile } from "./persistence";
@@ -225,6 +226,8 @@ export function mount(store, png) {
     const familyCounts = frequencies(recipes.map((r) => r.familyId));
     recipes.forEach((r, i) => {
       r.i = i;
+      if (["variant-e00e11e22", "variant-l02l00l11"].includes(r.id))
+        r.effect += " · Conflicting reports";
       r.tags = Object.keys(effects).filter((k) => effects[k].test(r.effect));
       if (!r.tags.length) r.tags.push("Other");
       r.title =
@@ -239,7 +242,14 @@ export function mount(store, png) {
       r.names = Object.entries(r.req)
         .map(([b, n]) => nameOf(b) + (n > 1 ? " ×" + n : ""))
         .join(" · ");
-      r.search = [r.title, r.effect, r.names].join(" ").toLowerCase();
+      r.search = [
+        r.title,
+        r.effect,
+        ukExtra[r.effect.split(" · ")[0]] || "",
+        r.names,
+      ]
+        .join(" ")
+        .toLowerCase();
       r.paths = initial
         .map((v, j) => {
           const [x, y] = point(j);
@@ -312,7 +322,13 @@ export function mount(store, png) {
       fold = new Set();
     let moving = null;
     // A slot holds a species and a corresponding immutable set of editable traits.
+    const newBeeId = () =>
+      crypto.randomUUID?.() ??
+      Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) =>
+        n.toString(16).padStart(2, "0"),
+      ).join("");
     const fresh = () => ({
+      id: newBeeId(),
       level: cfg.level,
       gifted: cfg.gift,
       mutation: cfg.mut,
@@ -3194,7 +3210,7 @@ export function mount(store, png) {
         preview
           .map(
             (v, i) =>
-              `<g role="button" tabindex="${i === current ? 0 : -1}" data-cell="${i}" aria-label="${label(i)} ${nameOf(v)}${v === "-" ? "" : statText(traits[i])}${locked.has(i) ? " locked" : ""}" class="${i === first ? "chosen" : ""}" transform="translate(${point(i)})" opacity="${selected.length ? (selected.includes(i) ? 1 : 0.3) : prefs.dim && !matchesAt(i).length ? 0.42 : 1}"><title>${label(i)} · ${nameOf(v)}${v === "-" ? "" : statText(traits[i])}</title>${v === "-" ? '<polygon points="46,0 23,39 -23,39 -46,0 -23,-39 23,-39" fill="#354462"/><text fill="white" font-size="24" text-anchor="middle" y="7">+</text>' : face(v)}</g>`,
+              `<g role="button" tabindex="${i === current ? 0 : -1}" data-cell="${i}" aria-label="${label(i)} ${esc(tr10(nameOf(v)))}${v === "-" ? "" : esc(tr10(statText(traits[i])))}${locked.has(i) ? " " + esc(tr10("locked")) : ""}" class="${i === first ? "chosen" : ""}" transform="translate(${point(i)})" opacity="${selected.length ? (selected.includes(i) ? 1 : 0.3) : prefs.dim && !matchesAt(i).length ? 0.42 : 1}"><title>${label(i)} · ${nameOf(v)}${v === "-" ? "" : statText(traits[i])}</title>${v === "-" ? '<polygon points="46,0 23,39 -23,39 -46,0 -23,-39 23,-39" fill="#354462"/><text fill="white" font-size="24" text-anchor="middle" y="7">+</text>' : face(v)}</g>`,
           )
           .join("") +
         recipes
@@ -3865,6 +3881,18 @@ export function mount(store, png) {
         )
       )
         throw Error("Invalid level, mutation or gifted data.");
+      const ids = new Set();
+      for (const [i, t] of ts.entries()) {
+        if (x.h[i] === "-" || t.id == null) continue;
+        if (
+          typeof t.id !== "string" ||
+          !t.id.length ||
+          t.id.length > 128 ||
+          ids.has(t.id)
+        )
+          throw Error("Invalid bee identity.");
+        ids.add(t.id);
+      }
       const l = x.l ?? [];
       if (!Array.isArray(l) || !l.every(valid)) throw Error("Invalid locks.");
       let preferred = null;
@@ -3889,7 +3917,8 @@ export function mount(store, png) {
       return {
         kept,
         h: x.h.slice(),
-        traits: ts.map(({ level, gifted, mutation, amount }) => ({
+        traits: ts.map(({ id, level, gifted, mutation, amount }, i) => ({
+          id: x.h[i] === "-" ? undefined : (id ?? newBeeId()),
           level,
           gifted,
           mutation,
@@ -3901,6 +3930,8 @@ export function mount(store, png) {
     }
     function storeAll() {
       if (!ready) return;
+      $("saveState").dataset.autosave = cfg.autosave ? "on" : "off";
+      $("saveState").dataset.saved = "false";
       if (!cfg.autosave) {
         $("saveState").textContent = tr10("Autosave off");
         return;
@@ -3916,8 +3947,10 @@ export function mount(store, png) {
       try {
         if (readError) throw Error();
         store.setItem(keyStore, JSON.stringify(ws));
+        $("saveState").dataset.saved = String(!store.saving);
         $("saveState").textContent = store.saving ? "Saving…" : "Saved locally";
       } catch {
+        $("saveState").dataset.failed = "true";
         $("saveState").textContent = "Unsaved · Export JSON";
         $("saveState").style.color = "#ffb397";
       }
@@ -5047,9 +5080,13 @@ Settings could not be saved|Не вдалося зберегти налашту�
         .split("\n")
         .map((x) => x.split("|")),
     );
+    Object.assign(uk10, ukExtra);
     function tr10(s) {
       if (cfg.lang === "English") return s;
       if (Object.hasOwn(uk10, s)) return uk10[s];
+      const amount = /^(.+?) (\+\d.*)$/.exec(s);
+      if (amount && Object.hasOwn(uk10, amount[1]))
+        return uk10[amount[1]] + " " + amount[2];
       if (s.endsWith(" %")) return tr10(s.slice(0, -2)) + " %";
       if (s.includes(" · "))
         return s
@@ -5057,6 +5094,15 @@ Settings could not be saved|Не вдалося зберегти налашту�
           .map((x) => tr10(x))
           .join(" · ");
       return s
+        .replace(/^Place (.+), (\d+) in hive$/, "Розмістити $1, у вулику $2")
+        .replace(/^Place (.+) on hive$/, "Розмістити $1 у вулику")
+        .replace(/^Favorite (.+)$/, "До обраного · $1")
+        .replace(/^Preview (.+)$/, "Переглянути $1")
+        .replace(/^Highlight (.+)$/, "Підсвітити $1")
+        .replace(/^Add (.+)$/, "Додати $1")
+        .replace(/^Close (.+)$/, "Закрити $1")
+        .replace(/^(\d+) bees$/, "Бджіл — $1")
+        .replace(/^Level (\d+)$/, "Рівень $1")
         .replace(/^(\d+) in hive$/, "$1 у вулику")
         .replace(/^(\d+) of (\d+) species$/, "$1 з $2 видів")
         .replace(/^(\d+) of (\d+) patterns$/, "$1 зі $2 комбінацій")
@@ -5067,7 +5113,11 @@ Settings could not be saved|Не вдалося зберегти налашту�
     }
     const originals = new WeakMap();
     function localize10(root) {
-      if (root?.nodeType && root.parentElement?.closest("#news17")) return;
+      if (
+        root?.nodeType &&
+        root.parentElement?.closest("#news17,#refreshBuild")
+      )
+        return;
       if (!root || root === prefDlg || prefDlg.contains(root)) return;
       function local(el, attr) {
         let val = attr ? el.getAttribute(attr) : el.nodeValue;
@@ -5092,7 +5142,10 @@ Settings could not be saved|Не вдалося зберегти налашту�
             local(el, "");
           return;
         }
-        if (el.nodeType !== 1 || el.matches("svg,script,style,#settings10"))
+        if (
+          el.nodeType !== 1 ||
+          el.matches("svg,script,style,#settings10,#news17,#refreshBuild")
+        )
           return;
         if (el.tagName === "OPTION" && !el.hasAttribute("value"))
           el.value = el.textContent;
@@ -5601,7 +5654,9 @@ Settings could not be saved|Не вдалося зберегти налашту�
                   t10(
                     "Gifted and mutation rules are provisional. Mutation amounts are not validated.",
                   ) +
-                  '</p><a target="_blank" rel="noopener" href="https://dachazeyna.com/bss/combos">' +
+                  '</p><a target="_blank" rel="noopener" href="https://hive-combos.netlify.app/">' +
+                  t10("Bee artwork and layout reference") +
+                  '</a> · <a target="_blank" rel="noopener" href="https://dachazeyna.com/bss/combos">' +
                   t10("Combo reference") +
                   '</a> · <a target="_blank" rel="noopener" href="https://github.com/Stempyx3D/bsscomb">GitHub</a>'
                 : "") +
@@ -6214,18 +6269,48 @@ Settings could not be saved|Не вдалося зберегти налашту�
       } catch {
         /* Optional browser preference is unavailable. */
       }
-      try {
-        const data = JSON.parse(store.getItem(keyStore));
-        if (data?.docs?.length) {
-          data.docs.forEach((d) => unpack(d.state));
-          ws = data;
-          ws.favs.forEach((v) => fav.add(v));
-          ws.saved.forEach((i) => saved.add(i));
-          Object.assign(prefs, ws.prefs);
-          Object.assign(brush, ws.brush);
+      function readWorkspace(raw) {
+        const data = JSON.parse(raw);
+        if (
+          !data?.docs?.length ||
+          !data.docs.some((d) => d.id === data.active) ||
+          !["docs", "closed", "snaps", "saved", "favs"].every((k) =>
+            Array.isArray(data[k]),
+          ) ||
+          !data.ui ||
+          !data.keys
+        )
+          throw Error();
+        for (const d of [...data.docs, ...data.closed]) {
+          if (!d.id || typeof d.name !== "string" || !Array.isArray(d.log))
+            throw Error();
+          unpack(d.state);
+          for (const f of [...(d.history || []), ...(d.redo || [])]) unpack(f);
         }
+        for (const snap of data.snaps) unpack(snap.state);
+        ws = data;
+        ws.favs.forEach((v) => fav.add(v));
+        ws.saved.forEach((i) => saved.add(i));
+        Object.assign(prefs, ws.prefs);
+        Object.assign(brush, ws.brush);
+      }
+      try {
+        const raw = store.getItem(keyStore);
+        if (raw !== null) readWorkspace(raw);
       } catch {
-        readError = true;
+        try {
+          const previous = store.recover();
+          if (!previous) throw Error();
+          readWorkspace(previous);
+          store.acceptRecovery();
+          requestAnimationFrame(() =>
+            notice8(
+              tr10("Recovered the previous local save. Export a backup."),
+            ),
+          );
+        } catch {
+          readError = true;
+        }
       }
       if (!abc.split("").includes(brush.code)) brush.code = "B";
       if (!ws.docs.length) {
@@ -6913,12 +6998,12 @@ Settings could not be saved|Не вдалося зберегти налашту�
       const beeRows = bees15.map((s) => {
         const gifted = g.includes(s.code),
           bonus = hb
-            ? wrap(gifted ? bonuses[abc.indexOf(s.code)] : "—", 246, 16)
+            ? wrap(gifted ? tr10(bonuses[abc.indexOf(s.code)]) : "—", 246, 16)
             : [];
         return { s, gifted, bonus, h: Math.max(44, bonus.length * 21 + 14) };
       });
       const comboRows = (combos ? active : []).map((r) => {
-        const bonus = cb ? wrap(r.effect, 403, 17) : [];
+        const bonus = cb ? wrap(tr10(r.effect), 403, 17) : [];
         return { r, bonus, h: 39 + bonus.length * 23 };
       });
       const columns = [];
