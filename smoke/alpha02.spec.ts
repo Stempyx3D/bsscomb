@@ -37,6 +37,33 @@ for (const width of [1366, 961, 390, 320]) {
     await cell(3).click();
     await expect(cell(3)).toHaveAttribute("aria-label", /Tadpole/);
     await el("#undo").click();
+    await el("[data-tool=l]").click();
+    await cell(14).click();
+    await el("[data-tool=v]").click();
+    const lock = await center(14);
+    const from = await center(12);
+    await mouse.move(from.x, from.y);
+    await mouse.down();
+    await mouse.move(lock.x, lock.y, { steps: 5 });
+    await expect(el("#delta")).toContainText("Locked");
+    await mouse.up();
+    await expect(cell(14)).toHaveAttribute("aria-label", /Hasty.*locked/);
+    await el("#undo").click();
+    await mouse.move(lock.x, lock.y);
+    await mouse.down();
+    await mouse.move(from.x, from.y, { steps: 5 });
+    await expect(el("#delta")).toContainText("Battle Momentum");
+    await expect(el("#effects polygon").first()).toBeVisible();
+    await mouse.up();
+    await expect(cell(12)).toHaveAttribute("aria-label", /Hasty/);
+    await el("#undo").click();
+    await el("[data-tool=m]").click();
+    await cell(14).dragTo(cell(12));
+    await expect(cell(12)).toHaveAttribute("aria-label", /Hasty/);
+    await el("#undo").click();
+    await el("[data-tool=v]").hover();
+    await expect(el("#tip")).toContainText("Select");
+    await page.keyboard.press("v");
     await el("[data-tool=s]").click();
     const a = await center(6);
     const b = await center(18);
@@ -55,6 +82,21 @@ for (const width of [1366, 961, 390, 320]) {
     await expect(el("#dialog")).toBeVisible();
     await page.keyboard.press("Escape");
     if (width < 960) {
+      const touch = await page.context().newCDPSession(page);
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [await center(2)],
+      });
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [await center(3)],
+      });
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
+      });
+      await expect(cell(3)).toHaveAttribute("aria-label", /Tadpole/);
+      await el("#undo").click();
       await cell(2).tap();
       await expect(el("#bin")).toBeVisible();
     }
