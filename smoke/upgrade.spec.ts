@@ -9,7 +9,7 @@ test("a complete update reloads independently offline without interrupting anoth
 }) => {
   test.skip(browserName !== "chromium");
   let next = false;
-  let broken = false;
+  let broken = "";
   const root = "apps/web/dist/";
   const policy = (await readFile(root + "_headers", "utf8"))
     .split("Content-Security-Policy: ")[1]!
@@ -21,9 +21,19 @@ test("a complete update reloads independently offline without interrupting anoth
       if (!/^(assets\/)?[\w.-]+$/.test(file)) throw Error();
       let data = await readFile(root + file, "utf8");
       if (broken && file === "sw.js")
-        data = data
-          .replace('const key=prefix+"', 'const key=prefix+"broken-')
-          .replace("const shell=[", 'const shell=["missing-file.js",');
+        data = data.replace(
+          'const key=prefix+"',
+          'const key=prefix+"' + broken + "-",
+        );
+      if (broken && file.startsWith("assets/index-") && file.endsWith(".js")) {
+        if (broken === "missing") throw Error();
+        res.writeHead(200, {
+          "Content-Type": "text/html",
+          "Cache-Control": "no-store",
+        });
+        res.end(await readFile(root + "index.html", "utf8"));
+        return;
+      }
       if (next && file === "sw.js")
         data = data.replace('const key=prefix+"', 'const key=prefix+"next-');
       const types: Record<string, string> = {
@@ -55,28 +65,34 @@ test("a complete update reloads independently offline without interrupting anoth
     await p.click("[data-tool=e]");
     await p.click('[data-cell="45"]');
     await expect(p.locator("#saveState")).toHaveAttribute("data-saved", "true");
-    broken = true;
-    const result = await p.evaluate(async () => {
-      const reg = await navigator.serviceWorker.ready;
-      const failed = new Promise<string>((resolve) => {
-        reg.addEventListener(
-          "updatefound",
-          () => {
-            const worker = reg.installing!;
-            worker.addEventListener("statechange", () => {
-              if (["activated", "redundant"].includes(worker.state))
-                resolve(worker.state);
-            });
-          },
-          { once: true },
-        );
+    for (const fault of ["missing", "fallback"]) {
+      broken = fault;
+      const result = await p.evaluate(async () => {
+        const reg = await navigator.serviceWorker.ready;
+        const failed = new Promise<string>((resolve) => {
+          reg.addEventListener(
+            "updatefound",
+            () => {
+              const worker = reg.installing!;
+              worker.addEventListener("statechange", () => {
+                if (["activated", "redundant"].includes(worker.state))
+                  resolve(worker.state);
+              });
+            },
+            { once: true },
+          );
+        });
+        await reg.update();
+        return failed;
       });
-      await reg.update();
-      return failed;
-    });
-    expect(result).toBe("redundant");
-    await expect(p.locator("#refreshBuild")).toBeHidden();
-    broken = false;
+      expect(result).toBe("redundant");
+      await expect(p.locator("#refreshBuild")).toBeHidden();
+    }
+    broken = "";
+    await context.setOffline(true);
+    await p.reload();
+    await expect(p.locator('[data-cell="45"]')).toHaveAccessibleName(/Empty/i);
+    await context.setOffline(false);
     const other = await context.newPage();
     await other.goto(u);
     await other.waitForSelector("#board");
