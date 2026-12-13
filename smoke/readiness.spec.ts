@@ -177,6 +177,11 @@ test("desktop scale defaults to the enlarged baseline, saves locally and leaves 
   await page.keyboard.press("Escape");
   for (const width of [1920, 1366, 1280, 970, 390]) {
     await page.setViewportSize({ width, height: width === 1280 ? 720 : 800 });
+    // The font can stay at 18px while the resize handler still needs to
+    // switch the header layout. Measure after the browser's resize phase.
+    await page.evaluate(
+      () => new Promise<void>((done) => requestAnimationFrame(() => done())),
+    );
     await expect(page.locator("body")).toHaveCSS(
       "font-size",
       width === 390 ? "14px" : "18px",
@@ -192,6 +197,24 @@ test("desktop scale defaults to the enlarged baseline, saves locally and leaves 
           .evaluate((el) => el.scrollHeight - el.clientHeight),
       ).toBeLessThanOrEqual(1);
   }
+});
+test("level mutation switches and their labels use the hand cursor", async ({
+  page,
+}) => {
+  await start(page);
+  await page.click("[data-tool=b]", { button: "right" });
+  for (const field of ["#statForm", "#brushStrip"]) {
+    const toggle = page
+      .locator(field + ' input[data-field="paired"]:visible')
+      .first();
+    await expect(toggle).toHaveCSS("cursor", "pointer");
+    await expect(toggle.locator("..")).toHaveCSS("cursor", "pointer");
+  }
+  await expect(page.locator("#statForm input[type=number]")).toHaveCSS(
+    "cursor",
+    "text",
+  );
+  await expect(page.locator("#cq")).toHaveCSS("cursor", "text");
 });
 test("Share follows browser file support and sends the generated PNG", async ({
   page,

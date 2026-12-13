@@ -26,3 +26,18 @@ jobs:
       - run: corepack pnpm build
       - run: corepack pnpm exec playwright install chromium --only-shell --with-deps
       - run: corepack pnpm test:smoke
+
+  compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+      - run: corepack pnpm install --frozen-lockfile
+      - run: corepack pnpm build
+      - run: corepack pnpm exec playwright install --with-deps firefox webkit
+      - run: corepack pnpm exec playwright test smoke/release.spec.ts --browser=firefox --browser=webkit

@@ -1,0 +1,218 @@
+import { expect, test, type Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+const a = '[data-cell="45"]',
+  b = '[data-cell="46"]';
+const saved = async (p: Page) =>
+  expect(p.locator("#saveState")).toHaveAttribute("data-saved", "true");
+async function start(p: Page) {
+  await p.addInitScript(() =>
+    Object.defineProperty(window, "showSaveFilePicker", {
+      value: undefined,
+      configurable: true,
+    }),
+  );
+  await p.goto("/");
+  await p.click("#go17");
+  await saved(p);
+}
+async function project(p: Page) {
+  await p.click("[data-menu8=File]");
+  const pending = p.waitForEvent("download");
+  await p.click("#pop8 [data-op=export]");
+  const file = await pending;
+  await p.keyboard.press("Escape");
+  return JSON.parse(await readFile(await file.path(), "utf8")).state;
+}
+test("Ukrainian bonuses and accessible slot stats survive reload", async ({
+  page: p,
+}) => {
+  await start(p);
+  await p.click("#openPrefs10");
+  await p.selectOption("#opt-lang", { index: 1 });
+  await p.keyboard.press("Escape");
+  await saved(p);
+  await p.reload();
+  await expect(p.locator(a)).toHaveAccessibleName(
+    /Рівень 17.*Частота здібностей/,
+  );
+  await expect(p.locator(".recipe").first()).toContainText(
+    "+20% пилку від Basic Bee",
+  );
+  await p.locator(a).focus();
+  await p.keyboard.press("ArrowRight");
+  await expect(p.locator(b)).toBeFocused();
+});
+test("reset restores only A1–E1 and undo recovers edits and locks", async ({
+  page: p,
+}) => {
+  await start(p);
+  const labels = () =>
+    p
+      .locator("#board [data-cell]")
+      .evaluateAll((cells) => cells.map((c) => c.getAttribute("aria-label")));
+  const initial = await labels();
+  expect(initial.slice(0, 45).every((s) => s?.endsWith(" Empty"))).toBe(true);
+  expect(initial.slice(45)).toEqual(
+    [..."ABCDE"].map(
+      (c) => c + "1 Basic · Level 17 · Gifted · Ability rate +1%",
+    ),
+  );
+  await p.click(a);
+  await p.click('[data-cell="40"]');
+  await p.click("[data-tool=l]");
+  await p.click(b);
+  const edited = await labels();
+  expect(edited[40]).toContain("Basic");
+  expect(edited[46]).toContain("locked");
+  await p.click("#reset");
+  await expect(p.locator("#dialog")).toContainText("A1–E1");
+  await p.click("#dialog .primary");
+  expect(await labels()).toEqual(initial);
+  await p.click("#undo");
+  expect(await labels()).toEqual(edited);
+  await p.click("#redo");
+  await saved(p);
+  await p.reload();
+  await p.waitForSelector(a);
+  expect(await labels()).toEqual(initial);
+});
+test("stable IDs follow identical bees when swapped and undone", async ({
+  page: p,
+}) => {
+  await start(p);
+  const ids = async () =>
+    (await project(p)).traits.slice(45).map((v: { id: string }) => v.id);
+  const old = await ids();
+  expect(new Set(old).size).toBe(5);
+  await p.click(a);
+  await p.click(b);
+  await saved(p);
+  expect(await ids()).toEqual([old[1], old[0], ...old.slice(2)]);
+  await p.click("#undo");
+  await saved(p);
+  await p.reload();
+  expect(await ids()).toEqual(old);
+});
+test("opening a second tab after erasing keeps the first writer current", async ({
+  page: p,
+  context,
+}) => {
+  await start(p);
+  await p.click("[data-tool=e]");
+  await p.click(a);
+  await saved(p);
+  const q = await context.newPage();
+  await q.goto("/");
+  await saved(q);
+  await expect(q.locator(a)).toHaveAccessibleName(/Empty/i);
+  await p.click(b);
+  await saved(p);
+  await q.reload();
+  await expect(q.locator(b)).toHaveAccessibleName(/Empty/i);
+});
+for (const fault of ["broken", "null", "history", "no backup"])
+  test(
+    "recover previous save and retain damaged record: " + fault,
+    async ({ page: p }) => {
+      await start(p);
+      await p.click("[data-tool=e]");
+      await p.click(a);
+      await saved(p);
+      await p.click(b);
+      await saved(p);
+      const damaged = await p.evaluate(
+        (mode) =>
+          new Promise<string | null>((resolve, reject) => {
+            const req = indexedDB.open("bsscomb-editor");
+            req.onsuccess = () => {
+              const tx = req.result.transaction("workspace", "readwrite");
+              const table = tx.objectStore("workspace");
+              const read = table.get("studio13");
+              let raw: string | null = mode === "null" ? null : "broken";
+              read.onsuccess = () => {
+                if (mode === "no backup") table.delete("studio13.previous");
+                if (mode === "history") {
+                  const ws = JSON.parse(read.result.raw);
+                  delete ws.docs[0].history;
+                  ws.docs[0].log[1].state = null;
+                  raw = JSON.stringify(ws);
+                }
+                table.put({ ...read.result, raw }, "studio13");
+              };
+              tx.oncomplete = () => {
+                req.result.close();
+                resolve(raw);
+              };
+              tx.onabort = () => reject(tx.error);
+            };
+          }),
+        fault,
+      );
+      await p.reload();
+      if (fault === "no backup") {
+        await expect(p.locator("#saveState")).toContainText("Unsaved");
+        await p.click("[data-tool=e]");
+        await p.click(a);
+        expect(
+          await p.evaluate(
+            () =>
+              !window.dispatchEvent(
+                new Event("beforeunload", { cancelable: true }),
+              ),
+          ),
+        ).toBe(true);
+        expect((await project(p)).h[45]).toBe("-");
+        return;
+      }
+      await saved(p);
+      await expect(p.locator(a)).toHaveAccessibleName(/Empty/i);
+      await expect(p.locator(b)).toHaveAccessibleName(/Basic/);
+      expect(
+        await p.evaluate(
+          () =>
+            new Promise((resolve) => {
+              const req = indexedDB.open("bsscomb-editor");
+              req.onsuccess = () => {
+                const read = req.result
+                  .transaction("workspace")
+                  .objectStore("workspace")
+                  .get("studio13.damaged");
+                read.onsuccess = () => {
+                  resolve(read.result?.raw);
+                  req.result.close();
+                };
+              };
+            }),
+        ),
+      ).toBe(damaged);
+    },
+  );
+test("aborted save leaves current edits exportable", async ({ page: p }) => {
+  await start(p);
+  await p.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (value, key) {
+      const result = put.call(this, value, key);
+      if (key === "studio13") this.transaction.abort();
+      return result;
+    };
+  });
+  await p.click("[data-tool=e]");
+  await p.click(a);
+  await expect(p.locator("#saveState")).toContainText("Unsaved");
+  await expect(p.locator("#saveState")).toBeVisible();
+  expect((await project(p)).h[45]).toBe("-");
+  await p.setViewportSize({ width: 360, height: 780 });
+  await expect(p.locator("#saveState")).toBeInViewport();
+});
+test.describe("touch", () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  test("tap to erase and persist", async ({ page: p }) => {
+    await start(p);
+    await p.tap("[data-tool=e]");
+    await p.tap(a);
+    await saved(p);
+    await p.reload();
+    await expect(p.locator(a)).toHaveAccessibleName(/Empty/i);
+  });
+});

@@ -106,10 +106,30 @@ h2 {
 input {
   width: 100%;
   font-weight: 400;
-  cursor: text;
   background: #0e1520;
   border-color: var(--line);
   margin: 10px 0 8px;
+}
+input:not([type]),
+input:is(
+  [type="text"],
+  [type="search"],
+  [type="number"],
+  [type="url"],
+  [type="email"],
+  [type="password"],
+  [type="tel"]
+) {
+  cursor: text;
+}
+label:has(input:is([type="checkbox"], [type="radio"]):enabled),
+label:has(select:enabled),
+summary {
+  cursor: pointer;
+}
+input:disabled,
+select:disabled {
+  cursor: default;
 }
 small,
 p,
@@ -5036,4 +5056,49 @@ body #catalog .species button.arm[aria-pressed="true"] :is(div, span) {
     ) {
     --ui-factor: 1;
   }
+}
+
+#refreshBuild {
+  position: fixed;
+  bottom: 12px;
+  right: 12px;
+  max-width: calc(100vw - 24px);
+  background: var(--gold);
+  color: #161821;
+  z-index: 150;
+}
+#saveState[data-saved="false"] {
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  button[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+  #board .chosen polygon {
+    stroke: Highlight;
+  }
+}
+
+header small:has(#saveState[data-saved="false"][data-failed="true"]) {
+  display: block !important;
+  position: fixed;
+  bottom: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #202839;
+  padding: 6px 10px;
+  border: 1px solid #ffb397;
+  border-radius: 8px;
+  z-index: 145;
+  pointer-events: none;
+  white-space: nowrap;
 }

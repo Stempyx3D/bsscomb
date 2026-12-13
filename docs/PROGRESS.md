@@ -14,7 +14,7 @@ Read this alongside [the roadmap](ROADMAP.md). Confirm the current branch, remot
 
 ## Next action
 
-Independently review feature/local-hive-editor against dev. Verify editing, persistence, the release gates and CI. Physical-device measurements, permission checks and upgrade testing remain open.
+Review feature/local-release-checks against dev and check CI. The release candidate still needs live data validation, accessibility review and hosting verification. Physical device testing is deferred at the owner's request.
 
 ## Updating this record
 

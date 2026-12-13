@@ -1,0 +1,72 @@
+import { test, expect } from "@playwright/test";
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { extname } from "node:path";
+test("update waits for other tabs, then reloads the saved hive offline", async ({
+  page: p,
+  context,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium");
+  let next = false;
+  const root = "apps/web/dist/";
+  const policy = (await readFile(root + "_headers", "utf8"))
+    .split("Content-Security-Policy: ")[1]!
+    .split("\n")[0]!
+    .trim();
+  const server = createServer(async (req, res) => {
+    const file = req.url === "/" ? "index.html" : req.url!.slice(1);
+    try {
+      if (!/^(assets\/)?[\w.-]+$/.test(file)) throw Error();
+      let data = await readFile(root + file, "utf8");
+      if (next && file === "sw.js")
+        data = data.replace('const key=prefix+"', 'const key=prefix+"next-');
+      const types: Record<string, string> = {
+        ".html": "text/html",
+        ".css": "text/css",
+        ".js": "text/javascript",
+        ".webmanifest": "application/manifest+json",
+        ".svg": "image/svg+xml",
+      };
+      res.writeHead(200, {
+        "Content-Type": types[extname(file)] || "text/plain",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": policy,
+      });
+      res.end(data);
+    } catch {
+      res.writeHead(404);
+      res.end();
+    }
+  });
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+  try {
+    const addr = server.address();
+    if (!addr || typeof addr === "string") throw Error();
+    const u = "http://127.0.0.1:" + addr.port + "/";
+    await p.goto(u);
+    await p.click("#go17");
+    await p.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await p.click("[data-tool=e]");
+    await p.click('[data-cell="45"]');
+    await expect(p.locator("#saveState")).toHaveAttribute("data-saved", "true");
+    const other = await context.newPage();
+    await other.goto(u);
+    await other.waitForSelector("#board");
+    next = true;
+    await p.evaluate(async () => {
+      await (await navigator.serviceWorker.ready).update();
+    });
+    const button = p.locator("#refreshBuild");
+    await button.click();
+    await expect(button).toContainText("Close other editor tabs");
+    await other.close();
+    await context.setOffline(true);
+    await Promise.all([p.waitForEvent("load"), button.click()]);
+    await expect(p.locator('[data-cell="45"]')).toHaveAccessibleName(/Empty/i);
+    await expect(button).toBeHidden();
+  } finally {
+    server.close();
+    server.closeAllConnections();
+  }
+});
