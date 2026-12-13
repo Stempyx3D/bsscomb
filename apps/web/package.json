@@ -1,6 +1,7 @@
 {
   "name": "@bsscomb/web",
   "private": true,
+  "version": "0.1.0-alpha.1",
   "type": "module",
   "dependencies": {
     "react": "^19.2.0",

@@ -1,69 +1,60 @@
 import type { storage } from "./persistence";
+
 export async function monitorUpdates(
   store: Awaited<ReturnType<typeof storage>>,
 ) {
   const sw = navigator.serviceWorker;
-  const registration = await sw.register("./sw.js", { updateViaCache: "none" });
-  let requested = false;
+  let controller = sw.controller;
   const banner = document.createElement("button");
   banner.id = "refreshBuild";
   banner.hidden = true;
   document.body.append(banner);
-  const message = (en: string, uk: string) => {
-    banner.textContent = document.documentElement.lang === "uk" ? uk : en;
-    banner.hidden = false;
-  };
-  function show() {
-    if (sw.controller && registration.waiting)
-      message("Update ready · Reload", "Є оновлення · Перезавантажити");
+  let blocked = false;
+  function label() {
+    const uk = document.documentElement.lang === "uk";
+    banner.textContent = blocked
+      ? uk
+        ? "Збережіть зміни та закрийте діалоги · Повторити"
+        : "Save changes and close dialogs · Retry"
+      : uk
+        ? "Є оновлення · Перезавантажити"
+        : "Update ready · Reload";
   }
-  function watch() {
-    const installing = registration.installing;
-    installing?.addEventListener("statechange", show);
-    show();
-  }
-  watch();
-  registration.addEventListener("updatefound", watch);
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) {
-      show();
-      void registration.update().catch(() => {});
-    }
-  });
-  const saved = () =>
-    !store.unavailable &&
-    !store.saving &&
-    !document.querySelector("dialog[open]") &&
-    document.getElementById("saveState")?.dataset.saved === "true";
-  banner.onclick = () => {
-    if (!saved())
-      return message(
-        "Save your work and close dialogs first · Retry",
-        "Збережіть зміни й закрийте вікна · Повторити",
-      );
-    if (!registration.waiting) {
-      location.reload();
-      return;
-    }
-    requested = true;
-    registration.waiting.postMessage("activate-if-alone");
-  };
-  sw.addEventListener("message", (e) => {
-    if (e.data === "other-editors") {
-      requested = false;
-      message(
-        "Close other editor tabs · Retry",
-        "Закрийте інші вкладки редактора · Повторити",
-      );
-    }
+  new MutationObserver(label).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["lang"],
   });
   sw.addEventListener("controllerchange", () => {
-    if (!requested) return;
-    if (saved()) location.reload();
-    else
-      message(
-        "Save before reloading · Retry",
-        "Збережіть зміни перед оновленням · Повторити",
-      );
+    // The first install claims a page already running the current build.
+    if (controller && sw.controller && controller !== sw.controller) {
+      blocked = false;
+      label();
+      banner.hidden = false;
+    }
+    controller = sw.controller;
   });
+  banner.onclick = () => {
+    if (
+      store.unavailable ||
+      store.saving ||
+      document.querySelector("dialog[open]") ||
+      document.getElementById("saveState")?.dataset.saved !== "true"
+    ) {
+      blocked = true;
+      label();
+      return;
+    }
+    location.reload();
+  };
+  const registration = await sw.register("./sw.js", { updateViaCache: "none" });
+  function check() {
+    if (!document.hidden && navigator.onLine && !registration.installing)
+      void registration.update().catch(() => {});
+  }
+  document.addEventListener("visibilitychange", check);
+  window.addEventListener("online", check);
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) check();
+  });
+  window.setInterval(check, 5 * 60 * 1000);
 }

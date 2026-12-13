@@ -1,10 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { alphaVersion, releaseEntry } from "../apps/web/src/version";
 import { readFile } from "node:fs/promises";
-const alpha = pathToFileURL(
-  resolve("materials/designs/alpha design 0.13/bsscomb-alpha-design-0.13.html"),
-).href;
+const alpha = resolve(
+  "materials/designs/alpha design 0.13/bsscomb-alpha-design-0.13.html",
+);
 const start = async (p: Page) => {
   await p.goto("/");
   await p.click("#go17");
@@ -30,14 +30,38 @@ for (const [width, height] of [
         ),
       );
     try {
-      await Promise.all([ref.goto(alpha), page.goto("/")]);
+      // Feed the archived renderer the current release copy only. Preserve the
+      // archive, all CSS, the older notes and the original pixel thresholds.
+      const fixture = (await readFile(alpha, "utf8"))
+        .replaceAll("Alpha 0.13", "Alpha " + alphaVersion)
+        .replace("r[0]==='0.13'", "r[0]==='" + alphaVersion + "'")
+        .replace(
+          "const releases17=[",
+          "const releases17=[" + JSON.stringify(releaseEntry) + ",",
+        );
+      const preview = "http://127.0.0.1:4173/reference.html";
+      await ref.route(preview, (route) =>
+        route.fulfill({ contentType: "text/html", body: fixture }),
+      );
+      await Promise.all([ref.goto(preview), page.goto("/")]);
       const both = async (f: (p: Page) => Promise<unknown>) =>
         Promise.all([ref, page].map(f));
       async function check(label: string) {
+        // Saving… is transient and the status is visible behind modal backdrops.
+        await both((p) =>
+          expect(p.locator("#saveState")).toHaveText("Saved locally"),
+        );
         const shots = await Promise.all(
           [ref, page].map(async (p) => {
             await p.mouse.move(width - 2, height - 2);
-            await p.evaluate(() => document.fonts.ready.then(() => true));
+            await p.evaluate(async () => {
+              await document.fonts.ready;
+              await new Promise<void>((done) =>
+                requestAnimationFrame(() =>
+                  requestAnimationFrame(() => done()),
+                ),
+              );
+            });
             return (await p.screenshot({ animations: "disabled" })).toString(
               "base64",
             );

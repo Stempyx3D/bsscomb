@@ -1,3 +1,4 @@
+import { releaseLabel } from "./version";
 // Static structure. The controller owns the contents of the dynamic regions.
 export function App() {
   return (
@@ -8,7 +9,7 @@ export function App() {
       <header>
         <strong>bsscomb</strong>
         <small>
-          Alpha 0.13 ·{" "}
+          {releaseLabel} ·{" "}
           <span id="saveState" role="status">
             Local
           </span>

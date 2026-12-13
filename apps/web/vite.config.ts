@@ -44,15 +44,20 @@ export default defineConfig({
         handler(_, bundle) {
           const files = Object.keys(bundle).filter((k) => !k.endsWith(".map"));
           const digest = createHash("sha256");
+          const integrity: Record<string, string> = {};
+          function track(name: string, source: string | Uint8Array) {
+            digest.update(name).update(source);
+            integrity[name] =
+              "sha256-" + createHash("sha256").update(source).digest("base64");
+          }
           for (const name of files.sort()) {
             const file = bundle[name]!;
-            digest
-              .update(name)
-              .update(file.type === "chunk" ? file.code : file.source);
+            track(name, file.type === "chunk" ? file.code : file.source);
           }
           for (const asset of ["mark.svg", "manifest.webmanifest"]) {
             files.push(asset);
-            digest.update(
+            track(
+              asset,
               readFileSync(new URL("./public/" + asset, import.meta.url)),
             );
           }
@@ -63,15 +68,14 @@ export default defineConfig({
  const prefix="bsscomb-shell-"+self.registration.scope+"::"
  const key=prefix+"${digest.digest("hex").slice(0, 20)}"
  const shell=${JSON.stringify(files)}
- self.addEventListener("install",e=>e.waitUntil(caches.open(key).then(c=>c.addAll(shell))))
- self.addEventListener("message",e=>{
- if(e.data!=="activate-if-alone"||!e.source)return
- e.waitUntil((async()=>{
- const open=(await self.clients.matchAll({type:"window",includeUncontrolled:true})).filter(c=>c.url.startsWith(self.registration.scope))
- if(open.length===1&&open[0].id===e.source.id)await self.skipWaiting()
- else e.source.postMessage("other-editors")
- })())
- })
+ const integrity=${JSON.stringify(integrity)}
+ // Switch only after the complete shell is cached. Existing pages keep their live state.
+ self.addEventListener("install",e=>e.waitUntil((async()=>{
+ if(shell.some(file=>!integrity[file]))throw Error("Missing shell integrity")
+ const cache=await caches.open(key)
+ await cache.addAll(shell.map(file=>new Request(new URL(file,self.registration.scope),{cache:"reload",integrity:integrity[file]})))
+ await self.skipWaiting()
+ })()))
  self.addEventListener("activate",e=>e.waitUntil((async()=>{
  for(const name of await caches.keys())if(name.startsWith(prefix)&&name!==key)await caches.delete(name)
  await self.clients.claim()

@@ -216,3 +216,123 @@ test.describe("touch", () => {
     await expect(p.locator(a)).toHaveAccessibleName(/Empty/i);
   });
 });
+
+test("Alpha release appears once after a 0.13 upgrade and has Ukrainian tool labels", async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 1920, height: 1080 });
+  await p.addInitScript(() => {
+    if (!localStorage.getItem("bsscomb.changelog.read"))
+      localStorage.setItem("bsscomb.changelog.read", "0.13");
+  });
+  await p.goto("/");
+  await expect(p.locator("#news17")).toContainText("Alpha 0.1.0");
+  await p.click("#go17");
+  await p.click("#openPrefs10");
+  await p.selectOption("#opt-lang", { index: 1 });
+  await p.keyboard.press("Escape");
+  await saved(p);
+  await p.reload();
+  await expect(p.locator("#news17")).toBeHidden();
+  await p.click("[data-tool=b]", { button: "right" });
+  await expect(p.locator("#statForm")).toContainText(
+    "Також застосувати мутацію",
+  );
+  await p.keyboard.press("Escape");
+  await p.click("#change17");
+  await expect(p.locator("#detail17")).toContainText(
+    "Локальний редактор вуликів",
+  );
+});
+test("combo preview, cancellation, automatic configuration and one-step undo", async ({
+  page: p,
+}) => {
+  await start(p);
+  async function plan() {
+    await p.fill("#cq", "The Furious");
+    await p.getByRole("button", { name: "Place The Furious on hive" }).click();
+    await p.click('[data-cell="22"]');
+    await expect(p.locator("#placing8 .giftStroke")).toHaveCount(3);
+    await expect(p.locator("#status")).toContainText("Critical chance");
+  }
+  await plan();
+  await p.click("#cancel9");
+  await expect(p.locator("#board [aria-label*='Empty']")).toHaveCount(45);
+  await plan();
+  await p.click("#accept9");
+  const configured = p.locator(
+    '#board [aria-label*="Gifted"][aria-label*="Critical chance +1%"]',
+  );
+  await expect(configured).toHaveCount(3);
+  await expect(p.locator(".recipe").first()).toContainText("Active");
+  await p.click("#undo");
+  await expect(configured).toHaveCount(0);
+  await expect(p.locator("#board [aria-label*='Empty']")).toHaveCount(45);
+  await p.click("#redo");
+  await saved(p);
+  await p.reload();
+  await expect(configured).toHaveCount(3);
+});
+test("reusing a bee keeps its level, identity and compatible mutation", async ({
+  page: p,
+}) => {
+  await start(p);
+  const state = await project(p);
+  state.h[0] = "n";
+  state.traits[0] = {
+    id: "precise-1",
+    level: 21,
+    gifted: false,
+    mutation: "Critical chance %",
+    amount: 4,
+  };
+  await p.setInputFiles("#read8", {
+    name: "reuse.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ version: 1, name: "Reuse", state })),
+  });
+  await expect(p.locator('[data-cell="0"]')).toHaveAccessibleName(/Precise/);
+  await p.fill("#cq", "The Furious");
+  await p.getByRole("button", { name: "Place The Furious on hive" }).click();
+  await p.click('[data-cell="22"]');
+  await p.click("#old11");
+  await p.click("#accept9");
+  const result = await project(p);
+  expect(result.traits[result.h.indexOf("n")]).toMatchObject({
+    ...state.traits[0],
+    gifted: true,
+  });
+  await p.click("#undo");
+  await expect(p.locator('[data-cell="0"]')).toHaveAccessibleName(
+    /Precise · Level 21 · Critical chance \+4%/,
+  );
+});
+
+test("placement never reconfigures a locked bee", async ({ page: p }) => {
+  await start(p);
+  const state = await project(p);
+  state.h[22] = "n";
+  state.traits[22] = {
+    id: "locked-precise",
+    level: 20,
+    gifted: false,
+    mutation: "Attack",
+    amount: 3,
+  };
+  state.l = [22];
+  await p.setInputFiles("#read8", {
+    name: "locked.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ version: 1, name: "Locked", state })),
+  });
+  await expect(p.locator('[data-cell="22"]')).toHaveAccessibleName(/locked/);
+  await p.fill("#cq", "The Furious");
+  await p.getByRole("button", { name: "Place The Furious on hive" }).click();
+  await p.click('[data-cell="22"]');
+  await expect(p.locator("#accept9")).toBeHidden();
+  await p.click('[data-cell="12"]');
+  await p.click("#accept9");
+  const result = await project(p);
+  expect(result.traits[22]).toEqual(state.traits[22]);
+  expect(result.l).toEqual([22]);
+});
