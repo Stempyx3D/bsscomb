@@ -1,4 +1,10 @@
 {
+  "Reset this hive?": "Скинути цей вулик?",
+  "Reset hive": "Скинути вулик",
+  "Restore five gifted level 17 Basic Bees with +1% Ability Rate in A1–E1. All other slots and locks will be cleared. You can undo this reset.": "У комірках A1–E1 буде п’ять обдарованих бджіл Basic 17-го рівня з мутацією +1% до частоти здібностей. Решта комірок стануть порожніми, усі блокування буде знято. Скидання можна скасувати.",
+  "Hive reset. Undo to recover your edits.": "Вулик скинуто. Натисніть «Скасувати», щоб повернути зміни.",
+  "Starter hive": "Початковий вулик",
+  "Five gifted Basic Bees with +1% Ability Rate": "П’ять обдарованих бджіл Basic із +1% до частоти здібностей",
   "+2% bee attack speed per Haste stack": "+2% швидкості атаки бджіл за кожен заряд Haste",
   "Fetch throws a Buzz Bomb": "Fetch створює Buzz Bomb",
   "Bomb Combo limit +1": "Ліміт Bomb Combo +1",

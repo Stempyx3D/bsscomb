@@ -42,6 +42,40 @@ test("Ukrainian bonuses and accessible slot stats survive reload", async ({
   await p.keyboard.press("ArrowRight");
   await expect(p.locator(b)).toBeFocused();
 });
+test("reset restores only A1–E1 and undo recovers edits and locks", async ({
+  page: p,
+}) => {
+  await start(p);
+  const labels = () =>
+    p
+      .locator("#board [data-cell]")
+      .evaluateAll((cells) => cells.map((c) => c.getAttribute("aria-label")));
+  const initial = await labels();
+  expect(initial.slice(0, 45).every((s) => s?.endsWith(" Empty"))).toBe(true);
+  expect(initial.slice(45)).toEqual(
+    [..."ABCDE"].map(
+      (c) => c + "1 Basic · Level 17 · Gifted · Ability rate +1%",
+    ),
+  );
+  await p.click(a);
+  await p.click('[data-cell="40"]');
+  await p.click("[data-tool=l]");
+  await p.click(b);
+  const edited = await labels();
+  expect(edited[40]).toContain("Basic");
+  expect(edited[46]).toContain("locked");
+  await p.click("#reset");
+  await expect(p.locator("#dialog")).toContainText("A1–E1");
+  await p.click("#dialog .primary");
+  expect(await labels()).toEqual(initial);
+  await p.click("#undo");
+  expect(await labels()).toEqual(edited);
+  await p.click("#redo");
+  await saved(p);
+  await p.reload();
+  await p.waitForSelector(a);
+  expect(await labels()).toEqual(initial);
+});
 test("stable IDs follow identical bees when swapped and undone", async ({
   page: p,
 }) => {

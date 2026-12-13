@@ -149,9 +149,18 @@ export function mount(store, png) {
   }
 
   $("defs").innerHTML = faceDefs;
-  const initial = [..."HCDBlNMMKLMIMJXMNOFEGCNNKMMKNNMKMMimMhMNNMMRSQATPU"];
-  for (let i of [0, 2])
-    [initial[i], initial[i + 20]] = [initial[i + 20], initial[i]];
+  const initial = Array(45).fill("-").concat(Array(5).fill("B"));
+  function starterHive() {
+    return {
+      h: initial.slice(),
+      traits: initial.map((v) => ({
+        level: 17,
+        gifted: v === "B",
+        mutation: v === "B" ? "Ability rate %" : "",
+        amount: v === "B" ? 1 : 0,
+      })),
+    };
+  }
 
   function run() {
     const mobile = matchMedia("(max-width:960px)");
@@ -1838,7 +1847,7 @@ export function mount(store, png) {
       true,
     );
 
-    let hiveTitle = "Blue hive",
+    let hiveTitle = "My hive",
       editingTitle = false;
     const nameBox = $("hiveTitle"),
       nameField = $("renameInput"),
@@ -3732,20 +3741,16 @@ export function mount(store, png) {
     $("reset").onclick = () =>
       promptBox(
         "Reset this hive?",
-        "Restore the original 50 bees and reset stats and locks. Undo will recover the current layout. Favorites and filters stay unchanged.",
+        "Restore five gifted level 17 Basic Bees with +1% Ability Rate in A1–E1. All other slots and locks will be cleared. You can undo this reset.",
         [
           [
             "Reset hive",
             () => {
               remember();
-              hive = initial.slice();
-              traits = hive.map(fresh);
-              preferred = null;
-              kept = [];
-              locked.clear();
+              restore(unpack(starterHive()));
               clear();
               opened = -1;
-              draw("Hive reset. Undo to recover your edits.");
+              draw(tr10("Hive reset. Undo to recover your edits."));
               goCell();
             },
           ],
@@ -4171,11 +4176,11 @@ export function mount(store, png) {
     }
     const presets = [
       {
-        name: "Blue hive",
-        state: { h: initial },
+        name: "Starter hive",
+        state: starterHive(),
         folder: "Starter",
-        desc: "Original 50-slot example",
-        tags: "blue",
+        desc: "Five gifted Basic Bees with +1% Ability Rate",
+        tags: "basic",
       },
       {
         name: "Mixed showcase",
@@ -6317,24 +6322,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
       }
       if (!abc.split("").includes(brush.code)) brush.code = "B";
       if (!ws.docs.length) {
-        const h = Array(45).fill("-").concat(Array(5).fill("B"));
-        create(
-          "My hive",
-          {
-            h,
-            traits: h.map((v) =>
-              v === "B"
-                ? {
-                    level: 17,
-                    gifted: true,
-                    mutation: "Ability rate %",
-                    amount: 1,
-                  }
-                : fresh(),
-            ),
-          },
-          false,
-        );
+        create("My hive", starterHive(), false);
       }
       if (cfg.start === "Blank hive") {
         ws.active = create(cfg.newName, blank(), false).id;

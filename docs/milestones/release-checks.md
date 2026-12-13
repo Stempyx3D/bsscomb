@@ -4,6 +4,8 @@ Branch `feature/local-release-checks` targets dev at c855291. Keep the Alpha 0.1
 
 ## Local data
 
+Reset and the starter preset use the first-launch layout. Only A1–E1 contain gifted level 17 Basic Bees with +1% Ability Rate. Reset clears locks and combo priorities in the current hive. Undo restores the previous layout.
+
 - Occupied cells receive independent IDs retained through JSON export, undo and swaps. Older files without IDs remain readable.
 - Each successful changed workspace write keeps one prior version in the same IndexedDB transaction. Invalid workspace content with a readable revision can recover that version. The replacement transaction retains the damaged record. An unreadable database or invalid revision still requires manual recovery. Export JSON regularly because clearing site data removes all local copies.
 - A failed write warns the user even on narrow screens. The tests simulate a transaction abort, not hardware failure or an actual full disk.
