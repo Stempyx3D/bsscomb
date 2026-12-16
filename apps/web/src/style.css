@@ -6330,9 +6330,7 @@ body[data-skin="Light"]
 #equipPane .sub {
   padding-block: 5px;
 }
-#equipPane #equipList .species .arm {
-  cursor: pointer;
-}
+
 #equipList .star {
   z-index: 1;
 }
@@ -6376,4 +6374,104 @@ body[data-skin="Light"]
 
 .gearStats span {
   font-weight: 600;
+}
+
+#equipPane #equipList .species .arm {
+  cursor: grab;
+}
+#equipPane #equipList .species .arm:active {
+  cursor: grabbing;
+}
+#board [data-equipped] {
+  cursor: pointer;
+}
+#board [data-equipped]:is(:focus-visible, :hover) circle {
+  stroke: var(--gold);
+  stroke-width: 3;
+}
+#board [data-equipped] > :is(svg, image) {
+  pointer-events: none;
+}
+#board [data-gear-state] {
+  opacity: 1;
+}
+#board [data-gear-state="empty"] {
+  opacity: 0.24;
+}
+#board [data-gear-state="ready"] {
+  --gear-color: #55e3a2;
+}
+#board [data-gear-state="blocked"] {
+  --gear-color: #ff686f;
+}
+#board [data-gear-state="swap"] {
+  --gear-color: #ffab49;
+}
+#board [data-gear-state]:not([data-gear-state="empty"]) > polygon {
+  stroke: var(--gear-color);
+  stroke-width: 6;
+}
+#board [data-gear-state] .giftStroke {
+  visibility: hidden;
+}
+#board [data-gear-state]:is(.dropHere, .dropBlocked) > polygon {
+  stroke-width: 9;
+  filter: drop-shadow(0 0 5px var(--gear-color));
+}
+#gearReason {
+  position: fixed;
+  z-index: 99;
+  pointer-events: none;
+  width: max-content;
+  max-width: min(310px, 94vw);
+  border: 1px solid #ff686f;
+  background: var(--panel);
+  color: #ffb4b7;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  box-shadow: 0 5px 18px #0008;
+}
+#gearEdit,
+#gearEdit :is(fieldset, label) {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+#gearEdit {
+  font-size: 13px;
+  margin-block: 10px;
+}
+#gearEdit fieldset {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+#gearEdit :is(input, textarea) {
+  width: 100%;
+  min-width: 0;
+}
+#gearEdit textarea {
+  background: var(--panel);
+  color: inherit;
+  border: 1px solid var(--line);
+  padding: 6px;
+  border-radius: 6px;
+}
+#gearEdit [role="alert"] {
+  color: #ff988a;
+}
+
+#gearEdit input {
+  margin: 0;
+  min-height: 32px;
+  padding: 4px 8px;
+}
+#gearEdit fieldset {
+  grid-template-columns: 1fr 2fr;
+}
+#gearEdit label:last-child {
+  grid-column: 1/-1;
+}
+#gearEdit button {
+  min-height: 36px;
 }

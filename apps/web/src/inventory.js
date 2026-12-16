@@ -162,10 +162,9 @@ export function deposit(frame, choice, fresh, newId) {
 }
 
 export function placement(frame, item, i, recipes, events) {
-  const { h, l, traits } = frame;
+  const { h, l } = frame;
   if (!Number.isInteger(i) || l.includes(i)) return null;
-  if (item.kind === "beequips")
-    return h[i] !== "-" && !traits[i].beequip ? { slots: [i] } : null;
+  if (item.kind === "beequips") return null; // Handled by equip().
   const members = item.members ?? [item];
   if (members.some((b) => events.includes(b.code) && h.includes(b.code)))
     return null;
@@ -184,13 +183,10 @@ export function withdraw(frame, item, { slots, members, r }) {
   const h = frame.h.slice(),
     traits = frame.traits.slice();
   slots.forEach((j, k) => {
-    if (!members) traits[j] = { ...traits[j], beequip: item };
-    else {
-      const { code, kind, ...data } = members[k];
-      if (kind !== "bees") throw Error("Invalid member.");
-      h[j] = code;
-      traits[j] = data;
-    }
+    const { code, kind, ...data } = members[k];
+    if (kind !== "bees") throw Error("Invalid member.");
+    h[j] = code;
+    traits[j] = data;
   });
   return {
     ...frame,

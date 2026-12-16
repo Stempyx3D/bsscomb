@@ -376,6 +376,7 @@ export function App() {
         </button>
         <div id="beeProfile"></div>
       </div>
+      <div id="gearReason" role="status" hidden></div>
       <div id="catalogDrag" aria-hidden="true" hidden></div>
       <div id="viewOptions" hidden>
         <button id="coords">Slot IDs</button>

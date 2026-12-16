@@ -1,3 +1,6 @@
+import { equipmentView } from "./equipmentView";
+import { equip as equipItem, gearTarget, restriction } from "./equipment";
+import { templateFor } from "./beequipTemplates";
 import { beequipCatalog } from "./beequipCatalog";
 import {
   deposit,
@@ -372,8 +375,12 @@ export function mount(store, png) {
         priority !== preferred
       ) {
         remember();
+        // A removed bee can leave its equipment behind (keyboard delete).
+        const retained = new Set(data.map((v) => v.beequip?.id));
+        for (const { beequip } of traits)
+          if (beequip && !retained.has(beequip.id)) returnGear(beequip);
+        traits = checkRoster(next, data, returnGear);
         hive = next;
-        traits = data;
         preferred = priority;
       }
     }
@@ -1143,6 +1150,46 @@ export function mount(store, png) {
           : mutInput(brush);
       positionPanel();
     }
+    const describeBee = (code) => ({
+      name: nameOf(code),
+      color: tone(code),
+      rarity: rarity(code),
+    });
+    function returnGear(gear) {
+      if (!gear) return;
+      inventory = [...inventory, gear];
+      stock.reset();
+    }
+    // Only detach on a newly invalidating edit. Opening an older project or
+    // moving an existing bee must never silently rewrite its attachment.
+    function checkedTraits(code, old, value, storeGear) {
+      const gear = value.beequip;
+      if (!gear || gear !== old?.beequip || old === value) return value;
+      const t = templateFor(gear),
+        bee = describeBee(code);
+      const why = restriction(t, bee, value);
+      if (!why || (value.level >= old.level && restriction(t, bee, old)))
+        return value;
+      storeGear(gear);
+      notice8(gear.name + " moved to Inventory. " + why);
+      const next = { ...value };
+      delete next.beequip;
+      return next;
+    }
+    function applyTraits(i, value) {
+      traits[i] = checkedTraits(hive[i], traits[i], value, returnGear);
+    }
+    // Combo repair/placement can change a reused bee's mutation. Match on
+    // identity because its old slot may now hold a different bee.
+    function checkRoster(codes, data, storeGear) {
+      const previous = new Map(
+        traits.filter((v) => v.beequip).map((v) => [v.id, v]),
+      );
+      if (!previous.size) return data;
+      return data.map((v, i) =>
+        checkedTraits(codes[i], previous.get(v.id), v, storeGear),
+      );
+    }
     function updateBee(i, patch) {
       if (hive[i] === "-" || locked.has(i)) return;
       const old = traits[i],
@@ -1150,7 +1197,7 @@ export function mount(store, png) {
       if (!v.mutation) v.amount = 0;
       if (Object.keys(v).every((k) => v[k] === old[k])) return;
       remember();
-      traits[i] = v;
+      applyTraits(i, v);
       if (advanced()) catalog();
       draw(label(i) + " · " + nameOf(hive[i]) + statText(v));
     }
@@ -1771,6 +1818,17 @@ export function mount(store, png) {
         const i = slot ? Number(slot.dataset.cell) : -1;
         const selecting = tool === "v" && !bee && showing() < 0;
         const mode = mobile.matches ? selectMode : "";
+        if (
+          e.target.closest("[data-equipped]") &&
+          !e.shiftKey &&
+          !e.altKey &&
+          !mode
+        ) {
+          e.stopImmediatePropagation();
+          ignoreGroupClick = true;
+          equipment.edit(i);
+          return;
+        }
         const combo = e.target.closest("[data-active-combo]");
         if (selecting && combo && !e.shiftKey && mode !== "box") {
           ignoreGroupClick = true;
@@ -3141,7 +3199,10 @@ export function mount(store, png) {
         recipes.map(pending10).join("");
       hive.forEach((v, i) => {
         if (v !== "-")
-          cell(i).insertAdjacentHTML("beforeend", statArt(traits[i]));
+          cell(i).insertAdjacentHTML(
+            "beforeend",
+            statArt(traits[i]) + equipment.badge(traits[i].beequip, i),
+          );
       });
 
       $("undo").disabled = !hist.length;
@@ -3291,10 +3352,20 @@ export function mount(store, png) {
       }
     }
     $("board").onclick = (e) => {
+      const badge = e.target.closest("[data-equipped]");
+      if (badge) return equipment.edit(+badge.dataset.equipped);
       let c = e.target.closest("[data-cell]");
       if (c) choose(+c.dataset.cell);
     };
     document.onkeydown = (e) => {
+      if (
+        e.target.closest?.("[data-equipped]") &&
+        ["Enter", " "].includes(e.key)
+      ) {
+        e.preventDefault();
+        equipment.edit(+e.target.closest("[data-equipped]").dataset.equipped);
+        return;
+      }
       if (prefDlg.open || news17.open || $("inventoryDialog").open) return;
       if (dlg.open) return;
       if ($("dialog").open) return;
@@ -3511,6 +3582,7 @@ export function mount(store, png) {
     }
     function closeBee(restore = false) {
       hint.hidden = beeDetail.hidden = true;
+      $("gearEdit")?.remove();
       if (restore) detailButton?.focus({ preventScroll: true });
       detailButton = null;
     }
@@ -3598,10 +3670,11 @@ export function mount(store, png) {
         `<form id="beeEdit">
         <fieldset ${locked.has(i) ? "disabled" : ""}><legend>${label(i)} ${locked.has(i) ? tr10("Locked") : ""}</legend>
         ${statFields(t)}</fieldset>
-        ${t.beequip ? "<p>Beequip · " + esc(t.beequip.name) + "</p>" : ""}
+        ${t.beequip ? '<button id="memberGear" type="button">Beequip · ' + esc(t.beequip.name) + "</button>" : ""}
         ${r ? '<button id="memberCombo" type="button">' + esc(r.title) + " ↗</button>" : ""}
         </form>`,
       );
+      if (t.beequip) $("memberGear").onclick = () => equipment.edit(i);
       if (r) $("memberCombo").onclick = () => showCombo(r, cell(i));
       const form = $("beeEdit");
       const field = (k) => form.querySelector('[data-field="' + k + '"]');
@@ -3743,8 +3816,25 @@ export function mount(store, png) {
       newId: newBeeId,
       commit: commitInventory,
     });
+    const equipment = equipmentView({
+      $,
+      esc,
+      cell,
+      describe: describeBee,
+      snapshot,
+      stock,
+      gearCatalog,
+      openProfile,
+      closeBee,
+      closeStat,
+      closePicker,
+      commitInventory,
+    });
     function commitInventory(next, action) {
       remember();
+      next.traits = checkRoster(next.h, next.traits, (gear) => {
+        next.inventory = [...next.inventory, gear];
+      });
       restore(next);
       clear();
       opened = -1;
@@ -3760,7 +3850,9 @@ export function mount(store, png) {
     function pickupButton(e) {
       if (e.target.closest(".recipe") && !e.target.closest("button"))
         return e.target.closest(".recipe").querySelector(".comboOpen");
-      return e.target.closest("[data-bee],[data-stored],[data-recipe]");
+      return e.target.closest(
+        "[data-bee],[data-stored],[data-recipe],[data-template]",
+      );
     }
     const withoutGear = (items, t) =>
       t.beequip ? [...items, t.beequip] : items;
@@ -3768,8 +3860,18 @@ export function mount(store, png) {
       cancelPickup();
       const item = b.dataset.stored && stock.pickup(b.dataset.stored);
       if (b.dataset.stored && !item) return;
+      const template = gearCatalog.byId.get(b.dataset.template);
       pickup = {
-        item,
+        item: template
+          ? {
+              kind: "beequips",
+              id: newBeeId(),
+              name: template.name,
+              potential: 0,
+              wax: "",
+              stats: [],
+            }
+          : item,
         v: b.dataset.bee,
         r: recipes[b.dataset.recipe],
         x: p.clientX,
@@ -3796,6 +3898,7 @@ export function mount(store, png) {
       if (pickup.r) pickup.plans = comboPlans(pickup.r, true);
       if (wide) back();
       else if (mobile.matches) panel("");
+      if (pickup.item?.kind === "beequips") equipment.highlight(pickup);
       movePickup(p);
     }
     function movePickup(p) {
@@ -3809,15 +3912,22 @@ export function mount(store, png) {
       dragFace.style.top = p.clientY + "px";
       const i = targetAt(p);
       const target = Number.isInteger(i) ? cell(i) : null;
+      if (pickup.targets) equipment.hover(pickup, p, i);
       if (pickup.target === target) return;
       pickup.target?.classList.remove("dropHere", "dropBlocked");
       $("singleGhost")?.remove();
       levelLayer();
       pickup.target = target;
       if (!pickup.target) return;
+      if (pickup.targets) {
+        target.classList.add(
+          pickup.targets[i].reason ? "dropBlocked" : "dropHere",
+        );
+        return;
+      }
       const next = pickupFrame(pickup, i);
       pickup.target.classList.add(next ? "dropHere" : "dropBlocked");
-      if (next && pickup.item?.kind !== "beequips")
+      if (next)
         ghost(
           next.h,
           next.traits,
@@ -3830,6 +3940,7 @@ export function mount(store, png) {
       if (!pickup) return;
       clearTimeout(pickup.timer);
       pickup.target?.classList.remove("dropHere", "dropBlocked");
+      if (pickup.targets) equipment.reset();
       if (pickup.active) {
         $("singleGhost")?.remove();
         levelLayer();
@@ -3840,6 +3951,8 @@ export function mount(store, png) {
     function pickupFrame({ item, r, plans, v }, i) {
       if (!Number.isInteger(i) || locked.has(i)) return;
       const frame = snapshot();
+      if (item?.kind === "beequips")
+        return equipItem(frame, item, i, describeBee);
       if (item) {
         const target = placement(frame, item, i, recipes, groups.Event);
         return target ? withdraw(frame, item, target) : null;
@@ -3871,18 +3984,32 @@ export function mount(store, png) {
       if (!drag.active) return;
       const i = targetAt(p);
       if (!Number.isInteger(i)) return;
+      if (drag.targets) {
+        const why = gearTarget(snapshot(), drag.item, i, describeBee).reason;
+        if (why) return notice8(why);
+      }
       const next = pickupFrame(drag, i);
       if (!next) {
         if (locked.has(i)) return notice8(label(i) + " is locked.");
         return notice8(
           tr10(
-            drag.item?.kind === "beequips"
-              ? "Choose an unlocked bee without a Beequip."
-              : drag.r
-                ? "No free placement here."
-                : "Needs empty, unlocked slots and unique event bees.",
+            drag.r
+              ? "No free placement here."
+              : "Needs empty, unlocked slots and unique event bees.",
           ),
         );
+      }
+      if (drag.targets) {
+        const old = traits[i].beequip;
+        const message =
+          "Equipped " +
+          drag.item.name +
+          (old
+            ? ". " + old.name + " moved to Inventory."
+            : ". Click its icon to edit.");
+        commitInventory(next, message);
+        notice8(message);
+        return;
       }
       if (drag.v) rememberPick(drag.v);
       commitInventory(
@@ -3919,7 +4046,12 @@ export function mount(store, png) {
       if (pickup && !pickup.touch && pickup.id === e.pointerId) cancelPickup();
     });
     window.addEventListener("blur", cancelPickup);
-    for (const resultsEl of [$("catalog"), $("stored"), $("list")]) {
+    for (const resultsEl of [
+      $("catalog"),
+      $("stored"),
+      $("list"),
+      $("equipList"),
+    ]) {
       resultsEl.addEventListener("pointerdown", (e) => {
         const b = pickupButton(e);
         if (b && e.pointerType !== "touch" && e.button === 0)
@@ -4964,7 +5096,7 @@ export function mount(store, png) {
           return;
         }
         if (!p.n++) remember();
-        inventory = withoutGear(inventory, traits[i]);
+        returnGear(traits[i].beequip);
         traits[i] = p.k === "q" ? paintBee(i) : fresh();
         hive[i] = v;
         update();
@@ -4994,7 +5126,7 @@ export function mount(store, png) {
       if (p.k === "l") {
         if (p.flag) locked.add(i);
         else locked.delete(i);
-      } else traits[i] = { ...traits[i], ...patch };
+      } else applyTraits(i, { ...traits[i], ...patch });
       board(
         (p.k === "g"
           ? p.flag

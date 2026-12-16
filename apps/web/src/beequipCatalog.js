@@ -146,16 +146,21 @@ export function beequipCatalog({
     closeStat();
     closePicker();
     const t = byId.get(button.dataset.template);
-    $("beeProfile").innerHTML = `<h2 id="beeHeading">${esc(t.name)}</h2>
+    $("beeProfile").innerHTML = profile(t);
+    openProfile(button);
+  };
+  function profile(t) {
+    return `<h2 id="beeHeading">${esc(t.name)}</h2>
      <div class="profileHead">${art(t)}<div><b>${t.category}</b><span>${t.color} color</span>
       <dl><div><dt>Level</dt><dd>${t.minLevel}+</dd></div><div><dt>Hive limit</dt><dd>${t.hiveLimit}</dd></div></dl></div></div>
      <div class="profileRate">Bees: ${esc(applies(t))}</div>
      <div class="profileRate">Potential ${t.potential.min}–${t.potential.max} ★ · ${t.wax.attempts} wax attempts</div>
      ${group(t, "bee", "Bee stats")}${group(t, "ability", "Abilities")}${group(t, "hive", "Hive bonuses")}
      <div class="profileRate">Possible ranges across rolls and upgrades. Bonuses can vary by potential and wax.</div>`;
-    openProfile(button);
-  };
+  }
   return {
+    profile,
+    byId,
     render,
     favorites,
     restore(ids) {

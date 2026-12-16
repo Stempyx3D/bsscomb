@@ -188,9 +188,9 @@ export function inventoryView({
     dialog.querySelector('[type="submit"]').disabled = !choices.length;
   };
 
-  function gearFields(g) {
+  function gearFields(g, fixed = false) {
     return `<fieldset data-gear><legend>Beequip</legend>
-   <label>${tr("Name")}<input name="gearName" maxlength="64" required value="${esc(g.name)}"></label>
+   <label>${tr("Name")}<input name="gearName" ${fixed ? "readonly" : ""} maxlength="64" required value="${esc(g.name)}"></label>
    <label>${tr("Potential")}<input name="potential" type="number" min="0" max="5" required value="${g.potential}"></label>
    <label>${tr("Wax")}<input name="wax" maxlength="256" value="${esc(g.wax)}"></label>
    <label>${tr("Stats (one per line, e.g. Pollen = +5%)")}<textarea rows="3" name="stats">${esc(g.stats.map((s) => s.name + " = " + s.value).join("\n"))}</textarea></label></fieldset>`;
@@ -299,6 +299,8 @@ export function inventoryView({
       true,
     );
   return {
+    gearFields,
+    readGear,
     reset: () => mode(),
     art,
     hold: (id) => mode(true, id),

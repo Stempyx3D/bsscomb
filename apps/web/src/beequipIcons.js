@@ -148,6 +148,9 @@ export const beequipIcons = new Map(
       id,
       {
         file,
+        badge: png[file]
+          ? `<image href="${png[file]}" width="24" height="24"/>`
+          : fallback.replace("<svg ", '<svg width="24" height="24" '),
         html: png[file]
           ? `<img class="gearSprite" draggable="false" alt="" src="${png[file]}">`
           : fallback,

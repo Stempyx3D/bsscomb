@@ -36,6 +36,10 @@ File saves a version 3 `.bssc` with stable recipe and member IDs. Versions 1 and
 
 Run `corepack pnpm build` then `corepack pnpm exec playwright test smoke/slice2.spec.ts` for targeted coverage of inline and bulk delete, Undo and Redo, identity, tab isolation, equipment, combo members, older inputs, malformed snapshots and emulated phone gestures. Verify the [preview](https://ui-overhaul.bsscomb.pages.dev/) with real phone downloads and existing saves before the next slice.
 
+## Alpha 0.2.0 Slice 4B in review
+
+[Draft PR #20](https://github.com/Stempyx3D/bsscomb/pull/20) continues from approved Slice 4A (`fc1eee2`). The [QA handoff](OVERHAUL_AUDIT.md) maps the specification to code and checks, lists pending verification and gives exact PNG paths. Catalog and Inventory now share live compatibility checks and swap behavior. Equipped items can be edited or returned to storage. Lowering a level below the requirement returns the item with a notice and one-step Undo. Project format and Analytics are unchanged. Local validation passed 32 unit tests and 53 Chromium tests. Physical-device QA and independent review remain pending. No merge or release.
+
 ## Alpha 0.2.0 Slice 4A in review
 
 [Draft PR #20](https://github.com/Stempyx3D/bsscomb/pull/20) continues on `ui-overhaul` from approved Slice 3 (`583db5a`). The Beequip Catalog includes 41 templates and 288 stat, ability and hive bonus records. [Sprite paths and data sources](../apps/web/src/assets/beequips/README.md) include the Bottle Cap limit discrepancy. No game PNGs are bundled. Inventory and attached gear keep independent v3 identities and stat rolls, with template lookup by normalized name. Custom names remain valid. No project migration, canvas eligibility, new drag behavior or analytics change.
