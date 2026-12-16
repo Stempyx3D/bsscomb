@@ -4235,6 +4235,45 @@ body[data-skin="Light"] .star[aria-pressed="true"] {
   gap: 3px;
   overscroll-behavior: contain;
 }
+@media (min-width: 961px) {
+  #studio:has(#reuse11) .stHead {
+    padding: 4px 16px;
+  }
+  #studio:has(#reuse11) .stHead button {
+    padding: 0;
+    min-height: 30px;
+    height: 30px;
+    flex-basis: 30px;
+  }
+  #studio #stBody:has(#reuse11) {
+    padding: 8px 16px 10px;
+  }
+  #studio #stBody:has(#reuse11) > p {
+    margin: 0;
+  }
+  #studio #reuse11 {
+    margin: 2px 0 5px;
+  }
+  #studio #reuse11 > div {
+    padding-block: 0;
+  }
+  #studio #reuse11 + .row button {
+    margin: 0;
+    padding-block: 4px;
+    min-height: 32px;
+  }
+}
+@media (max-width: 960px) {
+  #studio #stBody:has(#reuse11) > p {
+    margin: 0;
+  }
+  #studio #reuse11 {
+    margin: 4px 0;
+  }
+  #studio #reuse11 + .row button {
+    margin: 0;
+  }
+}
 #choices11 button,
 #bee11,
 #reuse11 > div {
