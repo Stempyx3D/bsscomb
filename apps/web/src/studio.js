@@ -105,7 +105,7 @@ export function mount(store, png) {
   const colors = {
       Mythic: "#cfadff",
       Event: "#acf279",
-      Legendary: "#5be6e5",
+      Legendary: "#60f2f1",
       Epic: "#ffcf51",
       Rare: "#f3f5ff",
       Common: "#ce8e51",
