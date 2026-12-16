@@ -131,7 +131,7 @@ for (const [width, height] of [
       await both((p) =>
         expect(p.locator("#saveState")).toContainText("Saved locally"),
       );
-      // Apply the approved brand and retired counter to the reference only.
+      // Apply the approved brand, menu spacing and retired counter to the reference only.
       await ref.locator("header strong").evaluate((el) => {
         el.setAttribute("class", "brand");
         el.innerHTML = '<img src="./mark.svg" alt="">bss<span>comb</span>';
@@ -141,7 +141,12 @@ for (const [width, height] of [
           header strong.brand { display:inline-flex; align-items:center; white-space:nowrap; font-size:19px; font-weight:750; gap:0; letter-spacing:-0.5px; }
           header strong.brand::before { content:none; }
           .brand img { width:24px; height:24px; margin-right:7px; }
-          .brand span { color:var(--gold); }`,
+          .brand span { color:var(--gold); }
+          @media (min-width: 961px) {
+            body header { justify-content:flex-start; column-gap:0; }
+            body header #menus8 { margin-left:80px; }
+            body header nav { margin-left:auto; }
+          }`,
       });
       await expect(page.locator("header #score")).toHaveCount(0);
       await check("header");
@@ -157,6 +162,13 @@ for (const [width, height] of [
           await both((p) => p.keyboard.press("Escape"));
         }
         await both(image);
+        // Include the new optional layer in the comparison without editing the archive.
+        await ref.locator("#imgids").evaluate((ids) => {
+          ids.parentElement!.insertAdjacentHTML(
+            "afterend",
+            '<label><input type="checkbox">Equipped Beequips</label>',
+          );
+        });
         await check("image export");
       }
     } finally {

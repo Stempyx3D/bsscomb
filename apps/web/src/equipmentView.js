@@ -1,4 +1,4 @@
-/* global innerWidth,innerHeight */
+/* global innerWidth,innerHeight,fetch,FileReader */
 import { beequipIcons } from "./beequipIcons";
 import { templateFor } from "./beequipTemplates";
 import { gearTarget, unequip } from "./equipment";
@@ -9,7 +9,6 @@ export function equipmentView({
   cell,
   describe,
   snapshot,
-  stock,
   gearCatalog,
   openProfile,
   closeBee,
@@ -18,13 +17,45 @@ export function equipmentView({
   commitInventory,
 }) {
   const reason = $("gearReason");
+  const iconFor = (item) => beequipIcons.get(templateFor(item)?.id);
+  function artwork(item, src = iconFor(item)?.src) {
+    const art = src
+      ? `<image href="${src}" width="24" height="24"/>`
+      : (iconFor(item)?.vector ??
+        '<path d="M3 9l4-5h10l4 5-9 12z" fill="#89d8ff"/>');
+    return `<g transform="translate(-12 24)"><title>${esc(item.name)}</title>${art}</g>`;
+  }
   function badge(item, i) {
-    if (!item) return "";
-    const art =
-      beequipIcons.get(templateFor(item)?.id)?.badge ??
-      '<path d="M3 9l4-5h10l4 5-9 12z" fill="#89d8ff"/>';
-    return `<g data-equipped="${i}" role="button" tabindex="0" aria-label="Edit ${esc(item.name)}" transform="translate(6 6)">
-    <title>${esc(item.name)}</title><circle cx="12" cy="12" r="15" fill="#141c29" stroke="#899ab2" stroke-width="1.5"/>${art}</g>`;
+    return `<g data-equipped="${i}" role="button" tabindex="0" aria-label="View ${esc(item.name)}"><rect x="-13" y="23" width="26" height="26" fill="transparent"/>${artwork(item)}</g>`;
+  }
+  // SVG images loaded via a Blob cannot depend on external sprite URLs.
+  async function embed(src) {
+    const response = await fetch(src);
+    if (!response.ok) throw Error("Missing Beequip sprite");
+    const blob = await response.blob();
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
+  }
+  function exportBadges() {
+    const images = new Map();
+    return Promise.all(
+      snapshot().traits.map(async ({ beequip: item }) => {
+        if (!item) return "";
+        const src = iconFor(item)?.src;
+        if (!src || src.startsWith("data:")) return artwork(item);
+        if (!images.has(src)) images.set(src, embed(src));
+        return artwork(item, await images.get(src));
+      }),
+    );
+  }
+  function store(i, item) {
+    const now = snapshot();
+    if (!item || now.l.includes(i) || now.traits[i]?.beequip !== item) return;
+    commitInventory(unequip(now, i), item.name + " moved to Inventory");
   }
   function highlight(drag) {
     const frame = snapshot();
@@ -72,46 +103,10 @@ export function equipmentView({
     const anchor = profile.querySelector(".profileRate") || $("beeHeading");
     anchor.insertAdjacentHTML(
       "afterend",
-      `<form id="gearEdit">
-    ${stock.gearFields(item, true)}
-    <div role="alert" hidden></div>
-    ${locked ? "Unlock this bee to edit or remove its Beequip." : '<button type="button" id="unequip">Unequip to Inventory</button><button class="primary" type="submit">Apply</button>'}
-   </form>`,
+      `<div id="gearEdit">${locked ? "Unlock this bee to remove its Beequip." : '<button type="button" id="unequip">Unequip to Inventory</button>'}</div>`,
     );
-    const form = $("gearEdit"),
-      box = form.querySelector("[data-gear]");
-    box.disabled = locked;
-    box.elements.gearName.parentElement.hidden = true;
-    box.querySelector("legend").textContent = "Individual stats";
-    const current = () => {
-      const now = snapshot();
-      return !now.l.includes(i) && now.traits[i].beequip === item ? now : null;
-    };
-    form.onsubmit = (e) => {
-      e.preventDefault();
-      const now = current();
-      if (!now) return;
-      const next = stock.readGear(item, box);
-      if (!next) {
-        const warning = form.querySelector("[role=alert]");
-        warning.hidden = false;
-        warning.textContent =
-          "Enter up to 64 stats as name = value, with up to 64 characters per field.";
-        return;
-      }
-      now.traits[i] = {
-        ...now.traits[i],
-        beequip: { ...next, name: item.name },
-      };
-      commitInventory(now, "Edited " + item.name);
-    };
-    if (!locked)
-      $("unequip").onclick = () => {
-        const now = current();
-        if (now)
-          commitInventory(unequip(now, i), item.name + " moved to Inventory");
-      };
+    if (!locked) $("unequip").onclick = () => store(i, item);
     openProfile(cell(i));
   }
-  return { badge, highlight, hover, reset, edit };
+  return { badge, exportBadges, store, highlight, hover, reset, edit };
 }

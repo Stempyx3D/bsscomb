@@ -1807,20 +1807,6 @@ section:has(#brushStrip:not([hidden])) footer {
     font-size: 11px;
   }
 }
-section.tight .slotLine {
-  position: static;
-  display: flex;
-  align-items: center;
-  padding: 0 60px 4px 10px;
-  height: 46px;
-}
-section.tight .bar {
-  padding-right: 62px;
-}
-section.tight #slotActions {
-  top: 6px;
-  gap: 5px;
-}
 #idleTitle[hidden],
 #slotActions[hidden],
 #selection[hidden] {
@@ -2017,9 +2003,6 @@ section.tight #slotActions {
   #board {
     margin-left: 0;
   }
-}
-section.tight #canvas {
-  padding-right: 49px;
 }
 #slotActions :is(#lockSlot, #bin) {
   position: fixed;
@@ -2331,9 +2314,6 @@ section.tight #canvas {
 #picker .row {
   margin: 0;
   padding-block: 0;
-}
-section.tight .boardHead .bar {
-  padding-right: 8px;
 }
 .boardHead .bar #viewMenu {
   margin-left: auto;
@@ -2938,9 +2918,6 @@ section.plain {
   #stage #canvas {
     margin-left: 140px;
   }
-  section.tight .slotLine:has(#idleTitle:empty) {
-    display: none;
-  }
 }
 #tabs6,
 #tabList,
@@ -2971,8 +2948,14 @@ section.plain {
   padding: 5px 10px;
 }
 #tabList {
-  overflow: auto;
-  scrollbar-width: thin;
+  flex: 1 1 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior-inline: contain;
+}
+#tabList::-webkit-scrollbar {
+  display: none;
 }
 .doc6 {
   flex: none;
@@ -4980,11 +4963,6 @@ body #catalog .species button.arm[aria-pressed="true"] :is(div, span) {
 }
 
 /* Preserve space for the hive and the complete toolbar on shorter desktops. */
-.scaled-desktop section.tight .slotLine:has(#idleTitle:empty) {
-  position: absolute;
-  left: 58px;
-  height: auto;
-}
 .scaled-desktop #stage #belt button {
   flex-shrink: 1;
   min-height: 1.875rem;
@@ -5019,18 +4997,6 @@ body #catalog .species button.arm[aria-pressed="true"] :is(div, span) {
   .scaled-desktop .boardHead .bar {
     padding-inline: 3px;
     gap: 2px;
-  }
-  .scaled-desktop
-    .boardHead
-    .bar
-    button:is(#minus, #scale, #plus, #fit, #full, #keys, #viewMenu) {
-    min-width: 0;
-    padding-inline: 0;
-    width: auto;
-    flex: 1 1 0;
-  }
-  .scaled-desktop .boardHead .bar button#scale {
-    flex-grow: 1.6;
   }
 }
 /* Keep filters reachable without squeezing the lists into a single line. */
@@ -6373,13 +6339,13 @@ body[data-skin="Light"]
   cursor: grabbing;
 }
 #board [data-equipped] {
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none;
 }
-#board [data-equipped]:is(:focus-visible, :hover) circle {
-  stroke: var(--gold);
-  stroke-width: 3;
+#board [data-equipped]:is(:focus-visible, :hover) {
+  filter: drop-shadow(0 0 3px #ffcf66);
 }
-#board [data-equipped] > :is(svg, image) {
+#board [data-equipped] > g {
   pointer-events: none;
 }
 #board [data-gear-state] {
@@ -6422,45 +6388,10 @@ body[data-skin="Light"]
   font-size: 13px;
   box-shadow: 0 5px 18px #0008;
 }
-#gearEdit,
-#gearEdit :is(fieldset, label) {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-}
 #gearEdit {
-  font-size: 13px;
+  display: grid;
   margin-block: 10px;
-}
-#gearEdit fieldset {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-}
-#gearEdit :is(input, textarea) {
-  width: 100%;
-  min-width: 0;
-}
-#gearEdit textarea {
-  background: var(--panel);
-  color: inherit;
-  border: 1px solid var(--line);
-  padding: 6px;
-  border-radius: 6px;
-}
-#gearEdit [role="alert"] {
-  color: #ff988a;
-}
-
-#gearEdit input {
-  margin: 0;
-  min-height: 32px;
-  padding: 4px 8px;
-}
-#gearEdit fieldset {
-  grid-template-columns: 1fr 2fr;
-}
-#gearEdit label:last-child {
-  grid-column: 1/-1;
+  font-size: 13px;
 }
 #gearEdit button {
   min-height: 36px;

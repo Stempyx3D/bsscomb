@@ -44,10 +44,19 @@ test("live targets, rejected drops, swap two rolls, reopen and undo", async ({
   await expect(p.locator("[data-equipped]")).toHaveCount(0);
   await p.dragAndDrop(gear, cell(45));
   await p.click(badge);
-  await p.fill("#gearEdit [name=potential]", "4");
-  await p.fill("#gearEdit [name=wax]", "Hard, Soft");
-  await p.fill("#gearEdit textarea", "Energy = +6%\nGather Amount = +4");
-  await p.click("#gearEdit [type=submit]");
+  await expect(
+    p.locator("#gearEdit fieldset, #gearEdit [type=submit]"),
+  ).toHaveCount(0);
+  await p.click("#unequip");
+  await p.locator(stored).last().click();
+  await p.fill("#inventoryDialog [name=potential]", "4");
+  await p.fill("#inventoryDialog [name=wax]", "Hard, Soft");
+  await p.fill("#inventoryDialog textarea", "Energy = +6%\nGather Amount = +4");
+  await p.click("#inventoryDialog [type=submit]");
+  await p
+    .locator(stored)
+    .last()
+    .dragTo(p.locator(cell(45)));
   await p.click("#grid");
   await p.hover(gear);
   await p.mouse.down();
@@ -56,9 +65,15 @@ test("live targets, rejected drops, swap two rolls, reopen and undo", async ({
   await p.mouse.up();
   await expect(p.locator(stored)).toHaveCount(1);
   await p.click(badge);
-  await p.fill("#gearEdit [name=potential]", "2");
-  await p.fill("#gearEdit textarea", "Energy = +7%");
-  await p.click("#gearEdit [type=submit]");
+  await p.click("#unequip");
+  await p.locator(stored).last().click();
+  await p.fill("#inventoryDialog [name=potential]", "2");
+  await p.fill("#inventoryDialog textarea", "Energy = +7%");
+  await p.click("#inventoryDialog [type=submit]");
+  await p
+    .locator(stored)
+    .last()
+    .dragTo(p.locator(cell(45)));
   const project = await save(p);
   const { inventory, traits } = project.state;
   expect(inventory[0]).toMatchObject({
@@ -87,8 +102,8 @@ test("live targets, rejected drops, swap two rolls, reopen and undo", async ({
   await expect(p.locator(".doc6")).toHaveCount(2);
   expect((await save(p)).state).toEqual(project.state);
   await p.dragAndDrop(stored, cell(45));
+  expect((await save(p)).state.traits[45].beequip.potential).toBe(4);
   await p.click(badge);
-  await expect(p.locator("#gearEdit [name=potential]")).toHaveValue("4");
   await p.click("#unequip");
   await expect(p.locator(stored)).toHaveCount(2);
   await p.click("#undo");
@@ -105,6 +120,50 @@ test("live targets, rejected drops, swap two rolls, reopen and undo", async ({
   await expect(p.locator(badge)).toHaveCount(0);
   await p.click("#undo");
   await expect(p.locator(badge)).toBeVisible();
+});
+test("equipped art is optional in PNG and self-contained SVG", async ({
+  page: p,
+}) => {
+  await p.click("[data-category=equipPane]");
+  await p.dragAndDrop(gear, cell(45));
+  const hasSprite = await p.locator(badge + " image").count();
+  await p.click("#shareImage");
+  async function download(format: string, show: boolean) {
+    await p.click("#" + format + "8");
+    await p.setChecked("#imgbeequips", show);
+    const pending = p.waitForEvent("download");
+    await p.click("#download13");
+    return readFile(await (await pending).path());
+  }
+  expect((await download("svg", false)).toString()).not.toContain(
+    "<title>Bandage</title>",
+  );
+  const svg = (await download("svg", true)).toString();
+  expect(svg).toContain("<title>Bandage</title>");
+  if (hasSprite) expect(svg).toContain('<image href="data:image/');
+  else expect(svg).toContain("<title>Bandage</title><svg");
+  const withGear = await download("png", true);
+  expect(withGear.subarray(1, 4).toString()).toBe("PNG");
+  expect(withGear.equals(await download("png", false))).toBe(false);
+});
+test("drag equipped item to Inventory, undo and respect locks", async ({
+  page: p,
+}) => {
+  await p.click("[data-category=equipPane]");
+  await p.dragAndDrop(gear, cell(45));
+  await expect(p.locator(badge + " circle")).toHaveCount(0);
+  const original = (await save(p)).state.traits[45].beequip;
+  await p.dragAndDrop(badge, "#links");
+  await expect(p.locator(badge)).toHaveCount(0);
+  expect((await save(p)).state.inventory[0]).toMatchObject(original);
+  await p.click("#undo");
+  await expect(p.locator(badge)).toBeVisible();
+  await p.click("[data-tool=l]");
+  await p.click(cell(45));
+  await p.click("[data-tool=v]");
+  await p.dragAndDrop(badge, "#links");
+  await expect(p.locator(badge)).toBeVisible();
+  await expect(p.locator(stored)).toHaveCount(0);
 });
 test.describe("touch", () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
@@ -158,5 +217,10 @@ test.describe("touch", () => {
     );
     await send("touchEnd");
     await expect(p.locator('[data-equipped="46"]')).toBeVisible();
+    await send("touchStart", await center(p, '[data-equipped="46"]'));
+    await send("touchMove", await center(p, "#tabs6"));
+    await send("touchEnd");
+    await expect(p.locator("[data-equipped]")).toHaveCount(0);
+    await expect(p.locator(stored)).toHaveCount(1);
   });
 });

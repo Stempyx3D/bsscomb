@@ -234,3 +234,69 @@ test("canvas shortcuts stay together when resized and open native files and imag
   await p.click("#shareImage");
   await expect(p.locator("#export13")).toBeVisible();
 });
+
+test("catalog and canvas controls keep their geometry at narrow widths and with overflowing tabs", async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 1366, height: 800 });
+  await open(p);
+  const searches = [];
+  for (const pane of ["beePane", "equipPane", "comboPane"]) {
+    await p.click("[data-category=" + pane + "]");
+    searches.push(
+      await p
+        .locator("#" + pane + " .searchRow :is(button,input)")
+        .evaluateAll((els) =>
+          els.map((el) => {
+            const { x, y, width, height } = el.getBoundingClientRect();
+            return [x, y, width, height];
+          }),
+        ),
+    );
+  }
+  expect(searches[1]).toEqual(searches[0]);
+  expect(searches[2]).toEqual(searches[0]);
+  await p.click(cell(45));
+  for (const width of [1660, 1440, 1320, 1110, 970, 390, 320]) {
+    await p.setViewportSize({ width, height: 800 });
+    // Let the resize observer switch between inline and popover zoom controls.
+    await p.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+    await expect(p.locator("#selection")).toBeVisible();
+    const head = (await p.locator(".boardHead").boundingBox())!;
+    const caption = (await p.locator("#selection").boundingBox())!;
+    expect(caption.x - head.x).toBeCloseTo(8, 0);
+    const buttons = await p
+      .locator(
+        ".boardHead .bar > button:visible,.boardHead #zoomControls button:visible",
+      )
+      .evaluateAll((els) =>
+        els.map((e) => {
+          const { y, height, right } = e.getBoundingClientRect();
+          return { y, height, right };
+        }),
+      );
+    expect(buttons.length).toBeGreaterThanOrEqual(7);
+    for (const button of buttons) {
+      expect(button.height).toBe(36);
+      expect(button.y).toBe(buttons[0]!.y);
+      expect(button.right).toBeLessThanOrEqual(head.x + head.width);
+      expect(button.y + button.height).toBeLessThanOrEqual(caption.y);
+    }
+  }
+  await p.setViewportSize({ width: 1366, height: 800 });
+  const add = p.locator("#tabs6 [data-op=new]");
+  await add.click();
+  const before = await geometry(p);
+  const button = await add.boundingBox();
+  for (let i = 0; i < 12; i++) await add.click();
+  expect(
+    await p.locator("#tabList").evaluate((e) => e.scrollWidth > e.clientWidth),
+  ).toBe(true);
+  expect(await add.boundingBox()).toEqual(button);
+  expect(await geometry(p)).toEqual(before);
+});

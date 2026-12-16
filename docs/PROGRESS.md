@@ -36,6 +36,14 @@ File saves a version 3 `.bssc` with stable recipe and member IDs. Versions 1 and
 
 Run `corepack pnpm build` then `corepack pnpm exec playwright test smoke/slice2.spec.ts` for targeted coverage of inline and bulk delete, Undo and Redo, identity, tab isolation, equipment, combo members, older inputs, malformed snapshots and emulated phone gestures. Verify the [preview](https://ui-overhaul.bsscomb.pages.dev/) with real phone downloads and existing saves before the next slice.
 
+## Canvas sizing and equipped Beequips
+
+[Draft PR #20](https://github.com/Stempyx3D/bsscomb/pull/20) keeps the toolbar, selection caption and hive tabs stable as space changes. Scroll the tab strip to reach more hives. Catalog searches share one size. The desktop menu starts 80 px after the logo. Gifted, mutation and its value share one row.
+
+Beequip requirements show square bee faces. Click the bottom-center item on a bee to inspect or unequip it, or drag it clear of the hive to store it. Edit individual rolls in Inventory. The optional Equipped Beequips layer embeds artwork in both SVG and PNG exports. The Detailed hive preset enables it. No project migration is needed.
+
+After building, run `corepack pnpm exec playwright test smoke/slice1.spec.ts smoke/slice4b.spec.ts smoke/readiness.spec.ts` for resizing, tab overflow, export and touch coverage. Physical phone verification and independent review remain pending.
+
 ## Catalog and hive editor follow-up
 
 [Draft PR #20](https://github.com/Stempyx3D/bsscomb/pull/20) adds SVG favorites, compact Catalog and hive details, Beequip requirement portraits and a single-row canvas toolbar with local file and image shortcuts. With Select, click a bee for actions and double-click or use the pencil to edit. Valid fields save on change and support Undo. Project fields and equipment rolls remain unchanged. Run the Chromium suite and check the narrow toolbar and double tap on a physical phone before approval.

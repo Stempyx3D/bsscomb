@@ -1832,8 +1832,10 @@ export function mount(store, png) {
           !mode
         ) {
           e.stopImmediatePropagation();
-          ignoreGroupClick = true;
-          equipment.edit(i);
+          const index = Number(
+            e.target.closest("[data-equipped]").dataset.equipped,
+          );
+          startGesture(e, index, "equipment");
           return;
         }
         const combo = e.target.closest("[data-active-combo]");
@@ -2014,6 +2016,7 @@ export function mount(store, png) {
     }
     function clearGesture() {
       stopHold();
+      if (gesture?.gear) dragFace.hidden = true;
       gesture = null;
       $("marquee").hidden = $("stashZone").hidden = true;
       $("singleGhost")?.remove();
@@ -2040,6 +2043,11 @@ export function mount(store, png) {
       });
       boxEl.setPointerCapture(e.pointerId);
       e.stopPropagation();
+      if (mode === "equipment") {
+        d.gear = traits[i].beequip;
+        d.src = [i];
+        return;
+      }
       const r = activeAt(i);
       if (box || e.altKey || locked.has(i) || d.src.length > 1 || !r) return;
       const ring = $("holdRing");
@@ -2108,6 +2116,18 @@ export function mount(store, png) {
         const zone = $("stashZone");
         zone.hidden = false;
         const j = snap(e);
+        if (d.gear) {
+          if (dragFace.hidden) {
+            dragFace.innerHTML = stock.art(d.gear);
+            dragFace.classList.add("gearIcon");
+            dragFace.hidden = false;
+          }
+          dragFace.style.left = e.clientX + "px";
+          dragFace.style.top = e.clientY + "px";
+          d.store = j < 0;
+          zone.classList.toggle("over", d.store);
+          return;
+        }
         const store =
           j < 0 &&
           (inside(boxEl.getBoundingClientRect(), e) ||
@@ -2243,6 +2263,12 @@ export function mount(store, png) {
       ignoreGroupClick = true;
       if (e.type !== "pointerup") {
         board();
+        return;
+      }
+      if (d.gear) {
+        if (!d.started) equipment.edit(d.i);
+        else if (d.store) equipment.store(d.i, d.gear);
+        else board();
         return;
       }
       if (!d.started) {
@@ -2494,15 +2520,7 @@ export function mount(store, png) {
       syncZoom();
       let box = $("canvas");
       if (!box.clientHeight) return;
-      const area = box.closest("section"),
-        width = box.clientWidth;
-      const fullHeight =
-        box.clientHeight + (area.classList.contains("tight") ? uiPx(46) : 0);
-      const tight =
-        area.clientWidth > 560 &&
-        width - (Math.max(uiPx(450), fullHeight) * 428) / 921 < uiPx(440);
-      if (tight !== area.classList.contains("tight"))
-        area.classList.toggle("tight", tight);
+      const width = box.clientWidth;
       const base = Math.max(
         1,
         Math.min(box.clientHeight, ((width - 12) * 921) / 428),
@@ -3194,14 +3212,14 @@ export function mount(store, png) {
           .flatMap((r) => r.hits.map((p) => outline(r, p)))
           .join("") +
         recipes.map(pending10).join("");
+      let badges = "";
       hive.forEach((v, i) => {
-        if (v !== "-")
-          cell(i).insertAdjacentHTML(
-            "beforeend",
-            statArt(traits[i]) + equipment.badge(traits[i].beequip, i),
-          );
+        if (v === "-") return;
+        cell(i).insertAdjacentHTML("beforeend", statArt(traits[i]));
+        if (traits[i].beequip)
+          badges += `<g transform="translate(${point(i)})" opacity="${cell(i).getAttribute("opacity")}">${equipment.badge(traits[i].beequip, i)}</g>`;
       });
-
+      $("board").insertAdjacentHTML("beforeend", badges);
       $("undo").disabled = !hist.length;
       $("cancel").hidden = first < 0 && !bee && lit < 0;
       pressed("outlines", overlays);
@@ -3636,8 +3654,10 @@ export function mount(store, png) {
               ${levelInput(t)}
               <span>ID · ${label(i)} ${lockedBee ? tr10("Locked") : ""}</span>
             </div></div>
-            <label class="pair"><input type="checkbox" data-field="gifted" ${t.gifted ? "checked" : ""}>${tr10("Gifted")}</label>
-            ${mutInput(t)}
+            <div class="traitRow">
+              <label class="giftToggle" title="${tr10("Gifted")}"><input type="checkbox" aria-label="${tr10("Gifted")}" data-field="gifted" ${t.gifted ? "checked" : ""}>${favoriteIcon}</label>
+              ${mutInput(t)}
+            </div>
           </fieldset>
           ${t.beequip ? '<button id="memberGear" type="button">Beequip · ' + esc(t.beequip.name) + "</button>" : ""}
           ${r ? '<button id="memberCombo" type="button">' + esc(r.title) + " ↗</button>" : ""}
@@ -3649,6 +3669,7 @@ export function mount(store, png) {
       const field = (k) => form.querySelector('[data-field="' + k + '"]');
       field("level").required = true;
       field("amount").required = true;
+      field("amount").title = tr10("Mutation value");
       field("mutation").onchange = (e) => {
         const m = e.target.value,
           a = field("amount");
@@ -3766,7 +3787,11 @@ export function mount(store, png) {
     const gearCatalog = beequipCatalog({
       favoriteIcon,
       colors,
-      faceFor: (name) => svgFace(abc[bees.indexOf(name.replace(/ Bee$/, ""))]),
+      faceFor: (name) => {
+        const code = abc[bees.indexOf(name.replace(/ Bee$/, ""))];
+        if (!code) return esc(name);
+        return `<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="5" fill="${colors[rarity(code)]}"/><use href="#face${code}"/></svg>`;
+      },
       $,
       esc,
       hint,
@@ -3798,7 +3823,6 @@ export function mount(store, png) {
       cell,
       describe: describeBee,
       snapshot,
-      stock,
       gearCatalog,
       openProfile,
       closeBee,
@@ -6774,6 +6798,17 @@ Settings could not be saved|Не вдалося зберегти налашту�
             );
         };
       }
+      const tabs = $("tabList");
+      tabs.addEventListener(
+        "wheel",
+        (e) => {
+          if (e.ctrlKey || e.deltaX || tabs.scrollWidth <= tabs.clientWidth)
+            return;
+          tabs.scrollLeft += e.deltaY * (e.deltaMode ? 32 : 1);
+          e.preventDefault();
+        },
+        { passive: false },
+      );
       let dragging;
       $("tabList").ondragstart = (e) => {
         dragging = e.target.closest("[data-doc]").dataset.doc;
@@ -7641,7 +7676,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
       };
     }
 
-    function image8(config) {
+    function image8(config, badges) {
       const {
         bg,
         gifts,
@@ -7870,7 +7905,8 @@ Settings could not be saved|Не вдалося зберегти налашту�
                 label(i) +
                 "</text>"
               : "") +
-              (levels && v !== "-" ? numberArt(traits[i], mutations) : ""),
+              (levels && v !== "-" ? numberArt(traits[i], mutations) : "") +
+              (config.beequips ? badges[i] : ""),
           ),
         )
         .join("");
@@ -8066,6 +8102,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
         levels: "Bee levels",
         mutations: "Mutation colors",
         ids: "Slot IDs",
+        beequips: "Equipped Beequips",
       };
       const content = {
         title: "Hive name",
@@ -8081,6 +8118,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
         autoInk: "Auto contrast",
       };
       const extra15 = {
+        beequips: false,
         qty: true,
         mark: true,
         hb: true,
@@ -8128,6 +8166,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
             ...defaults,
             info: true,
             levels: true,
+            beequips: true,
             lines: true,
             gifts: true,
             mutations: true,
@@ -8302,6 +8341,8 @@ Settings could not be saved|Не вдалося зберегти налашту�
         }
       };
       dlg.addEventListener("cancel", cancel);
+      let badges = null,
+        loading = false;
       function render() {
         const s = state;
         pressed("png8", s.type === "PNG");
@@ -8334,7 +8375,30 @@ Settings could not be saved|Не вдалося зберегти налашту�
             ],
           })
         );
-        const im = image8(s);
+        if (s.beequips && !badges) {
+          valid = false;
+          for (const b of [dl, share, copy, $("save13"), $("ok13")])
+            b.disabled = true;
+          msg.textContent = tr10("Loading Beequips…");
+          if (!loading) {
+            loading = true;
+            equipment
+              .exportBadges()
+              .then((result) => {
+                badges = result;
+                if (img.isConnected && state.beequips) render();
+              })
+              .catch(() => {
+                loading = false;
+                if (img.isConnected && state.beequips)
+                  msg.textContent = tr10(
+                    "Cannot load Beequips. Retry or turn off this layer.",
+                  );
+              });
+          }
+          return;
+        }
+        const im = image8(s, badges);
         valid =
           $("width13").checkValidity() &&
           (s.ratio !== "Custom" || $("height13").checkValidity()) &&

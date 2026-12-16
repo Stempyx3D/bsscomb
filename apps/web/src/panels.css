@@ -98,47 +98,49 @@ body :is(#bees, #links) :is(.viewSwitch, #selectStored, #stockCount):hover {
   overflow: hidden;
 }
 #bees .catalogPane .searchRow {
-  display: flex;
+  display: grid;
   position: relative;
-  gap: 7px;
+  grid-template-columns: minmax(0, 1fr) 36px;
+  gap: 10px;
   margin: 0 0 10px;
   align-items: center;
+  flex: none;
 }
-#bees .searchRow input[type="search"] {
-  flex: 1;
+#bees .catalogPane .searchRow input[type="search"] {
+  width: 100%;
   min-width: 0;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: color-mix(in srgb, var(--panel) 78%, black);
-  height: 36px;
-  margin: 0;
   font-size: 13px;
   font-weight: 400;
-  padding: 4px 5px 4px 32px;
+  padding: 0 8px 0 34px;
+}
+#bees .catalogPane .searchRow :is(input[type="search"], button) {
+  box-sizing: border-box;
+  height: 34px;
+  min-height: 0;
+  margin: 0;
+}
+#bees .searchRow button:is(.onlyStars, .searchOptions) {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  min-width: 0;
+  padding: 0;
+  border: none;
 }
 #bees .searchRow .searchOptions {
   position: absolute;
-  inset: 0 auto 0 1px;
+  inset: 0 auto 0 0;
   background: transparent;
-  padding: 0;
-  min-width: 30px;
-  border: none;
   color: var(--muted);
-  justify-content: center;
 }
 #bees .searchRow .searchOptions:hover {
   color: var(--gold);
 }
 #bees .searchRow .onlyStars {
-  height: 33px;
-  width: 33px;
-  min-width: 33px;
-  min-height: 33px;
-  font-size: 20px;
-  padding: 0;
-  justify-content: center;
   background: var(--line);
-  border: none;
   color: inherit;
 }
 #bees .searchRow .onlyStars[aria-pressed="true"] {
@@ -465,27 +467,20 @@ body #stored.grid .combos .arm svg {
   gap: 3px;
   align-items: center;
 }
-body .boardHead .bar.compactZoom > button[id] {
-  display: flex;
-  justify-content: center;
-  flex: 0 0 auto;
-  width: clamp(25px, 8cqw, 36px);
-  height: clamp(30px, 8cqw, 36px);
-  min-width: 0;
-  min-height: 0;
-  padding: 0;
-  margin: 0;
-}
 body .boardHead .bar.compactZoom > button[id] svg {
   width: 18px;
   height: 18px;
 }
 body .boardHead .bar.compactZoom #hiveTitle {
+  gap: 1px;
   display: flex;
   min-width: 0;
   flex: 1 1 0;
 }
 body .boardHead .bar.compactZoom #hiveTitle #nameText {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   display: block;
   min-width: 0;
   font-size: 14px;
@@ -494,13 +489,8 @@ body .boardHead .bar.compactZoom #renameButton {
   width: 25px;
   min-width: 25px;
 }
-body .boardHead .bar.compactZoom #viewMenu {
-  height: clamp(30px, 8cqw, 36px);
-  min-height: 0;
-  margin: 0;
-}
 @media (max-width: 960px) {
-  #bees .searchRow input[type="search"] {
+  #bees .catalogPane .searchRow input[type="search"] {
     font-size: 16px;
   }
   body :is(#stored, #catalog, #equipList, #list).grid .card .star {
@@ -730,11 +720,67 @@ body #bees button:is(.star, .onlyStars)[aria-pressed="true"] svg {
   min-height: 26px;
   padding: 2px 5px;
 }
-#beeEdit .mutationField {
-  grid-column: auto;
-}
-#beeEdit .amountField {
+#beeEdit .traitRow {
   grid-column: 1/-1;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+#beeEdit .traitRow label {
+  position: relative;
+  display: grid;
+  align-items: center;
+  height: 36px;
+  font-size: 0;
+  gap: 0;
+}
+#beeEdit .traitRow .mutationField {
+  flex: 1;
+}
+#beeEdit .traitRow .amountField {
+  width: 62px;
+}
+#beeEdit .traitRow :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  min-height: 0;
+  font-size: 13px;
+  padding: 0 6px;
+  border-radius: 8px;
+  text-overflow: ellipsis;
+}
+#beeEdit .giftToggle {
+  flex: 0 0 36px;
+  place-items: center;
+  background: #202a39;
+  border-radius: 8px;
+  color: var(--muted);
+}
+#beeEdit .giftToggle input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+#beeEdit .giftToggle svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+#beeEdit .giftToggle input:checked + svg {
+  stroke: var(--gold);
+  fill: var(--gold);
+}
+#beeEdit .giftToggle:focus-within {
+  outline: 2px solid var(--gold);
+}
+#beeEdit .traitRow label[hidden] {
+  display: none;
 }
 #beeEdit + .giftBonus {
   margin-bottom: 0;
@@ -767,44 +813,71 @@ body #bees button:is(.star, .onlyStars)[aria-pressed="true"] svg {
   stroke-linejoin: round;
   fill: none;
 }
-.boardHead .bar > :is(#shareImage, #openLocal) {
-  display: grid;
-  place-items: center;
-  padding: 0;
-  min-width: 36px;
-  min-height: 36px;
+@media (min-width: 961px) {
+  body header {
+    justify-content: flex-start;
+    column-gap: 0;
+  }
+  body header #menus8 {
+    margin-left: 80px;
+  }
+  body header nav {
+    margin-left: auto;
+  }
+}
+/* Keep the selection caption in a stable row across side-panel resizes. */
+body .boardHead {
+  --action-size: 36px;
 }
 body .boardHead .bar {
   flex-wrap: nowrap;
   align-items: center;
+  height: calc(var(--action-size) + 12px);
+  padding: 6px 9px;
+  gap: 4px;
+}
+body .boardHead .bar.compactZoom {
+  --action-width: clamp(24px, 8.5cqw, 36px);
+  padding-inline: 6px;
 }
 body
   .boardHead
-  .bar.compactZoom
-  > button:is(
-    #zoomMenu,
-    #fit,
-    #full,
-    #keys,
-    #viewMenu,
-    #openLocal,
-    #shareImage
-  ) {
+  .bar
+  > button:is(#fit, #full, #keys, #viewMenu, #openLocal, #shareImage),
+body .boardHead .bar.compactZoom > button#zoomMenu,
+body .boardHead .bar #zoomControls button:is(#plus, #scale, #minus) {
   display: grid;
   place-items: center;
+  height: var(--action-size);
   flex: none;
-  min-width: 0;
+  width: var(--action-width, var(--action-size));
   min-height: 0;
-  width: clamp(24px, 8.5cqw, 36px);
-  height: clamp(29px, 8.5cqw, 36px);
+  min-width: 0;
   padding: 0;
   margin: 0;
 }
-body .boardHead .bar.compactZoom #hiveTitle {
-  gap: 1px;
+body .boardHead .bar #zoomControls button#scale {
+  width: auto;
+  min-width: 58px;
+  padding: 0 6px;
 }
-body .boardHead .bar.compactZoom #nameText {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+body .boardHead .slotLine {
+  position: static;
+  display: flex;
+  align-items: center;
+  padding: 0 8px 4px;
+  height: 38px;
+}
+body .boardHead #selection {
+  min-height: 0;
+  height: 32px;
+  padding: 3px 9px;
+  font-size: 13px;
+}
+@media (max-width: 960px) and (max-height: 500px) {
+  body .boardHead .slotLine {
+    position: absolute;
+    top: 100%;
+    left: 0;
+  }
 }
