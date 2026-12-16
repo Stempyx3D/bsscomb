@@ -1,6 +1,8 @@
 # Beequip sprites
 
-Place transparent square PNGs here and rebuild. Use the exact lowercase template ID from [beequips.json](../../beequips.json) followed by `.png`, for example `festive-wreath.png` or `pinecone.png`. No registration step is required. [beequipIcons.js](../../beequipIcons.js) maps each ID to its local PNG and provides an original vector fallback when the PNG is absent. Only add assets cleared for use.
+[The source manifest](../../../beequip-sources.json) lists the PNGs from [BSS Tools](https://bsstools.org/wiki/beequips/) and backup WebP art from the [Bee Swarm Simulator Wiki](https://beeswarmsimulatorwiki.com/wiki/beequip/index.html). Toy Horn uses its [wiki sprite](https://beeswarmsimulatorwiki.com/wiki/toy-horn/index.html). The roster and eligibility rules remain those of the approved Catalog.
+
+Vite caches downloaded images in the ignored `.cache` subdirectory. Each supplied local `<template-id>.png` takes precedence. The built editor serves its own assets, including offline. An offline development checkout can use the vector fallback for missing images. Cloudflare builds require all sprites. Confirm redistribution rights before release.
 
 ## Reference data
 

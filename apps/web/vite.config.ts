@@ -1,3 +1,4 @@
+import { prepareSprites } from "./sprites";
 import { defineConfig } from "vite";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -36,6 +37,10 @@ export default defineConfig({
     },
   },
   plugins: [
+    {
+      name: "beequip-sprites",
+      configResolved: prepareSprites,
+    },
     {
       name: "offline-shell",
       apply: "build",

@@ -13,7 +13,7 @@ import {
 } from "./inventory";
 import { inventoryView } from "./inventoryView";
 import { alphaVersion, releaseLabel, releaseEntry } from "./version";
-/* global structuredClone,document,matchMedia,window,innerWidth,innerHeight,requestAnimationFrame,DOMPoint,clearTimeout,setTimeout,performance,MouseEvent,ResizeObserver,MutationObserver,crypto,FormData,Blob,URL,navigator,File,confirm,Image,ClipboardItem */
+/* global Event,queueMicrotask,structuredClone,document,matchMedia,window,innerWidth,innerHeight,requestAnimationFrame,DOMPoint,clearTimeout,setTimeout,performance,MouseEvent,ResizeObserver,MutationObserver,crypto,FormData,Blob,URL,navigator,File,confirm,Image,ClipboardItem */
 import ukExtra from "./uk.json";
 import {
   beeProfiles,
@@ -615,16 +615,6 @@ export function mount(store, png) {
         );
       };
     }
-    function count10(n) {
-      const planned = recipes.filter((r) => r.need && !r.hits.length).length;
-      return (
-        n +
-        " " +
-        tr10("active") +
-        (cfg.mode === "Planning" ? " · " + planned + " " + tr10("planned") : "")
-      );
-    }
-
     // Remove common edges and offset the closed boundary inwards.
     function contour(path, inset = 10.8) {
       const edges = new Map();
@@ -1696,12 +1686,29 @@ export function mount(store, png) {
       }
     };
     titleMode(false);
-    function mountTitle() {
-      const slot = $("idleTitle"),
-        bar = document.querySelector(".boardHead .bar");
-      const parent =
-        $("canvas").closest("section").clientWidth <= 560 ? slot : bar;
-      if (nameBox.parentElement !== parent) parent.prepend(nameBox);
+    function syncZoom() {
+      const bar = nameBox.parentElement;
+      const compact = bar.clientWidth < uiPx(475);
+      if (compact === bar.classList.contains("compactZoom")) return;
+      bar.classList.toggle("compactZoom", compact);
+      const controls = $("zoomControls");
+      if (compact) controls.setAttribute("popover", "auto");
+      else controls.removeAttribute("popover");
+    }
+    for (const button of document.querySelectorAll("[popovertarget]")) {
+      const popup = $(button.getAttribute("popovertarget"));
+      popup.addEventListener("beforetoggle", (e) => {
+        if (e.newState !== "open") return;
+        const box = button.getBoundingClientRect();
+        popup.style.top = Math.min(box.bottom + 4, innerHeight * 0.65) + "px";
+        popup.style.left =
+          Math.max(6, Math.min(innerWidth - uiPx(240) - 8, box.left)) + "px";
+      });
+      popup.addEventListener("click", (e) => {
+        const action = e.target.closest("button");
+        if (action && popup.id !== "zoomControls" && action.id !== "multi")
+          popup.hidePopover();
+      });
     }
 
     function useTool(i) {
@@ -2484,7 +2491,7 @@ export function mount(store, png) {
     }
     function sizeBoard() {
       if (adding?.paused) requestAnimationFrame(position9);
-      mountTitle();
+      syncZoom();
       let box = $("canvas");
       if (!box.clientHeight) return;
       const area = box.closest("section"),
@@ -2693,9 +2700,6 @@ export function mount(store, png) {
       pressed("outlines", overlays);
       paintTools(msg);
 
-      $("score").textContent = count10(
-        recipes.filter((r) => r.hits.length).length,
-      );
       let top = "";
       if (candidate)
         candidate.cells.forEach((i, k) => {
@@ -2780,27 +2784,22 @@ export function mount(store, png) {
       };
     }
     function filters() {
-      for (const [id, keys] of [
-        ["beePane", ["bt", "rar", "col", "bs"]],
-        ["comboPane", ["ct", "need", "size", "kind", "cs"]],
-      ]) {
-        let n =
-          keys.filter((k) => $(k).selectedIndex > 0).length +
-          (id === "comboPane" ? extra.size : 0);
-        const b = $(id).querySelector(".filtertoggle");
-        const open = !$(id).classList.contains("folded");
-        b.textContent = "Filters" + (n ? " · " + n : "") + (open ? " ▴" : " ▾");
-        b.setAttribute("aria-expanded", open);
+      for (const b of document.querySelectorAll("[data-favorites]")) {
+        const on = $(b.dataset.favorites).value === "Favorites";
+        b.setAttribute("aria-pressed", on);
+        b.textContent = on ? "★" : "☆";
       }
     }
-    for (const id of ["beePane", "comboPane"]) {
-      const root = $(id);
-      root.classList.add("folded");
-      root.querySelector(".filtertoggle").onclick = () => {
-        root.classList.toggle("folded");
-        filters();
+    for (const b of document.querySelectorAll("[data-favorites]")) {
+      const field = $(b.dataset.favorites);
+      b.onclick = () => {
+        field.value =
+          field.value === "Favorites" ? field.options[0].value : "Favorites";
+        field.dispatchEvent(new Event("change"));
       };
+      field.addEventListener("change", filters);
     }
+    $("gearReset").addEventListener("click", () => queueMicrotask(filters));
     $("bs").onchange = () => {
       order = $("bs").value;
       catalog();
@@ -2811,12 +2810,11 @@ export function mount(store, png) {
         const grid = list.classList.contains("grid");
         button.setAttribute("aria-pressed", grid);
         button.innerHTML =
-          (grid ? "grid" : "rows") +
           icon(
             grid
               ? "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"
               : "M3 4h18v16H3zM7 9h3v6H7zM14 10h4m-4 4h4",
-          );
+          ) + (grid ? "grid" : "rows");
       }
       button.onclick = () => {
         list.classList.toggle("grid");
@@ -2957,7 +2955,6 @@ export function mount(store, png) {
               : "#ffab95";
         if (r.hits.length) n++;
       }
-      $("score").textContent = n + " matches";
     }
     function star(k, title, on) {
       return `<button class="star" data-star="${k}" aria-label="Favorite ${esc(title)}" aria-pressed="${on}">${on ? "★" : "☆"}</button>`;
@@ -3009,10 +3006,14 @@ export function mount(store, png) {
                 : order === "rarity"
                   ? rarity
                   : "Bees";
+            const count =
+              title === rarity
+                ? list.filter((x) => x.rarity === rarity).length
+                : list.length;
             const heading =
               group === title
                 ? ""
-                : `<button class="group fold" data-fold="${title}" aria-expanded="${!fold.has(title)}">${title}</button>`;
+                : `<button class="group fold" data-count="${count}" style="--dot:${colors[title] || "transparent"}" data-fold="${title}" aria-expanded="${!fold.has(title)}">${title}</button>`;
             group = title;
             if (fold.has(title)) return heading;
             return (
@@ -3149,25 +3150,19 @@ export function mount(store, png) {
       if (lit >= 0 && !list.includes(recipes[lit])) untrace();
       if (opened >= 0 && !list.includes(recipes[opened])) opened = -1;
       $("cc").textContent = list.length + " of 125 patterns";
-      let group = -1;
-      $("list").innerHTML =
-        list
-          .map((r) => {
-            const heading =
-              group === r.state
-                ? ""
-                : `<button class="group comboGroup" data-group="${r.state}" aria-expanded="${!collapsedGroups.has(r.state)}">${tr10(["Active", "Rearrange", "Missing bees", "Needs gifting", "Needs mutation", "Needs both"][r.state])} · ${list.filter((c) => c.state === r.state).length}</button>`;
-            group = r.state;
-            if (collapsedGroups.has(r.state)) return heading;
-            return heading + comboCard(r);
-          })
-          .join("") ||
-        empty(
+      if (list.length) {
+        const folded = collapsedGroups.has(-1);
+        $("list").innerHTML =
+          `<button class="group fold comboGroup" data-group="-1" data-count="${list.length}" aria-expanded="${!folded}">${tr10("Combos")}</button>` +
+          (folded ? "" : list.map(comboCard).join(""));
+      } else {
+        $("list").innerHTML = empty(
           "combos",
           ct === "Favorites"
             ? "Use ☆ on any pattern to save it."
             : "Try fewer filters or another bee.",
         );
+      }
       syncHighlight();
     }
     function board(msg = "") {
@@ -4810,13 +4805,13 @@ export function mount(store, png) {
           .join("") +
         '</div><div class="tiles6">' +
         tile(
-          "Hive bonuses · " + g.length,
+          "Hive bonuses",
           "<small>One per gifted species · reference values</small>" +
             (g.map((v) => line(nameOf(v), bonuses[abc.indexOf(v)])).join("") ||
               "<p>Gift a bee to see its hive bonus.</p>"),
         ) +
         tile(
-          "Combo bonuses · " + active.length,
+          "Combo bonuses",
           "<small>Active patterns · archive values</small>" +
             (active.map((r) => line(r.title, r.effect)).join("") ||
               "<p>No active patterns</p>"),
@@ -6697,7 +6692,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
       $("a6").onclick = () => setAnalysis(true);
       $("c6").onclick = () => setAnalysis(false);
       add(
-        "catalog",
+        "queryOptions",
         '<details id="advanced6"><summary>Advanced filters</summary><div class="adgrid"><select id="gift6" aria-label="Gifted status">' +
           opts(["All bee states", "Gifted", "Ungifted"]) +
           '</select><select id="lock6" aria-label="Lock status">' +
@@ -6710,7 +6705,6 @@ Settings could not be saved|Не вдалося зберегти налашту�
             ...mutations.slice(1),
           ]) +
           '</select><input type="number" id="min6" min="1" max="25" placeholder="Min level" aria-label="Minimum level"><input type="number" id="max6" min="1" max="25" placeholder="Max level" aria-label="Maximum level"></div><label><input type="checkbox" id="highlight6"> Dim other bees on hive</label></details>',
-        "beforebegin",
       );
       $("beePane").addEventListener("input", (e) => {
         if (advKeys.includes(e.target.id)) {

@@ -36,6 +36,12 @@ File saves a version 3 `.bssc` with stable recipe and member IDs. Versions 1 and
 
 Run `corepack pnpm build` then `corepack pnpm exec playwright test smoke/slice2.spec.ts` for targeted coverage of inline and bulk delete, Undo and Redo, identity, tab isolation, equipment, combo members, older inputs, malformed snapshots and emulated phone gestures. Verify the [preview](https://ui-overhaul.bsscomb.pages.dev/) with real phone downloads and existing saves before the next slice.
 
+## Panel and toolbar QA revisions
+
+[Draft PR #20](https://github.com/Stempyx3D/bsscomb/pull/20) continues from `e1c840c`. Compact Catalog and Inventory panels use the owner's screenshot references. The magnifier opens extended filters. The item count opens Inventory actions. At narrow canvas widths the zoom button opens the same scale controls. The title and other buttons stay on the top row.
+
+The [artwork manifest](../apps/web/beequip-sources.json) matches the 41 existing IDs. See [build and offline behavior](../apps/web/src/assets/beequips/README.md). Confirm artwork rights and physical device behavior before release. Review the current checks before merging.
+
 ## Alpha 0.2.0 Slice 4B in review
 
 [Draft PR #20](https://github.com/Stempyx3D/bsscomb/pull/20) continues from approved Slice 4A (`fc1eee2`). The [QA handoff](OVERHAUL_AUDIT.md) maps the specification to code and checks, lists pending verification and gives exact PNG paths. Catalog and Inventory now share live compatibility checks and swap behavior. Equipped items can be edited or returned to storage. Lowering a level below the requirement returns the item with a notice and one-step Undo. Project format and Analytics are unchanged. Local validation passed 32 unit tests and 53 Chromium tests. Physical-device QA and independent review remain pending. No merge or release.

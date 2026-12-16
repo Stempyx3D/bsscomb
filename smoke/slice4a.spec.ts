@@ -26,9 +26,11 @@ test("Beequip search, grid, rows, favorites and floating details", async ({
   expect(tiles[0].width).toBeCloseTo(tiles[0].height, 0);
   expect(tiles[2].y).toBe(tiles[0].y);
   expect(tiles[3].y).toBeGreaterThan(tiles[0].y);
+  await p.click("#equipPane .searchOptions");
   await p.selectOption("#gearCategory", "Beesmas");
   await p.selectOption("#gearColor", "Red");
   await expect(p.locator(card)).toHaveCount(2);
+  await p.click("#equipPane .searchOptions");
   await p.fill("#gearQuery", "Festive Bee");
   await expect(p.locator(card)).toHaveCount(1);
   await p.hover(gear);
@@ -55,12 +57,13 @@ test("Beequip search, grid, rows, favorites and floating details", async ({
   expect(await geometry()).toEqual(before);
   await p.click("#closeBee");
   await p.click("[data-gear-star=festive-wreath]");
+  await p.click("#equipPane .searchOptions");
   await p.click("#gearReset");
-  await p.selectOption("#gearCategory", "Favorites");
+  await p.click("[data-favorites=gearCategory]");
   await expect(p.locator(card)).toHaveCount(1);
   await p.reload();
   await p.click(tab);
-  await p.selectOption("#gearCategory", "Favorites");
+  await p.click("[data-favorites=gearCategory]");
   await expect(p.locator(gear)).toBeVisible();
 });
 test.describe("touch Beequip Catalog", () => {

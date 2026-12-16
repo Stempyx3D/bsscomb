@@ -140,19 +140,26 @@ const png = import.meta.glob("./assets/beequips/*.png", {
   query: "?url",
   import: "default",
 });
+const cached = import.meta.glob("./assets/beequips/.cache/*.{png,webp}", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
 export const beequipIcons = new Map(
   Object.entries(art).map(([id, [color, path]]) => {
     const file = `./assets/beequips/${id}.png`;
+    const base = "./assets/beequips/.cache/" + id;
+    const src = png[file] ?? cached[base + ".png"] ?? cached[base + ".webp"];
     const fallback = `<svg aria-hidden="true" viewBox="0 0 24 24"><path fill="${color}" fill-rule="evenodd" stroke="#192131" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" d="${path}"/></svg>`;
     return [
       id,
       {
         file,
-        badge: png[file]
-          ? `<image href="${png[file]}" width="24" height="24"/>`
+        badge: src
+          ? `<image href="${src}" width="24" height="24"/>`
           : fallback.replace("<svg ", '<svg width="24" height="24" '),
-        html: png[file]
-          ? `<img class="gearSprite" draggable="false" alt="" src="${png[file]}">`
+        html: src
+          ? `<img class="gearSprite" draggable="false" alt="" src="${src}">`
           : fallback,
       },
     ];

@@ -41,11 +41,13 @@ async function open(p: Page, data: unknown, json = false) {
   });
 }
 async function deposit(p: Page, index = 0) {
+  await p.click("#stockCount");
   await p.click("#storeFrom");
   await p.selectOption("[name=source]", String(index));
   await p.click(submit);
 }
 async function gearItem(p: Page) {
+  await p.click("#stockCount");
   await p.click("#newGear");
   await p.fill("[name=gearName]", "Test charm");
   await p.fill("[name=potential]", "4");

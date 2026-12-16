@@ -51,8 +51,9 @@ test("Catalog tabs, filters, favorites and details keep Brush and hive independe
   await expect(p.locator(basic)).toBeHidden();
   await p.click("[data-fold=Common]");
   await p.click("#catalog [data-star=B]");
-  await p.selectOption("#bt", "Favorites");
+  await p.click("[data-favorites=bt]");
   await expect(p.locator("#catalog .arm")).toHaveCount(1);
+  await p.click("#beePane .searchOptions");
   await p.click("#br");
   await p.click("[data-tool=q]");
   const before = await geometry(p);
@@ -118,7 +119,13 @@ for (const [width, height] of [
       );
       await expect(p.locator("#keys svg")).toHaveCount(1);
       for (const zoom of [100, 125]) {
-        if (zoom === 125) await p.click("#plus");
+        if (zoom === 125) {
+          const menu = p.locator("#zoomMenu");
+          if (await menu.isVisible()) await menu.click();
+          await p.click("#plus");
+          await expect(p.locator("#scale")).toHaveText("125%");
+          if (await menu.isVisible()) await menu.click();
+        }
         const before = await geometry(p);
         for (const t of ["q", "b", "u"]) {
           await p.click("[data-tool=" + t + "]");

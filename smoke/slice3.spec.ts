@@ -17,6 +17,7 @@ async function state(p: Page) {
   return JSON.parse(await readFile(await (await pending).path(), "utf8")).state;
 }
 async function attach(p: Page, i: number) {
+  await p.click("#stockCount");
   await p.click("#newGear");
   await p.fill("[name=gearName]", "One");
   await p.fill("[name=stats]", "Pollen = +2%");

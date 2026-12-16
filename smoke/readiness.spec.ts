@@ -182,7 +182,10 @@ test("desktop scale defaults to the enlarged baseline, saves locally and leaves 
       }),
     );
   await expect(page.locator("body")).toHaveCSS("font-size", "18px");
+  const compact = await page.locator("#zoomMenu").isVisible();
+  if (compact) await page.click("#zoomMenu");
   await page.click("#plus");
+  if (compact) await page.click("#zoomMenu");
   const zoom = await page.locator("#scale").textContent();
   await open();
   await expect(field).toHaveValue("100%");

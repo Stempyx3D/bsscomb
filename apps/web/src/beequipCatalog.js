@@ -44,6 +44,7 @@ export function beequipCatalog({
     category = $("gearCategory"),
     color = $("gearColor");
   const favorites = new Set();
+  let folded = false;
   function render() {
     hint.hidden = true;
     const q = search.value.trim().toLowerCase();
@@ -60,17 +61,23 @@ export function beequipCatalog({
     );
     $("gearCount").textContent =
       `${matches.length} of ${templates.length} Beequips`;
-    list.innerHTML =
-      matches
-        .map((t) => {
-          const on = favorites.has(t.id);
-          return `<div class="card species">
-       <button class="arm" data-template="${t.id}" aria-label="${esc(t.name)}" aria-haspopup="dialog">${art(t)}<div>${esc(t.name)}<span>Lv ${t.minLevel}+ · ${t.color} color · Limit ${t.hiveLimit}</span><span>${esc(names(t, "hive"))}</span></div></button>
-       <button class="star" data-gear-star="${t.id}" aria-pressed="${on}" aria-label="Favorite ${esc(t.name)}">${on ? "★" : "☆"}</button></div>`;
-        })
-        .join("") || '<p class="empty">No matching Beequips</p>';
+    if (!matches.length) {
+      list.innerHTML = '<p class="empty">No matching Beequips</p>';
+      return;
+    }
+    list.innerHTML = `<button class="group fold" data-gear-fold data-count="${matches.length}" aria-expanded="${!folded}">Beequips</button>`;
+    if (folded) return;
+    list.innerHTML += matches
+      .map((t) => {
+        const on = favorites.has(t.id);
+        return `<div class="card species">
+     <button class="arm" data-template="${t.id}" aria-label="${esc(t.name)}" aria-haspopup="dialog">${art(t)}<div>${esc(t.name)}<span>Lv ${t.minLevel}+ · ${t.color} color · Limit ${t.hiveLimit}</span><span>${esc(names(t, "hive"))}</span></div></button>
+     <button class="star" data-gear-star="${t.id}" aria-pressed="${on}" aria-label="Favorite ${esc(t.name)}">${on ? "★" : "☆"}</button></div>`;
+      })
+      .join("");
   }
   function refresh() {
+    folded = false;
     closeBee();
     render();
     list.scrollTop = 0;
@@ -128,6 +135,11 @@ export function beequipCatalog({
       .join("")}</div>`;
   }
   list.onclick = (e) => {
+    if (e.target.closest("[data-gear-fold]")) {
+      folded = !folded;
+      render();
+      return;
+    }
     const star = e.target.closest("[data-gear-star]");
     if (star) {
       const id = star.dataset.gearStar;

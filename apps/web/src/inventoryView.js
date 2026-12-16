@@ -77,6 +77,9 @@ export function inventoryView({
     remove.textContent = tr("Delete") + " (" + selected.size + ")";
     $("storeFrom").hidden = $("newGear").hidden = selecting;
     const items = snapshot().inventory;
+    const total = items.length;
+    $("stockCount").textContent = total + (total === 1 ? " item" : " items");
+    $("stockCount").hidden = selecting;
     list.innerHTML = Object.entries(groups)
       .map(([kind, name]) => {
         const entries = items.filter((i) => i.kind === kind),

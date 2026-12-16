@@ -1,4 +1,45 @@
 import { releaseLabel } from "./version";
+
+function Search({
+  id,
+  label,
+  filter,
+}: {
+  id: string;
+  label: string;
+  filter: string;
+}) {
+  return (
+    <div className="row searchRow">
+      <button
+        className="searchOptions"
+        title="More filters"
+        aria-label={label + " filters"}
+        popoverTarget={id + "Options"}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="10" cy="10" r="7" />
+          <path d="M15 15l6 6" />
+        </svg>
+      </button>
+      <input
+        type="search"
+        id={id}
+        placeholder={"Search " + label}
+        aria-label={"Search " + label}
+      />
+      <button
+        className="onlyStars"
+        data-favorites={filter}
+        aria-label={"Favorite " + label + " only"}
+        aria-pressed="false"
+      >
+        ☆
+      </button>
+    </div>
+  );
+}
+
 // Static structure. The controller owns the contents of the dynamic regions.
 export function App() {
   return (
@@ -7,14 +48,16 @@ export function App() {
         Skip to hive
       </a>
       <header>
-        <strong>bsscomb</strong>
+        <strong className="brand">
+          <img src="./mark.svg" alt="" />
+          bss<span>comb</span>
+        </strong>
         <small>
           {releaseLabel} ·{" "}
           <span id="saveState" role="status">
             Local
           </span>
         </small>
-        <span id="score"></span>
         <nav>
           <button id="undo">Undo</button>
           <button id="redo">Redo</button>
@@ -48,7 +91,12 @@ export function App() {
       <main>
         <aside id="bees" aria-label="Catalog">
           <div className="row panelTitle">
-            <h2>Catalog</h2>
+            <h2>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" />
+              </svg>
+              Catalog
+            </h2>
             <button
               id="grid"
               className="viewSwitch"
@@ -74,135 +122,116 @@ export function App() {
             </button>
           </div>
           <div id="beePane" className="catalogPane">
-            <div className="row searchRow">
-              <input
-                type="search"
-                id="query"
-                placeholder="Find a bee or combo"
-                aria-label="Search bees by name or combo"
-              />
-              <button className="filtertoggle">Filters</button>
-            </div>
-            <label className="tabs filterline">
-              <span>Filter</span>
-              <select id="bt" aria-label="Filter bees">
-                <option value="All">All bees</option>
-                <option value="In hive">In hive</option>
-                <option value="Favorites">Favorites</option>
-                <option value="Recent">Recent</option>
-              </select>
-            </label>
-            <div className="row">
+            <Search id="query" label="bees" filter="bt" />
+            <div className="row baseFilters">
               <select id="rar" aria-label="Rarity"></select>
               <select id="col" aria-label="Bee color"></select>
             </div>
-            <div className="sorter">
-              <select id="bs" aria-label="Sort bees">
-                <option value="rarity">By rarity</option>
-                <option value="name">By name</option>
-                <option value="count">Most in hive</option>
-                <option value="combos">Most combos</option>
-              </select>
-            </div>
-            <div className="sub">
-              <span id="bc" role="status"></span>
-              <button className="plain" id="br">
-                Clear filters
-              </button>
+            <div className="moreFilters" id="queryOptions" popover="auto">
+              <label className="tabs filterline">
+                <span>Filter</span>
+                <select id="bt" aria-label="Filter bees">
+                  <option value="All">All bees</option>
+                  <option value="In hive">In hive</option>
+                  <option value="Favorites">Favorites</option>
+                  <option value="Recent">Recent</option>
+                </select>
+              </label>
+              <div className="sorter">
+                <select id="bs" aria-label="Sort bees">
+                  <option value="rarity">By rarity</option>
+                  <option value="name">By name</option>
+                  <option value="count">Most in hive</option>
+                  <option value="combos">Most combos</option>
+                </select>
+              </div>
+              <div className="sub">
+                <span id="bc" role="status"></span>
+                <button className="plain" id="br">
+                  Clear filters
+                </button>
+              </div>
             </div>
             <div className="results grid" id="catalog"></div>
           </div>
           <div id="equipPane" className="catalogPane" hidden>
-            <div className="row searchRow">
-              <input
-                type="search"
-                id="gearQuery"
-                placeholder="Search Beequip, bee or stat"
-                aria-label="Search Beequips"
-              />
-            </div>
-            <div className="row">
-              <select id="gearCategory" aria-label="Beequip category">
-                <option value="">All Beequips</option>
-                <option>Favorites</option>
-                <option>Standard</option>
-                <option>Beesmas</option>
-              </select>
-              <select id="gearColor" aria-label="Beequip color">
-                <option value="">All colors</option>
-                <option value="Any">Unrestricted</option>
-                <option>Red</option>
-                <option>Blue</option>
-              </select>
-            </div>
-            <div className="sub">
-              <span id="gearCount" role="status"></span>
-              <button className="plain" id="gearReset">
-                Clear filters
-              </button>
+            <Search id="gearQuery" label="beequips" filter="gearCategory" />
+            <div className="moreFilters" id="gearQueryOptions" popover="auto">
+              <div className="row">
+                <select id="gearCategory" aria-label="Beequip category">
+                  <option value="">All Beequips</option>
+                  <option>Favorites</option>
+                  <option>Standard</option>
+                  <option>Beesmas</option>
+                </select>
+                <select id="gearColor" aria-label="Beequip color">
+                  <option value="">All colors</option>
+                  <option value="Any">Unrestricted</option>
+                  <option>Red</option>
+                  <option>Blue</option>
+                </select>
+              </div>
+              <div className="sub">
+                <span id="gearCount" role="status"></span>
+                <button className="plain" id="gearReset">
+                  Clear filters
+                </button>
+              </div>
             </div>
             <div className="results grid" id="equipList"></div>
           </div>
           <div className="catalogPane" id="comboPane" hidden>
-            <div className="row comboTools">
-              <button className="filtertoggle">Filters</button>
-              <button id="expand">Expand ↗</button>
-            </div>
-            <div id="controls">
-              <input
-                type="search"
-                id="cq"
-                placeholder="Search combo, bee or bonus"
-                aria-label="Search combos, bees or bonuses"
-              />
-              <label className="tabs filterline">
-                <span>Filter</span>
-                <select id="ct" aria-label="Filter combos">
-                  <option value="All">All combos</option>
-                  <option value="Matched">Active</option>
-                  <option value="Needs gifting">Needs gifting</option>
-                  <option value="Needs mutation">Needs mutation</option>
-                  <option value="Needs both">Needs both</option>
-                  <option value="Have bees">Have all bees</option>
-                  <option value="Missing">Missing</option>
-                  <option value="Favorites">Favorites</option>
-                </select>
-              </label>
-              <div className="row">
-                <select id="need" aria-label="Required bee"></select>
-                <button
-                  id="multi"
-                  title="Keep this bee and filter by another"
-                  aria-label="Add required bee"
-                >
-                  +
-                </button>
-                <select id="size" aria-label="Pattern size"></select>
-                <select id="kind" aria-label="Effect category"></select>
+            <Search id="cq" label="combos" filter="ct" />
+            <div className="moreFilters" id="cqOptions" popover="auto">
+              <div className="row comboTools">
+                <button id="expand">Expand ↗</button>
               </div>
-              <div className="sorter">
-                <select id="cs" aria-label="Sort patterns within groups">
-                  <option value="missing">Fewest missing first</option>
-                  <option value="size">Smallest pattern first</option>
-                  <option value="name">Alphabetical</option>
-                </select>
+              <div id="controls">
+                <label className="tabs filterline">
+                  <span>Filter</span>
+                  <select id="ct" aria-label="Filter combos">
+                    <option value="All">All combos</option>
+                    <option value="Matched">Active</option>
+                    <option value="Needs gifting">Needs gifting</option>
+                    <option value="Needs mutation">Needs mutation</option>
+                    <option value="Needs both">Needs both</option>
+                    <option value="Have bees">Have all bees</option>
+                    <option value="Missing">Missing</option>
+                    <option value="Favorites">Favorites</option>
+                  </select>
+                </label>
+                <div className="row">
+                  <select id="need" aria-label="Required bee"></select>
+                  <button
+                    id="multi"
+                    title="Keep this bee and filter by another"
+                    aria-label="Add required bee"
+                  >
+                    +
+                  </button>
+                  <select id="size" aria-label="Pattern size"></select>
+                  <select id="kind" aria-label="Effect category"></select>
+                </div>
+                <div className="sorter">
+                  <select id="cs" aria-label="Sort patterns within groups">
+                    <option value="missing">Fewest missing first</option>
+                    <option value="size">Smallest pattern first</option>
+                    <option value="name">Alphabetical</option>
+                  </select>
+                </div>
+                <div id="chips"></div>
               </div>
-              <div id="chips"></div>
-            </div>
-            <button id="prior" hidden>
-              ← Restore previous filters
-            </button>
-            <div className="sub">
-              <span id="cc" role="status"></span>
-              <button className="plain" id="cr">
-                Clear filters
+              <button id="prior" hidden>
+                ← Restore previous filters
               </button>
+              <div className="sub">
+                <span id="cc" role="status"></span>
+                <button className="plain" id="cr">
+                  Clear filters
+                </button>
+              </div>
             </div>
             <div className="results grid" id="list"></div>
-            <div className="note">
-              Drag a combo onto the hive or tap it for details. Bonuses are
-              unverified.
-            </div>
           </div>
         </aside>
         <section>
@@ -218,11 +247,24 @@ export function App() {
                 />
                 <button id="renameButton" aria-label="Rename hive"></button>
               </div>
-              <button id="minus">Zoom out</button>
-              <button id="scale" title="Reset zoom">
-                100%
+              <button
+                id="zoomMenu"
+                popoverTarget="zoomControls"
+                aria-label="Adjust zoom"
+                title="Adjust zoom"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="10" cy="10" r="7" />
+                  <path d="M15 15l6 6M6 10h8M10 6v8" />
+                </svg>
               </button>
-              <button id="plus">Zoom in</button>
+              <div id="zoomControls">
+                <button id="minus">Zoom out</button>
+                <button id="scale" title="Reset zoom">
+                  100%
+                </button>
+                <button id="plus">Zoom in</button>
+              </div>
               <button id="fit" title="Fit hive (F)" aria-label="Fit hive">
                 <svg
                   viewBox="0 0 24 24"
@@ -320,21 +362,18 @@ export function App() {
         </section>
         <aside id="links" aria-label="Inventory">
           <div className="row panelTitle">
-            <h2>Inventory</h2>
+            <h2>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M7 4.5l9 5M12 12v10" />
+              </svg>
+              Inventory
+            </h2>
             <button
               id="selectStored"
               aria-pressed="false"
               aria-controls="stored"
             >
               Select
-            </button>
-            <button
-              id="inventoryGrid"
-              className="viewSwitch"
-              aria-controls="stored"
-              aria-pressed="true"
-            >
-              grid
             </button>
           </div>
           <div
@@ -351,8 +390,23 @@ export function App() {
             </button>
           </div>
           <div id="stockActions">
-            <button id="storeFrom">Store from hive</button>
-            <button id="newGear">New Beequip</button>
+            <button
+              id="stockCount"
+              popoverTarget="stockMore"
+              aria-label="Inventory actions"
+            ></button>
+            <div id="stockMore" className="moreFilters" popover="auto">
+              <button id="storeFrom">Store from hive</button>
+              <button id="newGear">New Beequip</button>
+            </div>
+            <button
+              id="inventoryGrid"
+              className="viewSwitch"
+              aria-controls="stored"
+              aria-pressed="true"
+            >
+              grid
+            </button>
             <button id="deleteStored" hidden>
               Delete
             </button>
