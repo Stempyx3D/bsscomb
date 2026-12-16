@@ -318,3 +318,33 @@ test.describe("phone", () => {
     await expect(p.locator("#board [aria-label*=Critical]")).toHaveCount(3);
   });
 });
+
+test("Delete uses the selection, protects text and locks, and undoes as one edit", async ({
+  page: p,
+}) => {
+  await p.dragAndDrop(basic, cell(20));
+  await p.dragAndDrop(bomber, cell(21));
+  await attach(p, 20);
+  await p.click(cell(20));
+  await p.fill("#query", "basic");
+  await p.press("#query", "Home");
+  await p.press("#query", "Delete");
+  await expect(p.locator("#query")).toHaveValue("asic");
+  await expect(p.locator(cell(20))).toHaveAccessibleName(/Basic.*One/);
+  await p.locator("#query").blur();
+  await p.keyboard.press("Delete");
+  await expect(p.locator(cell(20))).toHaveAccessibleName(/Empty/);
+  await expect(p.locator("#stored .beequips .arm")).toHaveCount(1);
+  await p.click("#undo");
+  for (const i of [20, 21]) await p.click(cell(i), { modifiers: ["Shift"] });
+  await p.keyboard.press("Delete");
+  for (const i of [20, 21])
+    await expect(p.locator(cell(i))).toHaveAccessibleName(/Empty/);
+  await p.click("#undo");
+  await expect(p.locator(cell(20))).toHaveAccessibleName(/Basic.*One/);
+  await expect(p.locator(cell(21))).toHaveAccessibleName(/Bomber/);
+  await p.click(cell(21));
+  await p.click("#lockSlot");
+  await p.keyboard.press("Delete");
+  await expect(p.locator(cell(21))).toHaveAccessibleName(/Bomber/);
+});

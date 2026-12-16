@@ -104,8 +104,8 @@ export function mount(store, png) {
         .replaceAll('"', "&quot;");
   const colors = {
       Mythic: "#cfadff",
-      Event: "#adff71",
-      Legendary: "#54fffe",
+      Event: "#acf279",
+      Legendary: "#60f2f1",
       Epic: "#ffcf51",
       Rare: "#f3f5ff",
       Common: "#ce8e51",
@@ -2694,7 +2694,7 @@ export function mount(store, png) {
       $("editStats").hidden =
         !active || tool !== "v" || locked.has(first) || hive[first] === "-";
       $("bin").title = active
-        ? "Remove " + nameOf(hive[first]) + " from " + label(first)
+        ? "Remove " + nameOf(hive[first]) + " from " + label(first) + " (Del)"
         : "Remove bee";
       if (active && !msg)
         $("status").textContent = isLocked
@@ -3301,6 +3301,19 @@ export function mount(store, png) {
       n[i] = "-";
       finishEdit(n, i, "Removed " + nameOf(hive[i]) + " from " + label(i));
     }
+    function deleteSelection() {
+      const slots = [...group].filter((i) => !locked.has(i) && hive[i] !== "-");
+      if (!group.size) return removeAt(first);
+      if (!slots.length) return;
+      const next = hive.slice();
+      for (const i of slots) next[i] = "-";
+      finishEdit(
+        next,
+        slots[0],
+        "Removed " + slots.length + (slots.length === 1 ? " bee" : " bees"),
+      );
+    }
+    $("bin").setAttribute("aria-keyshortcuts", "Delete");
     $("bin").onclick = () => removeAt(first);
     $("canvas").addEventListener(
       "click",
@@ -3516,13 +3529,30 @@ export function mount(store, png) {
         }
         return;
       }
-      let i = +e.target.dataset.cell;
-      if (!Number.isInteger(i)) return;
-      if (e.key === "Delete" && first >= 0 && !e.repeat) {
+      if (e.key === "Delete" && (first >= 0 || group.size)) {
+        if (
+          e.defaultPrevented ||
+          e.isComposing ||
+          e.target.isContentEditable ||
+          e.ctrlKey ||
+          e.metaKey ||
+          e.altKey ||
+          e.shiftKey ||
+          gesture ||
+          pickup ||
+          adding ||
+          painting ||
+          target >= 0 ||
+          !beeDetail.hidden ||
+          (mobile.matches && pane)
+        )
+          return;
         e.preventDefault();
-        removeAt(first);
+        if (!e.repeat) deleteSelection();
         return;
       }
+      let i = +e.target.dataset.cell;
+      if (!Number.isInteger(i)) return;
       if (e.key === "F2") {
         equip("v");
         choose(i, true);
