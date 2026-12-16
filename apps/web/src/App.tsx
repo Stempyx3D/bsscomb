@@ -285,6 +285,30 @@ export function App() {
                 aria-label="View options"
                 aria-controls="viewOptions"
               ></button>
+              <button
+                id="openLocal"
+                title="Open project or JSON"
+                aria-label="Open project or JSON"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 19V5a1 1 0 0 1 1-1h6l2 3h8a1 1 0 0 1 1 1v3M3 19l2-8h17l-2 8z" />
+                </svg>
+              </button>
+              <button
+                id="shareImage"
+                title="Export image"
+                aria-label="Export image"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 15V3m-6 6 6-6 6 6M3 14v4a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-4" />
+                </svg>
+              </button>
+              <input
+                id="localFile"
+                type="file"
+                hidden
+                accept=".bssc,.json,application/json"
+              />
             </div>
             <div className="slotLine">
               <div id="idleTitle"></div>

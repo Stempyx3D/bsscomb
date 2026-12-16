@@ -60,11 +60,13 @@ test("Catalog tabs, filters, favorites and details keep Brush and hive independe
   await p.hover(basic);
   await expect(p.locator("#beeHint")).toContainText("×1.2 pollen");
   await p.click(basic);
-  await expect(p.locator("#beeHeading")).toHaveText("Basic Bee");
-  await expect(p.locator("#beeDetail")).toContainText("Gifted Hive Bonus");
+  await expect(p.locator("#beeHeading")).toHaveText("Bee details");
+  await expect(p.locator(".catalogPortrait b")).toHaveText("Basic Bee");
+  await expect(p.locator("#beeDetail")).not.toContainText("Placement");
+  await expect(p.locator("#beeDetail")).toContainText("Gifted hive bonus");
   expect(await geometry(p)).toEqual(before);
   await p.click("[data-bee=V]");
-  await expect(p.locator("#beeHeading")).toHaveText("Bomber Bee");
+  await expect(p.locator(".catalogPortrait b")).toHaveText("Bomber Bee");
   await expect(p.locator("#bee11")).toContainText("Basic");
   await p.click("#closeBee");
   await expect(p.locator("#beeDetail")).toBeHidden();
@@ -83,9 +85,10 @@ test("both catalog layouts drop onto empty cells and store displaced bees with o
   for (const [i, view] of ["grid", "rows"].entries()) {
     await expect(p.locator("#grid")).toHaveText(view);
     if (view === "rows")
-      await expect(p.locator(basic + " span")).toHaveText(
-        "Colorless · ×1.2 pollen",
-      );
+      await expect(p.locator(basic + " span")).toHaveText([
+        "Colorless · Common",
+        "×1.2 pollen",
+      ]);
     await p.dragAndDrop(basic, cell(i));
     await expect(p.locator(cell(i))).toHaveAccessibleName(/Basic/);
     await expect(p.locator("#beeDetail")).toBeHidden();
@@ -199,4 +202,35 @@ test.describe("Mobile catalog", () => {
     await send("touchEnd");
     await expect(p.locator(cell(22))).toHaveAccessibleName(/Basic/);
   });
+});
+
+test("canvas shortcuts stay together when resized and open native files and image export", async ({
+  page: p,
+}) => {
+  await open(p);
+  for (const width of [1600, 1190, 970, 390, 320]) {
+    await p.setViewportSize({ width, height: 800 });
+    await expect(p.locator("#zoomMenu")).toBeVisible({ visible: width < 1200 });
+    const rects = await p
+      .locator(".boardHead .bar > button:visible")
+      .evaluateAll((els) =>
+        els.map((el) => el.getBoundingClientRect().toJSON()),
+      );
+    for (const [i, r] of rects.entries()) {
+      expect(r.right).toBeLessThanOrEqual(width);
+      if (i) expect(r.left).toBeGreaterThanOrEqual(rects[i - 1].right);
+      expect(
+        Math.abs(r.y + r.height / 2 - rects[0].y - rects[0].height / 2),
+      ).toBeLessThan(2);
+    }
+  }
+  const choosing = p.waitForEvent("filechooser");
+  await p.click("#openLocal");
+  const picker = await choosing;
+  await expect(picker.element().getAttribute("accept")).resolves.toContain(
+    ".bssc,.json",
+  );
+  await picker.setFiles([]);
+  await p.click("#shareImage");
+  await expect(p.locator("#export13")).toBeVisible();
 });

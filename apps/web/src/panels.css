@@ -508,3 +508,303 @@ body .boardHead .bar.compactZoom #viewMenu {
     width: 31px;
   }
 }
+
+/* Catalog cards and favorite controls */
+#bees .results .card:not(.confirmItem) {
+  border: 1px solid #384151;
+  border-radius: 10px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tone, #aac6e8) 11%, var(--panel)),
+    var(--panel)
+  );
+  overflow: hidden;
+  box-shadow: none;
+}
+body #bees .results .card:is(:hover, :focus-within),
+body #bees .results.grid .card:is(:hover, :focus-within) {
+  background: #293447;
+  border-color: #798698;
+}
+#bees .card :is(.arm, .comboOpen) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+#bees .results:not(.grid) .card {
+  position: relative;
+  display: block;
+  padding: 0;
+  margin-bottom: 7px;
+}
+#bees .results:not(.grid) .card :is(.arm, .comboOpen) {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+  text-align: left;
+  padding: 10px 32px 10px 12px;
+  min-height: 68px;
+  line-height: 1.32;
+  font-size: 13px;
+  font-weight: 700;
+  color: inherit;
+}
+#bees .results:not(.grid) .species .arm > :is(svg, img) {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  object-fit: contain;
+  margin: 0;
+}
+#bees .results:not(.grid) .arm span,
+#list:not(.grid) .comboOpen small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  white-space: normal;
+  text-overflow: clip;
+  overflow: visible;
+  line-height: 1.35;
+  max-height: none;
+  margin: 0;
+}
+#list:not(.grid) .recipe > :not(.comboHead),
+#list:not(.grid) .pair8 .lens {
+  display: none;
+}
+#list:not(.grid) .comboHead {
+  display: block;
+  position: relative;
+  padding: 0;
+  margin: 0;
+}
+#list:not(.grid) .comboHead .comboOpen > svg {
+  width: 40px;
+  height: auto;
+  max-height: 110px;
+  flex: none;
+  margin: 0;
+}
+#list:not(.grid) .comboOpen > span {
+  min-width: 0;
+  white-space: normal;
+  overflow: visible;
+}
+#list:not(.grid) .comboOpen b {
+  font-size: 13px;
+  white-space: normal;
+  color: inherit;
+}
+#list:not(.grid) .comboHead .pair8 {
+  position: static;
+}
+#list:not(.grid) .comboHead .add8 {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  min-width: 0;
+  min-height: 0;
+  width: 22px;
+  height: 22px;
+  padding: 2px;
+}
+@media (hover: hover) {
+  #list:not(.grid) .comboHead:not(:hover, :focus-within) .add8 {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+body #bees .results:not(.grid) .card .star {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  color: var(--muted);
+  border: 0;
+  background: transparent;
+  justify-content: center;
+}
+body #bees .results .card .star[aria-pressed="true"] {
+  color: var(--gold);
+}
+body #bees button:is(.star, .onlyStars) svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  fill: none;
+  pointer-events: none;
+  margin: 0;
+}
+body #bees button.onlyStars svg {
+  width: 18px;
+  height: 18px;
+}
+body #bees button:is(.star, .onlyStars)[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+#beeHint {
+  min-width: 200px;
+  background: #1c2331;
+  border-color: #475265;
+  border-radius: 14px;
+  padding: 12px;
+  line-height: 1.5;
+}
+#beeHint p {
+  margin: 5px 0 0;
+}
+#beeHeading.catalogHeading {
+  text-align: left;
+  margin: 5px 35px 15px 0;
+  font-size: 17px;
+}
+.catalogPortrait {
+  display: flex;
+  gap: 14px;
+  padding: 15px;
+  align-items: center;
+  border-radius: 10px;
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--tone) 20%, #10141e),
+    #10141e
+  );
+  color: var(--muted);
+  font-size: 13px;
+}
+.catalogPortrait svg {
+  width: 52px;
+  height: 52px;
+}
+.catalogPortrait b {
+  display: block;
+  color: var(--tone);
+  font-size: 16px;
+  margin-bottom: 3px;
+}
+.catalogBonus {
+  margin-top: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.catalogBonus span {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 5px;
+  font-size: 13px;
+}
+#beeEdit fieldset {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#beeEdit .profileHead {
+  grid-column: 1/-1;
+  grid-template-columns: 1fr 1.2fr;
+}
+#beeEdit .profileHead label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: #202a39;
+  border-radius: 6px;
+  padding: 3px 8px;
+}
+#beeEdit .profileHead input {
+  width: 60px;
+  min-height: 26px;
+  padding: 2px 5px;
+}
+#beeEdit .mutationField {
+  grid-column: auto;
+}
+#beeEdit .amountField {
+  grid-column: 1/-1;
+}
+#beeEdit + .giftBonus {
+  margin-bottom: 0;
+}
+.gearRequirements {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+}
+.requiredFace {
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+  width: 30px;
+  height: 30px;
+  border-radius: 5px;
+}
+.requiredFace svg {
+  width: 26px;
+  height: 26px;
+}
+.boardHead .bar :is(#shareImage, #openLocal) svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.boardHead .bar > :is(#shareImage, #openLocal) {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  min-width: 36px;
+  min-height: 36px;
+}
+body .boardHead .bar {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+body
+  .boardHead
+  .bar.compactZoom
+  > button:is(
+    #zoomMenu,
+    #fit,
+    #full,
+    #keys,
+    #viewMenu,
+    #openLocal,
+    #shareImage
+  ) {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 0;
+  min-height: 0;
+  width: clamp(24px, 8.5cqw, 36px);
+  height: clamp(29px, 8.5cqw, 36px);
+  padding: 0;
+  margin: 0;
+}
+body .boardHead .bar.compactZoom #hiveTitle {
+  gap: 1px;
+}
+body .boardHead .bar.compactZoom #nameText {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

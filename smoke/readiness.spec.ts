@@ -147,9 +147,8 @@ for (const [width, height] of [
       await check("header");
       await check("editor");
       await both((p) => p.click('[data-cell="45"]'));
-      // Compare the same selected hive after dismissing the new profile.
-      await expect(page.locator("#beeEdit")).toBeVisible();
-      await page.click("#closeBee");
+      await expect(page.locator("#editStats")).toBeVisible();
+      await expect(page.locator("#beeDetail")).toBeHidden();
       await check("selection");
       if (width > 960) {
         for (const id of ["change17", "openPrefs10"]) {
@@ -342,6 +341,8 @@ test("open the editor's own JSON and project downloads with their traits and loc
     ["export", "#read8"],
     ["save8", "#read8"],
     ["export", "#upload6"],
+    ["save8", "#localFile"],
+    ["export", "#localFile"],
   ] as const) {
     await page.click("[data-menu8=File]");
     const pending = page.waitForEvent("download");

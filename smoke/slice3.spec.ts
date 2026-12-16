@@ -32,7 +32,9 @@ test.beforeEach(async ({ page: p }) => {
   await p.goto("/");
   await p.click("#go17");
 });
-test("nine tools, staged properties and brush modes", async ({ page: p }) => {
+test("nine tools, single and double click, live properties and brush modes", async ({
+  page: p,
+}) => {
   expect(
     await p
       .locator("#belt [data-tool]")
@@ -43,15 +45,19 @@ test("nine tools, staged properties and brush modes", async ({ page: p }) => {
   await p.keyboard.press("Enter");
   await expect(p.locator(cell(21))).toHaveAccessibleName(/Bomber/);
   await p.click(cell(21));
+  await expect(p.locator("#beeDetail")).toBeHidden();
+  for (const id of ["editStats", "bin", "lockSlot"])
+    await expect(p.locator("#" + id)).toBeVisible();
+  await p.click("#editStats");
   await p.fill("#beeEdit " + field("level"), "20");
   await p.click("#closeBee");
-  await expect(p.locator(cell(21))).not.toHaveAccessibleName(/Level 20/);
-  await p.click(cell(21));
+  await expect(p.locator(cell(21))).toHaveAccessibleName(/Level 20/);
+  await p.dblclick(cell(21));
   await p.fill("#beeEdit " + field("level"), "21");
   await p.check("#beeEdit " + field("gifted"));
   await p.selectOption("#beeEdit " + field("mutation"), "Attack");
   await p.fill("#beeEdit " + field("amount"), "4");
-  await p.click("#applyBee");
+  await p.click("#closeBee");
   await attach(p, 21);
   await p.click(tool("i"));
   await p.click(cell(21));
@@ -240,6 +246,18 @@ test("combo Catalog details, free bee reuse, held movement and equipment storage
 });
 test.describe("phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  test("single tap selects, double tap opens compact editor", async ({
+    page: p,
+  }) => {
+    await p.tap(cell(47));
+    await expect(p.locator("#editStats")).toBeVisible();
+    await expect(p.locator("#beeDetail")).toBeHidden();
+    await p.tap(cell(47));
+    await expect(p.locator("#beeEdit")).toBeVisible();
+    await expect(p.locator("#beeEdit")).toContainText("C1");
+    await expect(p.locator("#beeProfile .giftBonus")).toBeVisible();
+    await expect(p.locator("#applyBee,.profileMods")).toHaveCount(0);
+  });
   test("Multi, Box, Clear, combo hold, and touch Catalog placement", async ({
     page: p,
     browserName,

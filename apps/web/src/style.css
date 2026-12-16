@@ -6116,15 +6116,9 @@ body[data-skin="Light"]
   color: var(--gold);
   font-weight: 600;
 }
-#applyBee,
 #memberCombo {
   width: 100%;
   margin-top: 9px;
-}
-#applyBee {
-  position: sticky;
-  bottom: 0;
-  box-shadow: 0 0 0 5px var(--panel);
 }
 #beeDetail #closeBee {
   position: sticky;
@@ -6306,10 +6300,6 @@ body[data-skin="Light"]
 }
 #stage #stashZone.over span {
   background: var(--gold);
-}
-#applyBee {
-  background: var(--gold);
-  color: #131c2a;
 }
 @media (max-width: 960px) {
   #stage #stashZone {

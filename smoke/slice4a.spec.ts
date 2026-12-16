@@ -46,15 +46,15 @@ test("Beequip search, grid, rows, favorites and floating details", async ({
   await p.click("#grid");
   await expect(p.locator("#grid")).toHaveText("rows");
   await p.click(gear);
-  for (const label of [
-    "Festive Wreath",
-    "Potential",
-    "Festive Mark",
-    "Hive bonuses",
-    "Caustic only",
-  ])
+  for (const label of ["Festive Wreath", "Festive Mark", "Hive bonuses"])
     await expect(p.locator("#beeProfile")).toContainText(label);
   expect(await geometry()).toEqual(before);
+  await expect(p.locator("#beeProfile")).not.toContainText(
+    /Potential|Caustic only|Wax/,
+  );
+  await expect(
+    p.locator('.requiredFace[aria-label="Festive Bee"] svg'),
+  ).toBeVisible();
   await p.click("#closeBee");
   await p.click("[data-gear-star=festive-wreath]");
   await p.click("#equipPane .searchOptions");

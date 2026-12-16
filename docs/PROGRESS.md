@@ -36,6 +36,10 @@ File saves a version 3 `.bssc` with stable recipe and member IDs. Versions 1 and
 
 Run `corepack pnpm build` then `corepack pnpm exec playwright test smoke/slice2.spec.ts` for targeted coverage of inline and bulk delete, Undo and Redo, identity, tab isolation, equipment, combo members, older inputs, malformed snapshots and emulated phone gestures. Verify the [preview](https://ui-overhaul.bsscomb.pages.dev/) with real phone downloads and existing saves before the next slice.
 
+## Catalog and hive editor follow-up
+
+[Draft PR #20](https://github.com/Stempyx3D/bsscomb/pull/20) adds SVG favorites, compact Catalog and hive details, Beequip requirement portraits and a single-row canvas toolbar with local file and image shortcuts. With Select, click a bee for actions and double-click or use the pencil to edit. Valid fields save on change and support Undo. Project fields and equipment rolls remain unchanged. Run the Chromium suite and check the narrow toolbar and double tap on a physical phone before approval.
+
 ## Panel and toolbar QA revisions
 
 [Draft PR #20](https://github.com/Stempyx3D/bsscomb/pull/20) continues from `e1c840c`. Compact Catalog and Inventory panels use the owner's screenshot references. The magnifier opens extended filters. The item count opens Inventory actions. At narrow canvas widths the zoom button opens the same scale controls. The title and other buttons stay on the top row. Locked cells show a vector padlock beside their coordinate. Combo placement remains available on hover, keyboard focus and touch.

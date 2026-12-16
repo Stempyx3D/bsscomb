@@ -28,6 +28,9 @@ const art = (t) => beequipIcons.get(t.id).html;
 const byId = new Map(templates.map((t) => [t.id, t]));
 
 export function beequipCatalog({
+  favoriteIcon,
+  colors,
+  faceFor,
   $,
   esc,
   hint,
@@ -72,7 +75,7 @@ export function beequipCatalog({
         const on = favorites.has(t.id);
         return `<div class="card species">
      <button class="arm" data-template="${t.id}" aria-label="${esc(t.name)}" aria-haspopup="dialog">${art(t)}<div>${esc(t.name)}<span>Lv ${t.minLevel}+ · ${t.color} color · Limit ${t.hiveLimit}</span><span>${esc(names(t, "hive"))}</span></div></button>
-     <button class="star" data-gear-star="${t.id}" aria-pressed="${on}" aria-label="Favorite ${esc(t.name)}">${on ? "★" : "☆"}</button></div>`;
+     <button class="star" data-gear-star="${t.id}" aria-pressed="${on}" aria-label="Favorite ${esc(t.name)}">${favoriteIcon}</button></div>`;
       })
       .join("");
   }
@@ -111,26 +114,7 @@ export function beequipCatalog({
     if (!rows.length) return "";
     return `<div class="gearStats"><b>${title}</b>${rows
       .map((s) => {
-        const roll = s.chance
-          ? [
-              "Base",
-              s.base || "ability",
-              s.chance === "100%" ? "" : "(" + s.chance + ")",
-            ]
-              .filter(Boolean)
-              .join(" ")
-          : "";
-        const wax = s.wax;
-        const upgrade = wax
-          ? [
-              wax.causticOnly ? "Caustic only" : "Wax",
-              wax.increment,
-              wax.limit && "up to " + wax.limit + "×",
-            ]
-              .filter(Boolean)
-              .join(" ")
-          : "";
-        return `<div><span>${esc(label(s))}</span> ${esc(s.range?.replace(/^(.+) – \1$/, "$1") || "")}<small>${esc([roll, upgrade].filter(Boolean).join(" · "))}</small></div>`;
+        return `<div><span>${esc(label(s))}</span> ${esc(s.range?.replace(/^(.+) – \1$/, "$1") || "")}</div>`;
       })
       .join("")}</div>`;
   }
@@ -162,13 +146,31 @@ export function beequipCatalog({
     openProfile(button);
   };
   function profile(t) {
+    const { bees, rarities } = t.requirements;
+    const faces = bees
+      .map(
+        (name) =>
+          `<span class="requiredFace" title="${esc(name)}" role="img" aria-label="${esc(name)}">${faceFor(name)}</span>`,
+      )
+      .join("");
+    const types = rarities
+      .map((r) => `<b style="color:${colors[r]}">${esc(r)}</b>`)
+      .join(" / ");
+    const rest = applies({
+      ...t,
+      requirements: { ...t.requirements, bees: [], rarities: [] },
+    });
+    const conditions = [
+      types,
+      rest === "All bees" && (faces || types) ? "" : esc(rest),
+    ]
+      .filter(Boolean)
+      .join(" · ");
     return `<h2 id="beeHeading">${esc(t.name)}</h2>
      <div class="profileHead">${art(t)}<div><b>${t.category}</b><span>${t.color} color</span>
       <dl><div><dt>Level</dt><dd>${t.minLevel}+</dd></div><div><dt>Hive limit</dt><dd>${t.hiveLimit}</dd></div></dl></div></div>
-     <div class="profileRate">Bees: ${esc(applies(t))}</div>
-     <div class="profileRate">Potential ${t.potential.min}–${t.potential.max} ★ · ${t.wax.attempts} wax attempts</div>
-     ${group(t, "bee", "Bee stats")}${group(t, "ability", "Abilities")}${group(t, "hive", "Hive bonuses")}
-     <div class="profileRate">Possible ranges across rolls and upgrades. Bonuses can vary by potential and wax.</div>`;
+     <div class="profileRate gearRequirements">Bees: ${faces}${conditions}</div>
+     ${group(t, "bee", "Bee stats")}${group(t, "ability", "Abilities")}${group(t, "hive", "Hive bonuses")}`;
   }
   return {
     profile,

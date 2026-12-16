@@ -15,17 +15,11 @@ import { inventoryView } from "./inventoryView";
 import { alphaVersion, releaseLabel, releaseEntry } from "./version";
 /* global Event,queueMicrotask,structuredClone,document,matchMedia,window,innerWidth,innerHeight,requestAnimationFrame,DOMPoint,clearTimeout,setTimeout,performance,MouseEvent,ResizeObserver,MutationObserver,crypto,FormData,Blob,URL,navigator,File,confirm,Image,ClipboardItem */
 import ukExtra from "./uk.json";
-import {
-  beeProfiles,
-  beeAbilityInfo,
-  bonuses,
-  catalog10,
-  mutations,
-  mut10,
-  mutationColors,
-} from "./rules";
+import { bonuses, catalog10, mutations, mut10, mutationColors } from "./rules";
 import { catalog } from "../../../packages/game-data/src";
 import { translateFile } from "./persistence";
+const favoriteIcon =
+  '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 3.1 6.5 7.1 1-5.1 5 .98 7.1L12 18.2l-6.08 3.4 1-7.1-5.12-5 7.1-1Z"/></svg>';
 const species = catalog.species;
 export function mount(store, png) {
   const recipes = catalog.variants.map(
@@ -1428,6 +1422,12 @@ export function mount(store, png) {
       });
     }
     view(false);
+    $("openLocal").onclick = () => $("localFile").click();
+    $("localFile").onchange = (e) => {
+      read8(e.target.files[0]);
+      e.target.value = "";
+    };
+    $("shareImage").onclick = () => imagePanel8();
     $("viewMenu").onclick = () => view($("viewOptions").hidden);
     function closePicker() {
       if (target >= 0) cell(target)?.classList.remove("target");
@@ -1688,7 +1688,7 @@ export function mount(store, png) {
     titleMode(false);
     function syncZoom() {
       const bar = nameBox.parentElement;
-      const compact = bar.clientWidth < uiPx(475);
+      const compact = bar.clientWidth < uiPx(575);
       if (compact === bar.classList.contains("compactZoom")) return;
       bar.classList.toggle("compactZoom", compact);
       const controls = $("zoomControls");
@@ -2254,7 +2254,7 @@ export function mount(store, png) {
             else group.add(d.i);
           }
           board();
-        } else choose(d.i);
+        } else tapBee(d.i, e);
         return;
       }
       if (d.box) {
@@ -2789,7 +2789,7 @@ export function mount(store, png) {
       for (const b of document.querySelectorAll("[data-favorites]")) {
         const on = $(b.dataset.favorites).value === "Favorites";
         b.setAttribute("aria-pressed", on);
-        b.textContent = on ? "★" : "☆";
+        b.innerHTML = favoriteIcon;
       }
     }
     for (const b of document.querySelectorAll("[data-favorites]")) {
@@ -2959,7 +2959,7 @@ export function mount(store, png) {
       }
     }
     function star(k, title, on) {
-      return `<button class="star" data-star="${k}" aria-label="Favorite ${esc(title)}" aria-pressed="${on}">${on ? "★" : "☆"}</button>`;
+      return `<button class="star" data-star="${k}" aria-label="Favorite ${esc(title)}" aria-pressed="${on}">${favoriteIcon}</button>`;
     }
     function empty(name, msg) {
       return `<div class="empty">No ${name} found.<p>${msg}</p><button data-empty>Clear filters</button></div>`;
@@ -3020,7 +3020,7 @@ export function mount(store, png) {
             if (fold.has(title)) return heading;
             return (
               heading +
-              `<div class="card species"><button class="arm" data-bee="${v}" aria-haspopup="dialog" aria-label="${name} Bee · ${tr10(color)} · ${t10(bonuses[abc.indexOf(v)])}">${svgFace(v)}<div>${name} Bee<span>${color} · ${t10(bonuses[abc.indexOf(v)])}</span></div></button>${star(v, name, fav.has(v))}</div>`
+              `<div class="card species" style="--tone:${colors[rarity]}"><button class="arm" data-bee="${v}" aria-haspopup="dialog" aria-label="${name} Bee · ${tr10(color)} · ${t10(bonuses[abc.indexOf(v)])}">${svgFace(v)}<div>${name} Bee<span>${color} · ${rarity}</span><span>${t10(bonuses[abc.indexOf(v)])}</span></div></button>${star(v, name, fav.has(v))}</div>`
             );
           })
           .join("") ||
@@ -3113,7 +3113,7 @@ export function mount(store, png) {
             : missing
               ? "Missing " + r.missing
               : "Rearrange";
-      return `<article class="card recipe" data-combo="${r.i}" style="--tone:${r.tint}"><div class="comboHead"><button class="comboOpen" data-recipe="${r.i}" aria-label="${esc(r.title)}" aria-haspopup="dialog">${r.icon}<span><b>${esc(r.title)}</b><small>${esc(r.names)}</small></span></button><button class="add8" data-op="add8:${r.i}" title="Place on hive" aria-label="Place ${esc(r.title)} on hive">${icon("M12 2l9 5v10l-9 5-9-5V7zM8 12h8m-4-4 4 4-4 4")}</button><div class="pair8">${star(r.i, r.title, saved.has(r.i))}<button class="lens" data-${matched ? "view" : "shape"}="${r.i}" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button></div></div><p>${esc(r.effect)}</p><div class="summary"><span class="info">${info}</span><span class="badge" style="color:${matched ? "#87ebc9" : r.need ? ["", "", "", "#ffda62", "#cf9afa", "#ff995a"][r.state] : !missing ? "#90ceff" : missing === 1 ? "#ffd475" : missing === 2 ? "#ffb074" : "#ff988a"}">${status}</span></div>${reqCard10(r)}</article>`;
+      return `<article class="card recipe" data-combo="${r.i}" style="--tone:${r.tint}"><div class="comboHead"><button class="comboOpen" data-recipe="${r.i}" aria-label="${esc(r.title)}" aria-haspopup="dialog">${r.icon}<span><b>${esc(r.title)}</b><small>${esc(r.cells.map(([v]) => nameOf(v)).join(" · "))}</small><small>${t10(r.effect)}</small></span></button><button class="add8" data-op="add8:${r.i}" title="Place on hive" aria-label="Place ${esc(r.title)} on hive">${icon("M12 2l9 5v10l-9 5-9-5V7zM8 12h8m-4-4 4 4-4 4")}</button><div class="pair8">${star(r.i, r.title, saved.has(r.i))}<button class="lens" data-${matched ? "view" : "shape"}="${r.i}" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button></div></div><p>${esc(r.effect)}</p><div class="summary"><span class="info">${info}</span><span class="badge" style="color:${matched ? "#87ebc9" : r.need ? ["", "", "", "#ffda62", "#cf9afa", "#ff995a"][r.state] : !missing ? "#90ceff" : missing === 1 ? "#ffd475" : missing === 2 ? "#ffb074" : "#ff988a"}">${status}</span></div>${reqCard10(r)}</article>`;
     }
     function library() {
       $("ct").options[1].textContent = tr10(
@@ -3309,7 +3309,18 @@ export function mount(store, png) {
           : label(i) + " · " + nameOf(v) + " Bee placed",
       );
     }
-    function choose(i) {
+    let lastTap = null;
+    function tapBee(i, e) {
+      const now = performance.now();
+      const twice =
+        first === i &&
+        lastTap?.i === i &&
+        now - lastTap.time < 420 &&
+        Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 16;
+      choose(i, twice);
+      lastTap = twice ? null : { i, time: now, x: e.clientX, y: e.clientY };
+    }
+    function choose(i, details = false) {
       if (adding) {
         commitAdd(i);
         return;
@@ -3345,7 +3356,7 @@ export function mount(store, png) {
       } else {
         first = i;
         board();
-        showBee(hive[i], cell(i), i);
+        if (details) showBee(hive[i], cell(i), i);
       }
     }
     $("board").onclick = (e) => {
@@ -3487,7 +3498,7 @@ export function mount(store, png) {
       }
       if (e.key === "F2") {
         equip("v");
-        choose(i);
+        choose(i, true);
         return;
       }
       if (["Enter"].includes(e.key)) {
@@ -3578,6 +3589,8 @@ export function mount(store, png) {
       recent.length = Math.min(12, recent.length);
     }
     function closeBee(restore = false) {
+      if ($("beeEdit")?.contains(document.activeElement))
+        document.activeElement.blur();
       hint.hidden = beeDetail.hidden = true;
       $("gearEdit")?.remove();
       if (restore) detailButton?.focus({ preventScroll: true });
@@ -3591,86 +3604,45 @@ export function mount(store, png) {
         "px";
     }
     function showBee(v, button, i = -1) {
+      lastTap = null;
       closeBee();
       closeStat();
       closePicker();
       detailButton = button;
       const name = nameOf(v);
-      const [
-        energy,
-        speed,
-        attack,
-        gather,
-        gTime,
-        convert,
-        cTime,
-        tokens,
-        passive,
-      ] = beeProfiles[name];
-      const stats = [
-        ["Energy", energy === Infinity ? "∞" : energy],
-        ["Speed", speed],
-        ["Attack", attack],
-      ];
-      const modifiers = [];
-      const difference = (key, n, suffix = "") => {
-        const value = Math.round(n * 100) / 100;
-        if (value)
-          modifiers.push(
-            (value > 0 ? "+" : "") + value + suffix + " " + tr10(key),
-          );
-      };
-      if (energy === Infinity) modifiers.push("∞ " + tr10("Energy"));
-      else difference("Energy", energy - 20);
-      difference("Movespeed", 100 * (speed / 14 - 1), "%");
-      difference("Gather Amount", gather - 10);
-      difference("Gather Time", gTime - 4, "s");
-      difference("Convert Amount", convert - 80);
-      difference("Convert Time", cTime - 4, "s");
-      difference("Attack", attack - 1);
-      if (name === "Shocked") difference("Sleep Time", -50, "%");
-      if (name === "Precise") {
-        difference("Critical chance", 5, "%");
-        difference("Super-Crit Chance", 3, "%");
+      const color = colors[rarity(v)],
+        bonus = t10(bonuses[abc.indexOf(v)]);
+      if (i < 0) {
+        $("beeProfile").innerHTML =
+          `<h2 id="beeHeading" class="catalogHeading">${tr10("Bee details")}</h2>
+          <div class="catalogPortrait" style="--tone:${color}">${svgFace(v)}
+          <div><b>${name} Bee</b><div>${tone(v)} · ${rarity(v)}</div></div></div>
+          <div class="catalogBonus"><span>${tr10("Gifted hive bonus")}</span>${bonus}</div>`;
+      } else {
+        editProfile(i, v, color, bonus);
       }
-      const ability = (label, isPassive = false) => {
-        const key = label.split(" (")[0].replace(/\+$/, "");
-        return `<div class="profileAbility"><h3>[${isPassive ? tr10("Passive") + " · " : ""}${esc(label)}]</h3><p>${t10(beeAbilityInfo[key])}</p></div>`;
-      };
-      const uk = cfg.lang !== "English";
-      $("beeProfile").innerHTML = `<h2 id="beeHeading">${name} Bee</h2>
-          <div class="profileHead">${svgFace(v)}<div>
-          <b>${rarity(v)}</b><span>${tone(v)}</span>
-          <dl>${stats.map(([key, value]) => `<div><dt>${key}</dt><dd>${value}</dd></div>`).join("")}</dl></div></div>
-          <div class="profileRate">${uk ? `Збирає ${gather} пилку за ${gTime} с` : `Collects ${gather} pollen in ${gTime}s`}</div>
-          <div class="profileRate">${uk ? `Виробляє ${convert} меду за ${cTime} с` : `Makes ${convert} honey in ${cTime}s`}</div>
-          <div class="giftBonus"><b>★ ${tr10("Gifted Hive Bonus")}</b><div>${t10(bonuses[abc.indexOf(v)])}</div></div>
-          ${modifiers.length ? `<p class="profileMods">${esc(modifiers.join(", "))}</p>` : ""}
-          ${
-            tokens
-              ? tokens
-                  .split(" · ")
-                  .map((token) => ability(token))
-                  .join("")
-              : ""
-          }
-          ${passive ? ability(passive, true) : ""}`;
-      if (i >= 0) editProfile(i);
       openProfile(button);
     }
-    function editProfile(i) {
+    function editProfile(i, v, color, bonus) {
       const t = traits[i],
-        r = activeAt(i);
-      const profile = $("beeProfile");
-      profile.querySelector(".profileHead").insertAdjacentHTML(
-        "afterend",
-        `<form id="beeEdit">
-        <fieldset ${locked.has(i) ? "disabled" : ""}><legend>${label(i)} ${locked.has(i) ? tr10("Locked") : ""}</legend>
-        ${statFields(t)}</fieldset>
-        ${t.beequip ? '<button id="memberGear" type="button">Beequip · ' + esc(t.beequip.name) + "</button>" : ""}
-        ${r ? '<button id="memberCombo" type="button">' + esc(r.title) + " ↗</button>" : ""}
-        </form>`,
-      );
+        r = activeAt(i),
+        lockedBee = locked.has(i);
+      $("beeProfile").innerHTML =
+        `<h2 id="beeHeading" style="color:${color}">${nameOf(v)} Bee</h2>
+        <form id="beeEdit">
+          <fieldset ${lockedBee ? "disabled" : ""}>
+            <div class="profileHead">${svgFace(v)}<div>
+              <b style="color:${color}">${rarity(v)}</b><span>${tone(v)}</span>
+              ${levelInput(t)}
+              <span>ID · ${label(i)} ${lockedBee ? tr10("Locked") : ""}</span>
+            </div></div>
+            <label class="pair"><input type="checkbox" data-field="gifted" ${t.gifted ? "checked" : ""}>${tr10("Gifted")}</label>
+            ${mutInput(t)}
+          </fieldset>
+          ${t.beequip ? '<button id="memberGear" type="button">Beequip · ' + esc(t.beequip.name) + "</button>" : ""}
+          ${r ? '<button id="memberCombo" type="button">' + esc(r.title) + " ↗</button>" : ""}
+        </form>
+        <div class="giftBonus"><b>★ ${tr10("Gifted Hive Bonus")}</b><div>${bonus}</div></div>`;
       if (t.beequip) $("memberGear").onclick = () => equipment.edit(i);
       if (r) $("memberCombo").onclick = () => showCombo(r, cell(i));
       const form = $("beeEdit");
@@ -3687,23 +3659,27 @@ export function mount(store, png) {
         );
         a.value = m ? a.valueAsNumber || 1 : 0;
       };
-      if (!locked.has(i))
-        profile.insertAdjacentHTML(
-          "beforeend",
-          '<button form="beeEdit" id="applyBee" type="submit" class="primary">' +
-            tr10("Apply") +
-            "</button>",
-        );
-      form.onsubmit = (e) => {
-        e.preventDefault();
-        closeBee();
+      form.onkeydown = (e) => {
+        if (e.key === "Enter" && e.target.type === "number") {
+          e.preventDefault();
+          e.target.blur();
+        }
+      };
+      form.onsubmit = (e) => e.preventDefault();
+      form.onchange = (e) => {
         if (traits[i].id !== t.id || locked.has(i)) return;
+        if (!e.target.validity.valid) {
+          e.target.value = traits[i][e.target.dataset.field];
+          return;
+        }
         updateBee(i, {
           level: field("level").valueAsNumber,
           gifted: field("gifted").checked,
           mutation: field("mutation").value,
           amount: field("amount").valueAsNumber,
         });
+        if (!traits[i].beequip) $("memberGear")?.remove();
+        if (!activeAt(i)) $("memberCombo")?.remove();
       };
     }
     function requirements(r) {
@@ -3776,7 +3752,7 @@ export function mount(store, png) {
       )
         return;
       const v = b.dataset.bee;
-      hint.innerHTML = `<b>${nameOf(v)} Bee</b><div>${tone(v)} · ${t10(bonuses[abc.indexOf(v)])}</div>`;
+      hint.innerHTML = `<b style="color:${colors[rarity(v)]}">${nameOf(v)} Bee</b><div>${tone(v)} · ${rarity(v)}</div><p>${t10(bonuses[abc.indexOf(v)])}</p>`;
       hint.hidden = false;
       dock(hint, b.getBoundingClientRect());
     });
@@ -3788,6 +3764,9 @@ export function mount(store, png) {
     });
 
     const gearCatalog = beequipCatalog({
+      favoriteIcon,
+      colors,
+      faceFor: (name) => svgFace(abc[bees.indexOf(name.replace(/ Bee$/, ""))]),
       $,
       esc,
       hint,
@@ -4206,7 +4185,6 @@ export function mount(store, png) {
         toggle(saved, +star);
         if (prefs.favOnly) board();
         if (ct !== "Favorites") {
-          c.textContent = saved.has(+star) ? "★" : "☆";
           c.setAttribute("aria-pressed", saved.has(+star));
           return;
         }

@@ -93,9 +93,9 @@ test("live targets, rejected drops, swap two rolls, reopen and undo", async ({
   await expect(p.locator(stored)).toHaveCount(2);
   await p.click("#undo");
   await expect(p.locator(badge)).toBeVisible();
-  await p.click(cell(45));
+  await p.dblclick(cell(45));
   await p.fill("#beeEdit [data-field=level]", "2");
-  await p.click("#applyBee");
+  await p.click("#closeBee");
   await expect(p.locator("#notice8")).toContainText("Requires level 3");
   await expect(p.locator(stored)).toHaveCount(2);
   await p.click("#undo");
