@@ -16,6 +16,7 @@ import {
   alphaVersion,
   releaseLabel,
   releaseEntry,
+  release020,
   release010,
 } from "./version";
 /* global Event,queueMicrotask,structuredClone,document,matchMedia,window,innerWidth,innerHeight,requestAnimationFrame,DOMPoint,clearTimeout,setTimeout,performance,MouseEvent,ResizeObserver,MutationObserver,crypto,FormData,Blob,URL,navigator,File,confirm,Image,ClipboardItem */
@@ -4599,6 +4600,7 @@ export function mount(store, png) {
         .join("");
       $("tabList")
         .querySelector("[aria-pressed=true]")
+        ?.closest(".doc6")
         ?.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
     function closeDoc(id) {
@@ -8910,6 +8912,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
 
     const releases17 = [
       releaseEntry,
+      release020,
       release010,
       [
         "0.13",
