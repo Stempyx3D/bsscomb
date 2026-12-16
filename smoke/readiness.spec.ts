@@ -156,7 +156,7 @@ for (const [width, height] of [
           .brand span { color:var(--gold); }
           @media (min-width: 961px) {
             body header { justify-content:flex-start; column-gap:0; }
-            body header #menus8 { margin-left:80px; }
+            body header #menus8 { margin-left:40px; }
             body header nav { margin-left:auto; }
           }`,
       });
