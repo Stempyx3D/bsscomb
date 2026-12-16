@@ -300,3 +300,61 @@ test("catalog and canvas controls keep their geometry at narrow widths and with 
   expect(await add.boundingBox()).toEqual(button);
   expect(await geometry(p)).toEqual(before);
 });
+
+test("Help and question mark open Keybindings after General", async ({
+  page: p,
+}) => {
+  await open(p);
+  await p.click("#openPrefs10");
+  await p.keyboard.press("Escape");
+  await p.click("[data-menu8=Help]");
+  await p.click("#pop8 [data-op=shortcuts]");
+  for (const attempt of [1, 2]) {
+    if (attempt === 2) await p.keyboard.press("?");
+    await expect(p.locator("#cats10 [aria-pressed=true]")).toHaveText(
+      "Keybindings",
+    );
+    await expect(p.locator("#content10 [data-key10]").first()).toBeVisible();
+    await p.keyboard.press("Escape");
+    await expect(p.locator("#settings10")).toBeHidden();
+    await expect(p.locator("#search10")).not.toBeFocused();
+  }
+});
+test.describe("Mobile sheet dismissal", () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  test("tap the exposed hive or pull the grip down on either panel", async ({
+    page: p,
+  }) => {
+    await open(p);
+    const session = await p.context().newCDPSession(p);
+    for (const [toggle, panel] of [
+      ["#pick", "#bees"],
+      ["#trace", "#links"],
+    ] as const) {
+      await p.tap(toggle);
+      await expect(p.locator(panel)).toBeVisible();
+      await p.touchscreen.tap(195, 250);
+      await expect(p.locator(panel)).toBeHidden();
+      await expect(p.locator("#undo")).toBeDisabled();
+      await p.tap(toggle);
+      const grip = p.locator(panel + " .sheetGrip");
+      await grip.hover();
+      const b = (await grip.boundingBox())!;
+      const x = b.x + b.width / 2,
+        y = b.y + b.height / 2;
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ x, y }],
+      });
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x, y: y + 80 }],
+      });
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
+      });
+      await expect(p.locator(panel)).toBeHidden();
+    }
+  });
+});

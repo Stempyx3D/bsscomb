@@ -104,7 +104,7 @@ export function mount(store, png) {
         .replaceAll('"', "&quot;");
   const colors = {
       Mythic: "#cfadff",
-      Event: "#76eace",
+      Event: "#b2ff73",
       Legendary: "#91dbff",
       Epic: "#ffcf51",
       Rare: "#f3f5ff",
@@ -1413,7 +1413,7 @@ export function mount(store, png) {
       $("viewOptions").hidden = !on;
       $("viewMenu").setAttribute("aria-expanded", on);
       $("viewMenu").innerHTML = icon(
-        on ? "M5 9l7 7 7-7" : "M3 5h18M3 12h18M3 19h18",
+        on ? "M5 9l7 7 7-7" : "M3 4h18M3 12h18M3 20h18",
       );
       const r = $("viewMenu").getBoundingClientRect();
       Object.assign($("viewOptions").style, {
@@ -3442,7 +3442,8 @@ export function mount(store, png) {
         !e.altKey
       ) {
         if (e.key === "?") {
-          settings();
+          e.preventDefault();
+          openKeybindings();
           return;
         }
         if (e.key.toLowerCase() === "f") {
@@ -6015,6 +6016,9 @@ Settings could not be saved|Не вдалося зберегти налашту�
         ">" +
         t10(s) +
         "</button>";
+    function openKeybindings() {
+      settings(groups10.findIndex(([name]) => name === "Keybindings"));
+    }
     function settings(page = 0) {
       if (dlg.open) dlg.close();
       hideMenus8();
@@ -6401,6 +6405,9 @@ Settings could not be saved|Не вдалося зберегти налашту�
         case "compare":
           compare();
           break;
+        case "shortcuts":
+          openKeybindings();
+          break;
         case "settings":
           settings();
           break;
@@ -6657,7 +6664,9 @@ Settings could not be saved|Не вдалося зберегти налашту�
     });
     function init6() {
       for (const b of [
-        ...["undo", "redo", "pick", "trace", "hide"].map((id) => $(id)),
+        ...["undo", "redo", "pick", "trace", "hide", "dismissPanel"].map((id) =>
+          $(id),
+        ),
         ...$("selectChips").querySelectorAll("button"),
       ]) {
         let down = null,
@@ -6843,15 +6852,44 @@ Settings could not be saved|Не вдалося зберегти налашту�
       $("tabList").ondblclick = (e) => {
         if (e.target.dataset.op === "switch") titleMode(true);
       };
+      $("dismissPanel").onclick = () => panel("");
       for (const id of ["bees", "links"]) {
-        let y;
-        const head = $(id).querySelector(".row");
-        head.ontouchstart = (e) => (y = e.touches[0].clientY);
-        head.ontouchend = (e) => {
-          let d = e.changedTouches[0].clientY - y;
-          if (d > 52) panel("");
-          if (d < -40) $(id).classList.toggle("tall6");
+        const sheet = $(id),
+          head = sheet.querySelector(".panelTitle"),
+          grip = head.querySelector(".sheetGrip");
+        let drag, moved;
+        grip.onclick = (e) => {
+          if (!e.detail || !moved) panel("");
         };
+        head.onpointerdown = (e) => {
+          if (
+            !mobile.matches ||
+            !e.isPrimary ||
+            e.button !== 0 ||
+            (e.target.closest("button") && e.target !== grip)
+          )
+            return;
+          moved = false;
+          drag = { id: e.pointerId, y: e.clientY };
+          e.target.setPointerCapture(e.pointerId);
+        };
+        head.onpointermove = (e) => {
+          if (drag?.id !== e.pointerId) return;
+          if (Math.abs(e.clientY - drag.y) > 6) moved = true;
+          sheet.style.transform = `translateY(${Math.max(0, e.clientY - drag.y)}px)`;
+        };
+        head.onlostpointercapture =
+          head.onpointercancel =
+          head.onpointerup =
+            (e) => {
+              if (drag?.id !== e.pointerId) return;
+              const d = e.clientY - drag.y;
+              drag = null;
+              sheet.style.transform = "";
+              if (e.type !== "pointerup") return;
+              if (d > 36) panel("");
+              if (d < -40) sheet.classList.toggle("tall6");
+            };
       }
       // Measure from the original board, so a parallel swipe also works at fit.
       let pair = null;
@@ -8617,7 +8655,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
       ],
       Help: [
         ["guide8", "Quick guide"],
-        ["settings", "Keyboard shortcuts", "?"],
+        ["shortcuts", "Keyboard shortcuts", "?"],
       ],
     };
     function hideMenus8() {

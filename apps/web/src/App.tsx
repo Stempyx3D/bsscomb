@@ -89,8 +89,10 @@ export function App() {
       <div id="marquee" hidden></div>
       <dialog id="dialog" aria-labelledby="dialogtitle"></dialog>
       <main>
+        <button id="dismissPanel" aria-label="Close panel" />
         <aside id="bees" aria-label="Catalog">
           <div className="row panelTitle">
+            <button className="sheetGrip" aria-label="Close Catalog" />
             <h2>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" />
@@ -386,6 +388,7 @@ export function App() {
         </section>
         <aside id="links" aria-label="Inventory">
           <div className="row panelTitle">
+            <button className="sheetGrip" aria-label="Close Inventory" />
             <h2>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M7 4.5l9 5M12 12v10" />

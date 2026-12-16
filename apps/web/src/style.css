@@ -4962,6 +4962,10 @@ body #catalog .species button.arm[aria-pressed="true"] :is(div, span) {
   }
 }
 
+#dismissPanel,
+.sheetGrip {
+  display: none;
+}
 /* Preserve space for the hive and the complete toolbar on shorter desktops. */
 .scaled-desktop #stage #belt button {
   flex-shrink: 1;
@@ -5431,15 +5435,42 @@ body[data-skin="Light"]
     position: relative;
     padding-top: 10px;
   }
-  .panelTitle:before {
-    content: "";
+  body.focus main:has(aside.show) #dismissPanel {
+    display: block;
     position: absolute;
-    top: 0;
-    left: 45%;
-    width: 10%;
+    inset: 0;
+    z-index: 13;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    touch-action: manipulation;
+  }
+  body.focus aside.show .panelTitle {
+    touch-action: none;
+    user-select: none;
+  }
+  body.focus aside.show .sheetGrip {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 88px;
+    height: 24px;
+    min-height: 0;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    touch-action: none;
+    cursor: grab;
+  }
+  .sheetGrip::before {
+    content: "";
+    width: 44px;
     height: 4px;
     border-radius: 3px;
-    background: var(--line);
+    background: var(--muted);
   }
   #beeDetail {
     inset: auto 0 0;

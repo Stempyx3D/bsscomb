@@ -467,10 +467,6 @@ body #stored.grid .combos .arm svg {
   gap: 3px;
   align-items: center;
 }
-body .boardHead .bar.compactZoom > button[id] svg {
-  width: 18px;
-  height: 18px;
-}
 body .boardHead .bar.compactZoom #hiveTitle {
   gap: 1px;
   display: flex;
@@ -804,14 +800,31 @@ body #bees button:is(.star, .onlyStars)[aria-pressed="true"] svg {
   width: 26px;
   height: 26px;
 }
-.boardHead .bar :is(#shareImage, #openLocal) svg {
-  width: 20px;
-  height: 20px;
+/* Compensate for different padding in the 24-unit glyphs. */
+body
+  .boardHead
+  .bar
+  > button:is(#zoomMenu, #fit, #full, #keys, #viewMenu, #openLocal, #shareImage)
+  svg {
+  display: block;
+  width: var(--glyph-size, 24px);
+  height: var(--glyph-size, 24px);
+  margin: 0;
   stroke: currentColor;
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
   fill: none;
+}
+#fit {
+  --glyph-size: 22px;
+}
+#keys {
+  --glyph-size: 21px;
+}
+#viewMenu,
+#openLocal {
+  --glyph-size: 25px;
 }
 @media (min-width: 961px) {
   body header {
