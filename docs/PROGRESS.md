@@ -38,7 +38,7 @@ Run `corepack pnpm build` then `corepack pnpm exec playwright test smoke/slice2.
 
 ## Panel and toolbar QA revisions
 
-[Draft PR #20](https://github.com/Stempyx3D/bsscomb/pull/20) continues from `e1c840c`. Compact Catalog and Inventory panels use the owner's screenshot references. The magnifier opens extended filters. The item count opens Inventory actions. At narrow canvas widths the zoom button opens the same scale controls. The title and other buttons stay on the top row.
+[Draft PR #20](https://github.com/Stempyx3D/bsscomb/pull/20) continues from `e1c840c`. Compact Catalog and Inventory panels use the owner's screenshot references. The magnifier opens extended filters. The item count opens Inventory actions. At narrow canvas widths the zoom button opens the same scale controls. The title and other buttons stay on the top row. Locked cells show a vector padlock beside their coordinate. Combo placement remains available on hover, keyboard focus and touch.
 
 The [artwork manifest](../apps/web/beequip-sources.json) matches the 41 existing IDs. See [build and offline behavior](../apps/web/src/assets/beequips/README.md). Confirm artwork rights and physical device behavior before release. Review the current checks before merging.
 

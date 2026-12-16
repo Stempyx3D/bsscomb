@@ -25,6 +25,15 @@ test("a complete update reloads independently offline without interrupting anoth
     const file = req.url === "/" ? "index.html" : req.url!.slice(1);
     try {
       if (!/^(assets\/)?[\w.-]+$/.test(file)) throw Error();
+      if (file.endsWith(".png") || file.endsWith(".webp")) {
+        const bytes = await readFile(root + file);
+        res.writeHead(200, {
+          "Content-Type": "image/" + extname(file).slice(1),
+          "Cache-Control": "no-store",
+        });
+        res.end(bytes);
+        return;
+      }
       let data = await readFile(root + file, "utf8");
       if (broken && file === "sw.js")
         data = data.replace(

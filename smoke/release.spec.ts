@@ -252,6 +252,7 @@ test("combo preview, cancellation, automatic configuration and one-step undo", a
   async function plan() {
     await p.click("[data-category=comboPane]");
     await p.fill("#cq", "The Furious");
+    await p.locator("#list .comboOpen").first().hover();
     await p.getByRole("button", { name: "Place The Furious on hive" }).click();
     await p.click('[data-cell="22"]');
     await expect(p.locator("#placing8 .giftStroke")).toHaveCount(3);
@@ -296,6 +297,7 @@ test("reusing a bee keeps its level, identity and compatible mutation", async ({
   await expect(p.locator('[data-cell="0"]')).toHaveAccessibleName(/Precise/);
   await p.click("[data-category=comboPane]");
   await p.fill("#cq", "The Furious");
+  await p.locator("#list .comboOpen").first().hover();
   await p.getByRole("button", { name: "Place The Furious on hive" }).click();
   await p.click('[data-cell="22"]');
   await p.click("#old11");
@@ -329,8 +331,11 @@ test("placement never reconfigures a locked bee", async ({ page: p }) => {
     buffer: Buffer.from(JSON.stringify({ version: 1, name: "Locked", state })),
   });
   await expect(p.locator('[data-cell="22"]')).toHaveAccessibleName(/locked/);
+  await expect(p.locator("#board [data-lock-icon]")).toBeVisible();
+  await expect(p.locator("#board [data-lock-icon] + text")).toHaveText("C6");
   await p.click("[data-category=comboPane]");
   await p.fill("#cq", "The Furious");
+  await p.locator("#list .comboOpen").first().hover();
   await p.getByRole("button", { name: "Place The Furious on hive" }).click();
   await p.click('[data-cell="22"]');
   await expect(p.locator("#accept9")).toBeHidden();

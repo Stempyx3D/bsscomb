@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
-import sources from "./beequip-sources.json";
+import sources from "./beequip-sources.json" with { type: "json" };
 
 function isSprite(bytes: Buffer) {
   if (bytes.length <= 32 || bytes.length > 1024 * 1024) return false;

@@ -131,6 +131,19 @@ for (const [width, height] of [
       await both((p) =>
         expect(p.locator("#saveState")).toContainText("Saved locally"),
       );
+      // Apply the approved brand and retired counter to the reference only.
+      await ref.locator("header strong").evaluate((el) => {
+        el.setAttribute("class", "brand");
+        el.innerHTML = '<img src="./mark.svg" alt="">bss<span>comb</span>';
+      });
+      await ref.addStyleTag({
+        content: `header #score { display: none !important; }
+          header strong.brand { display:inline-flex; align-items:center; white-space:nowrap; font-size:19px; font-weight:750; gap:0; letter-spacing:-0.5px; }
+          header strong.brand::before { content:none; }
+          .brand img { width:24px; height:24px; margin-right:7px; }
+          .brand span { color:var(--gold); }`,
+      });
+      await expect(page.locator("header #score")).toHaveCount(0);
       await check("header");
       await check("editor");
       await both((p) => p.click('[data-cell="45"]'));

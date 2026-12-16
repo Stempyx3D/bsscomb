@@ -1,4 +1,4 @@
-import { prepareSprites } from "./sprites";
+import { prepareSprites } from "./sprites.ts";
 import { defineConfig } from "vite";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -39,6 +39,7 @@ export default defineConfig({
   plugins: [
     {
       name: "beequip-sprites",
+      apply: (_, env) => !env.isPreview,
       configResolved: prepareSprites,
     },
     {

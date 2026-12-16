@@ -320,8 +320,11 @@ body :is(#stored, #catalog, #equipList, #list).grid .card .star {
 body :is(#stored, #catalog, #equipList, #list).grid .star[aria-pressed="true"] {
   color: var(--gold);
 }
-body #list.grid .comboHead .add8 {
-  display: none;
+@media (hover: hover) {
+  body #list.grid .comboHead:not(:hover, :focus-within) .add8 {
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 body #list.grid .comboHead .pair8 {
   top: 0;

@@ -2731,8 +2731,10 @@ export function mount(store, png) {
           i === dest ||
           i === first
         ) {
-          const text = (locked.has(i) ? "L " : "") + label(i);
-          top += `<g transform="translate(${x} ${y - 23})"><rect x="-26" y="-11" width="52" height="22" rx="6" fill="${locked.has(i) ? "#812c45" : "#0a1426"}"/><text y="6" font-size="16" font-weight="700" text-anchor="middle" fill="white">${text}</text></g>`;
+          const lock = locked.has(i)
+            ? '<g data-lock-icon transform="translate(-15 0)" fill="white"><path d="M-4 -1v-3a4 4 0 0 1 8 0v3" fill="none" stroke="white" stroke-width="2"/><rect x="-6" y="-2" width="12" height="10" rx="2"/><circle cy="2" r="1.5" fill="#812c45"/></g>'
+            : "";
+          top += `<g transform="translate(${x} ${y - 23})"><rect x="-26" y="-11" width="52" height="22" rx="6" fill="${lock ? "#812c45" : "#0a1426"}"/>${lock}<text x="${lock ? 8 : 0}" y="6" font-size="16" font-weight="700" text-anchor="middle" fill="white">${label(i)}</text></g>`;
         }
       }
       $("board").insertAdjacentHTML(
