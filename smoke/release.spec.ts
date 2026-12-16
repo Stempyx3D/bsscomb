@@ -251,6 +251,7 @@ test("combo preview, cancellation, automatic configuration and one-step undo", a
 }) => {
   await start(p);
   async function plan() {
+    await p.click("[data-category=comboPane]");
     await p.fill("#cq", "The Furious");
     await p.getByRole("button", { name: "Place The Furious on hive" }).click();
     await p.click('[data-cell="22"]');
@@ -294,6 +295,7 @@ test("reusing a bee keeps its level, identity and compatible mutation", async ({
     buffer: Buffer.from(JSON.stringify({ version: 1, name: "Reuse", state })),
   });
   await expect(p.locator('[data-cell="0"]')).toHaveAccessibleName(/Precise/);
+  await p.click("[data-category=comboPane]");
   await p.fill("#cq", "The Furious");
   await p.getByRole("button", { name: "Place The Furious on hive" }).click();
   await p.click('[data-cell="22"]');
@@ -328,6 +330,7 @@ test("placement never reconfigures a locked bee", async ({ page: p }) => {
     buffer: Buffer.from(JSON.stringify({ version: 1, name: "Locked", state })),
   });
   await expect(p.locator('[data-cell="22"]')).toHaveAccessibleName(/locked/);
+  await p.click("[data-category=comboPane]");
   await p.fill("#cq", "The Furious");
   await p.getByRole("button", { name: "Place The Furious on hive" }).click();
   await p.click('[data-cell="22"]');

@@ -34,6 +34,14 @@ for (const [width, height] of [
       // archive, all CSS, the older notes and the original pixel thresholds.
       const fixture = (await readFile(alpha, "utf8"))
         .replaceAll("Alpha 0.13", "Alpha " + alphaVersion)
+        .replace(
+          "Pick a bee from the catalog or use Brush to fill empty slots.",
+          "Drag a bee from Catalog to an empty slot or use Brush.",
+        )
+        .replace(
+          "Build a hive with a bee catalog, editing tools and a combo library.",
+          "Build a hive with bees and combos from Catalog.",
+        )
         .replace("r[0]==='0.13'", "r[0]==='" + alphaVersion + "'")
         .replace(
           "const releases17=[",
@@ -62,9 +70,29 @@ for (const [width, height] of [
                 ),
               );
             });
-            return (await p.screenshot({ animations: "disabled" })).toString(
-              "base64",
-            );
+            // Slice 1 intentionally replaces the sidebars and the mobile shell.
+            // Compare the untouched regions against the frozen design.
+            const target =
+              label === "editor" || label === "selection"
+                ? "#board"
+                : label === "header"
+                  ? "header"
+                  : label === "image export"
+                    ? "#export13"
+                    : label === "openPrefs10"
+                      ? "#settings10"
+                      : "#news17";
+            // Both shells center their board inside different available space.
+            // Render the unchanged vectors at the same pixel size and origin.
+            const style =
+              target === "#board"
+                ? "#board { position:fixed!important; left:60px!important;top:100px!important; width:257px!important;height:553px!important;z-index:1000;background:#0c1018; }"
+                : "dialog::backdrop {background:#0c1018!important;}";
+            return (
+              await p
+                .locator(target)
+                .screenshot({ animations: "disabled", style })
+            ).toString("base64");
           }),
         );
         if (shots[0] === shots[1]) return;
@@ -103,6 +131,7 @@ for (const [width, height] of [
       await both((p) =>
         expect(p.locator("#saveState")).toContainText("Saved locally"),
       );
+      await check("header");
       await check("editor");
       await both((p) => p.click('[data-cell="45"]'));
       await check("selection");
@@ -114,11 +143,6 @@ for (const [width, height] of [
         }
         await both(image);
         await check("image export");
-      } else {
-        await both((p) => p.click("#pick"));
-        await check("bee catalog");
-        await both((p) => p.click("#trace"));
-        await check("combo library");
       }
     } finally {
       await ref.close();
@@ -187,7 +211,7 @@ test("desktop scale defaults to the enlarged baseline, saves locally and leaves 
             .getBoundingClientRect();
           return (
             menu.right <= pane.left &&
-            ["#catalog", "#list"].every(
+            ["#catalog", "#stored"].every(
               (id) => document.querySelector(id)!.clientHeight >= 120,
             )
           );

@@ -22,6 +22,12 @@ Read this alongside [the roadmap](ROADMAP.md). Confirm the current branch, remot
 
 Locally, the old worker failed the redirect regression. The fixed build passed the same test, including offline reload, and a separate Chromium upgrade from the old worker preserved an edited hive. Run `corepack pnpm build` and `corepack pnpm exec playwright test smoke/upgrade.spec.ts` to repeat the redirect test.
 
+## Alpha 0.2.0 · Slice 1 preview
+
+The [ui-overhaul branch](https://github.com/Stempyx3D/bsscomb/tree/ui-overhaul) is awaiting owner review against [Slice 1](OVERHAUL_SPEC.md#7-incremental-implementation-slices). Catalog contains the bee browser, the existing combo panel and a Beequip placeholder. Inventory opens on an empty Stored view with the existing analytics available. Only empty, unlocked slots accept Catalog drops until inventory exists. No project schema or release label changed.
+
+Run `corepack pnpm build` and `corepack pnpm test:smoke`. The visual checks compare the unchanged header, hive art at a common size and dialogs with the archived design. The new tests measure the actual canvas and SVG position, dimensions and scroll at fit and 125% zoom, including tool settings and emulated touch. Verify hold-to-drag and vertical scrolling on a phone before starting Slice 2. Base stats and ability summaries are for display only. The profile uses existing face art and gifted bonus estimates.
+
 ## Next action
 
 Review the fix and verify repeated reloads, offline reopen and saved edits on a Pages preview before approving promotion to main. Check an affected browser again after deployment. Keep the [release checklist](milestones/alpha-0.1.0.md#before-public-deployment) open for any outstanding checks.

@@ -22,8 +22,8 @@ export function App() {
         </nav>
       </header>
       <div id="tabs6">
-        <button className="desk6" id="left6" title="Toggle bee catalog">
-          Bees
+        <button className="desk6" id="left6" title="Toggle Catalog">
+          Catalog
         </button>
         <div id="tabList"></div>
         <button data-op="new" aria-label="New hive">
@@ -38,57 +38,145 @@ export function App() {
         <button data-op="compare" className="desk6">
           Compare
         </button>
-        <button id="right6" className="desk6" title="Toggle library">
-          Library
+        <button id="right6" className="desk6" title="Toggle Inventory">
+          Inventory
         </button>
       </div>
       <div id="tip" hidden></div>
       <div id="marquee" hidden></div>
       <dialog id="dialog" aria-labelledby="dialogtitle"></dialog>
       <main>
-        <aside id="bees" aria-label="Bee catalog">
-          <div className="row">
-            <h2>Bee catalog</h2>
-            <button className="filtertoggle">Filters</button>
-          </div>
-          <input
-            type="search"
-            id="query"
-            placeholder="Find a bee or combo"
-            aria-label="Search bees by name or combo"
-          />
-          <label className="tabs filterline">
-            <span>Filter</span>
-            <select id="bt" aria-label="Filter bees">
-              <option value="All">All bees</option>
-              <option value="In hive">In hive</option>
-              <option value="Favorites">Favorites</option>
-              <option value="Recent">Recent</option>
-            </select>
-          </label>
-          <div className="row">
-            <select id="rar" aria-label="Rarity"></select>
-            <select id="col" aria-label="Bee color"></select>
-          </div>
-          <div className="sorter">
-            <select id="bs" aria-label="Sort bees">
-              <option value="rarity">By rarity</option>
-              <option value="name">By name</option>
-              <option value="count">Most in hive</option>
-              <option value="combos">Most combos</option>
-            </select>
-            <button id="grid" aria-pressed="false">
-              Grid
+        <aside id="bees" aria-label="Catalog">
+          <div className="row panelTitle">
+            <h2>Catalog</h2>
+            <button
+              id="grid"
+              className="viewSwitch"
+              aria-controls="catalog"
+              aria-pressed="true"
+            >
+              grid
             </button>
           </div>
-          <div className="sub">
-            <span id="bc" role="status"></span>
-            <button className="plain" id="br">
-              Clear filters
+          <div
+            className="panelTabs"
+            role="group"
+            aria-label="Catalog categories"
+          >
+            <button data-category="beePane" aria-pressed="true">
+              Bees
+            </button>
+            <button data-category="equipPane" aria-pressed="false">
+              Beequips
+            </button>
+            <button data-category="comboPane" aria-pressed="false">
+              Combos
             </button>
           </div>
-          <div className="results" id="catalog"></div>
-          <div className="note">Use + to add one bee to an empty slot.</div>
+          <div id="beePane" className="catalogPane">
+            <div className="row searchRow">
+              <input
+                type="search"
+                id="query"
+                placeholder="Find a bee or combo"
+                aria-label="Search bees by name or combo"
+              />
+              <button className="filtertoggle">Filters</button>
+            </div>
+            <label className="tabs filterline">
+              <span>Filter</span>
+              <select id="bt" aria-label="Filter bees">
+                <option value="All">All bees</option>
+                <option value="In hive">In hive</option>
+                <option value="Favorites">Favorites</option>
+                <option value="Recent">Recent</option>
+              </select>
+            </label>
+            <div className="row">
+              <select id="rar" aria-label="Rarity"></select>
+              <select id="col" aria-label="Bee color"></select>
+            </div>
+            <div className="sorter">
+              <select id="bs" aria-label="Sort bees">
+                <option value="rarity">By rarity</option>
+                <option value="name">By name</option>
+                <option value="count">Most in hive</option>
+                <option value="combos">Most combos</option>
+              </select>
+            </div>
+            <div className="sub">
+              <span id="bc" role="status"></span>
+              <button className="plain" id="br">
+                Clear filters
+              </button>
+            </div>
+            <div className="results grid" id="catalog"></div>
+          </div>
+          <div id="equipPane" className="emptyPane" hidden>
+            <h3>Beequips</h3>
+            <p>Beequips are coming in a later update.</p>
+          </div>
+          <div className="catalogPane" id="comboPane" hidden>
+            <div className="row comboTools">
+              <button className="filtertoggle">Filters</button>
+              <button id="expand">Expand ↗</button>
+            </div>
+            <div id="controls">
+              <input
+                type="search"
+                id="cq"
+                placeholder="Search combo, bee or bonus"
+                aria-label="Search combos, bees or bonuses"
+              />
+              <label className="tabs filterline">
+                <span>Filter</span>
+                <select id="ct" aria-label="Filter combos">
+                  <option value="All">All combos</option>
+                  <option value="Matched">Active</option>
+                  <option value="Needs gifting">Needs gifting</option>
+                  <option value="Needs mutation">Needs mutation</option>
+                  <option value="Needs both">Needs both</option>
+                  <option value="Have bees">Have all bees</option>
+                  <option value="Missing">Missing</option>
+                  <option value="Favorites">Favorites</option>
+                </select>
+              </label>
+              <div className="row">
+                <select id="need" aria-label="Required bee"></select>
+                <button
+                  id="multi"
+                  title="Keep this bee and filter by another"
+                  aria-label="Add required bee"
+                >
+                  +
+                </button>
+                <select id="size" aria-label="Pattern size"></select>
+                <select id="kind" aria-label="Effect category"></select>
+              </div>
+              <div className="sorter">
+                <select id="cs" aria-label="Sort patterns within groups">
+                  <option value="missing">Fewest missing first</option>
+                  <option value="size">Smallest pattern first</option>
+                  <option value="name">Alphabetical</option>
+                </select>
+              </div>
+              <div id="chips"></div>
+            </div>
+            <button id="prior" hidden>
+              ← Restore previous filters
+            </button>
+            <div className="sub">
+              <span id="cc" role="status"></span>
+              <button className="plain" id="cr">
+                Clear filters
+              </button>
+            </div>
+            <div className="results" id="list"></div>
+            <div className="note">
+              Use the magnifier to highlight a match or preview a shape. Bonuses
+              are unverified.
+            </div>
+          </div>
         </aside>
         <section>
           <div className="boardHead">
@@ -119,11 +207,7 @@ export function App() {
                 </svg>
               </button>
               <button id="full">Expand hive</button>
-              <button
-                id="keys"
-                aria-label="Keyboard shortcuts"
-                title="Shortcuts (?)"
-              >
+              <button id="keys" aria-label="Settings" title="Settings">
                 ?
               </button>
               <button
@@ -172,8 +256,8 @@ export function App() {
               </button>
             </div>
           </div>
-          <div id="brushStrip" hidden></div>
           <div id="stage">
+            <div id="brushStrip" hidden></div>
             <div id="delta" hidden role="status"></div>
             <div id="belt" role="toolbar" aria-label="Hive tools"></div>
             <div
@@ -200,74 +284,56 @@ export function App() {
             </button>
           </footer>
         </section>
-        <aside className="show" id="links">
-          <div className="row">
-            <h2>Combo library</h2>
-            <button id="expand">Expand ↗</button>
-            <button className="filtertoggle">Filters</button>
-          </div>
-          <div id="controls">
-            <input
-              type="search"
-              id="cq"
-              placeholder="Search combo, bee or bonus"
-              aria-label="Search combos, bees or bonuses"
-            />
-            <label className="tabs filterline">
-              <span>Filter</span>
-              <select id="ct" aria-label="Filter combos">
-                <option value="All">All combos</option>
-                <option value="Matched">Active</option>
-                <option value="Needs gifting">Needs gifting</option>
-                <option value="Needs mutation">Needs mutation</option>
-                <option value="Needs both">Needs both</option>
-                <option value="Have bees">Have all bees</option>
-                <option value="Missing">Missing</option>
-                <option value="Favorites">Favorites</option>
-              </select>
-            </label>
-            <div className="row">
-              <select id="need" aria-label="Required bee"></select>
-              <button
-                id="multi"
-                title="Keep this bee and filter by another"
-                aria-label="Add required bee"
-              >
-                +
-              </button>
-              <select id="size" aria-label="Pattern size"></select>
-              <select id="kind" aria-label="Effect category"></select>
-            </div>
-            <div className="sorter">
-              <select id="cs" aria-label="Sort patterns within groups">
-                <option value="missing">Fewest missing first</option>
-                <option value="size">Smallest pattern first</option>
-                <option value="name">Alphabetical</option>
-              </select>
-            </div>
-            <div id="chips"></div>
-          </div>
-          <button id="prior" hidden>
-            ← Restore previous filters
-          </button>
-          <div className="sub">
-            <span id="cc" role="status"></span>
-            <button className="plain" id="cr">
-              Clear filters
+        <aside id="links" aria-label="Inventory">
+          <div className="row panelTitle">
+            <h2>Inventory</h2>
+            <button
+              id="inventoryGrid"
+              className="viewSwitch"
+              aria-controls="stored"
+              aria-pressed="true"
+            >
+              grid
             </button>
           </div>
-          <div className="results" id="list"></div>
-          <div className="note">
-            Use the magnifier to highlight a match or preview a shape. Bonuses
-            are unverified.
+          <div
+            id="nav6"
+            className="panelTabs"
+            role="group"
+            aria-label="Inventory views"
+          >
+            <button id="c6" aria-pressed="true">
+              Stored
+            </button>
+            <button id="a6" aria-pressed="false">
+              Analytics
+            </button>
           </div>
+          <div id="stored" className="emptyPane grid">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <path d="M5 15 24 5l19 10v19L24 44 5 34zM5 15l19 10 19-10M24 25v19M14 10l19 10v8" />
+            </svg>
+            <h3>No stored items</h3>
+            <p>Stored bees, beequips and combos will appear here.</p>
+          </div>
+          <div id="analysis6" hidden></div>
         </aside>
         <nav id="tools">
           <button id="hide">Hive</button>
-          <button id="pick">Bees</button>
-          <button id="trace">Combos</button>
+          <button id="pick">Catalog</button>
+          <button id="trace">Inventory</button>
         </nav>
       </main>
+      <div id="beeHint" role="tooltip" hidden></div>
+      <div id="beeDetail" role="dialog" aria-labelledby="beeHeading" hidden>
+        <button id="closeBee" aria-label="Close bee details">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 5l14 14M19 5 5 19" />
+          </svg>
+        </button>
+        <div id="beeProfile"></div>
+      </div>
+      <div id="catalogDrag" aria-hidden="true" hidden></div>
       <div id="viewOptions" hidden>
         <button id="coords">Slot IDs</button>
         <button id="outlines">Combo outlines</button>

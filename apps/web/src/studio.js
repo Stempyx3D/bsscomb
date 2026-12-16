@@ -1,7 +1,15 @@
 import { alphaVersion, releaseLabel, releaseEntry } from "./version";
 /* global structuredClone,document,matchMedia,window,innerWidth,innerHeight,requestAnimationFrame,DOMPoint,clearTimeout,setTimeout,performance,MouseEvent,ResizeObserver,MutationObserver,crypto,FormData,Blob,URL,navigator,File,confirm,Image,ClipboardItem */
 import ukExtra from "./uk.json";
-import { bonuses, catalog10, mutations, mut10, mutationColors } from "./rules";
+import {
+  beeProfiles,
+  beeAbilityInfo,
+  bonuses,
+  catalog10,
+  mutations,
+  mut10,
+  mutationColors,
+} from "./rules";
 import { catalog } from "../../../packages/game-data/src";
 import { translateFile } from "./persistence";
 const species = catalog.species;
@@ -294,7 +302,7 @@ export function mount(store, png) {
     const fav = new Set(),
       saved = new Set(),
       recent = [];
-    const rarities = ["Mythic", "Event", "Legendary", "Epic", "Rare", "Common"];
+    const rarities = ["Common", "Rare", "Epic", "Legendary", "Mythic", "Event"];
     function options(id, all, arr) {
       $(id).innerHTML =
         `<option value="">${all}</option>` +
@@ -1030,6 +1038,8 @@ export function mount(store, png) {
     const panelEl = $("statPanel"),
       strip = $("brushStrip");
     const isBrush = (k) => ["g", "b", "u"].includes(k);
+    const gear =
+      "M10 2h4l.6 2.5 1.7.8 2.3-1.2 2.8 3-1.3 2.2.7 1.6 2.2.5v3.6l-2.6.6-.8 1.5 1.1 2.1-2.9 2.6-2.2-1.3-1.6.5-.6 2h-3.5l-.6-2-1.6-.8-2.2 1.1-2.7-2.8 1.3-2.2-.7-1.6L1 14v-4l2.5-.6.7-1.6L3 5.6 6 3l2.2 1.3 1.3-.5zM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0";
     const statTools = [
       [
         "g",
@@ -1104,7 +1114,7 @@ export function mount(store, png) {
               ">Mutation</label>"
             : mutInput(brush)) +
         '<button id="tune" title="Tool settings" aria-label="Tool settings">' +
-        icon("M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zM13 15h4v4h-4z") +
+        icon(gear) +
         "</button>";
       $("tune").onclick = () => openStat(-1, $("tune"));
       if (tool === "q") $("bee11").onclick = () => openStat(-1, $("bee11"));
@@ -1438,6 +1448,7 @@ export function mount(store, png) {
       equip(b.dataset.tool);
     };
     function equip(k) {
+      closeBee();
       const focused =
         document.activeElement?.closest("[data-cell]")?.dataset.cell;
       clear();
@@ -2915,19 +2926,19 @@ export function mount(store, png) {
     }
     function filters() {
       for (const [id, keys] of [
-        ["bees", ["bt", "rar", "col", "bs"]],
-        ["links", ["ct", "need", "size", "kind", "cs"]],
+        ["beePane", ["bt", "rar", "col", "bs"]],
+        ["comboPane", ["ct", "need", "size", "kind", "cs"]],
       ]) {
         let n =
           keys.filter((k) => $(k).selectedIndex > 0).length +
-          (id === "links" ? extra.size : 0);
+          (id === "comboPane" ? extra.size : 0);
         const b = $(id).querySelector(".filtertoggle");
         const open = !$(id).classList.contains("folded");
         b.textContent = "Filters" + (n ? " · " + n : "") + (open ? " ▴" : " ▾");
         b.setAttribute("aria-expanded", open);
       }
     }
-    for (const id of ["bees", "links"]) {
+    for (const id of ["beePane", "comboPane"]) {
       const root = $(id);
       root.classList.add("folded");
       root.querySelector(".filtertoggle").onclick = () => {
@@ -2940,8 +2951,36 @@ export function mount(store, png) {
       catalog();
       $("catalog").scrollTop = 0;
     };
-    $("grid").onclick = () =>
-      pressed("grid", $("catalog").classList.toggle("grid"));
+    function bindView(button, list) {
+      function updateView() {
+        const grid = list.classList.contains("grid");
+        button.setAttribute("aria-pressed", grid);
+        button.innerHTML =
+          (grid ? "grid" : "rows") +
+          icon(
+            grid
+              ? "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"
+              : "M3 4h18v16H3zM7 9h3v6H7zM14 10h4m-4 4h4",
+          );
+      }
+      button.onclick = () => {
+        list.classList.toggle("grid");
+        updateView();
+      };
+      updateView();
+    }
+    bindView($("grid"), $("catalog"));
+    bindView($("inventoryGrid"), $("stored"));
+    const categories = document.querySelectorAll("[data-category]");
+    for (const button of categories)
+      button.onclick = () => {
+        closeBee();
+        for (const tab of categories) {
+          tab.setAttribute("aria-pressed", tab === button);
+          $(tab.dataset.category).hidden = tab !== button;
+        }
+        $("grid").hidden = button.dataset.category !== "beePane";
+      };
     $("cs").onchange = () => {
       sort = $("cs").value;
       library();
@@ -3019,7 +3058,8 @@ export function mount(store, png) {
       for (let id of ["links", "bees"])
         $(id).classList.toggle("show", id === p);
       document.body.classList.toggle("focus", focus);
-      document.body.classList.toggle("wide", wide);
+      $("comboPane").classList.toggle("expandedCatalog", wide);
+      closeBee();
       $("expand").textContent = wide ? "Back to hive ↙" : "Expand ↗";
       filters();
     }
@@ -3118,7 +3158,7 @@ export function mount(store, png) {
             if (fold.has(title)) return heading;
             return (
               heading +
-              `<div class="card species ${bee === v ? "on" : ""}"><button class="arm" data-bee="${v}" aria-label="Place ${name}, ${counts[v] || 0} in hive" aria-pressed="${bee === v}">${svgFace(v)}<div>${name}<span>${color} · ${counts[v] || 0} in hive</span></div></button>${star(v, name, fav.has(v))}<button class="plus11" data-bee="${v}" title="Add bee" aria-label="Add ${name}"><svg aria-hidden="true" viewBox="0 0 18 18"><path d="M3 9H15 M9 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button></div>`
+              `<div class="card species"><button class="arm" data-bee="${v}" aria-haspopup="dialog" aria-label="${name} Bee · ${tr10(color)} · ${t10(bonuses[abc.indexOf(v)])}">${svgFace(v)}<div>${name} Bee<span>${color} · ${t10(bonuses[abc.indexOf(v)])}</span></div></button>${star(v, name, fav.has(v))}</div>`
             );
           })
           .join("") ||
@@ -3211,7 +3251,7 @@ export function mount(store, png) {
             : missing
               ? "Missing " + r.missing
               : "Rearrange";
-      return `<article class="card recipe" data-combo="${r.i}" style="--tone:${r.tint}"><div class="comboHead">${r.icon}<div><h3>${esc(r.title)}</h3><small>${esc(r.names)}</small></div><button class="add8" data-op="add8:${r.i}" title="Place on hive" aria-label="Place ${esc(r.title)} on hive"><svg aria-hidden="true" viewBox="0 0 18 18"><path d="M3 9H15 M9 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button><div class="pair8">${star(r.i, r.title, saved.has(r.i))}<button class="lens" data-${matched ? "view" : "shape"}="${r.i}" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button></div></div><p>${esc(r.effect)}</p><div class="summary"><span class="info">${info}</span><span class="badge" style="color:${matched ? "#87ebc9" : r.need ? ["", "", "", "#ffda62", "#cf9afa", "#ff995a"][r.state] : !missing ? "#90ceff" : missing === 1 ? "#ffd475" : missing === 2 ? "#ffb074" : "#ff988a"}">${status}</span></div>${reqCard10(r)}</article>`;
+      return `<article class="card recipe" data-combo="${r.i}" style="--tone:${r.tint}"><div class="comboHead">${r.icon}<div><h3>${esc(r.title)}</h3><small>${esc(r.names)}</small></div><button class="add8" data-op="add8:${r.i}" title="Place on hive" aria-label="Place ${esc(r.title)} on hive">${icon("M12 2l9 5v10l-9 5-9-5V7zM8 12h8m-4-4 4 4-4 4")}</button><div class="pair8">${star(r.i, r.title, saved.has(r.i))}<button class="lens" data-${matched ? "view" : "shape"}="${r.i}" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button></div></div><p>${esc(r.effect)}</p><div class="summary"><span class="info">${info}</span><span class="badge" style="color:${matched ? "#87ebc9" : r.need ? ["", "", "", "#ffda62", "#cf9afa", "#ff995a"][r.state] : !missing ? "#90ceff" : missing === 1 ? "#ffd475" : missing === 2 ? "#ffb074" : "#ff988a"}">${status}</span></div>${reqCard10(r)}</article>`;
     }
     function library() {
       $("ct").options[1].textContent = tr10(
@@ -3478,6 +3518,11 @@ export function mount(store, png) {
       if (prefDlg.open || news17.open) return;
       if (dlg.open) return;
       if ($("dialog").open) return;
+      if (e.key === "Escape" && (pickup || !beeDetail.hidden)) {
+        cancelPickup();
+        closeBee(true);
+        return;
+      }
       if (editor && e.key === "Escape") {
         closeStat();
         return;
@@ -3682,6 +3727,257 @@ export function mount(store, png) {
       if (s.has(k)) s.delete(k);
       else s.add(k);
     }
+    const beeDetail = $("beeDetail"),
+      hint = $("beeHint"),
+      dragFace = $("catalogDrag");
+    let detailButton = null,
+      pickup = null;
+
+    function rememberPick(v) {
+      if (recent.includes(v)) recent.splice(recent.indexOf(v), 1);
+      recent.unshift(v);
+      recent.length = Math.min(12, recent.length);
+    }
+    function closeBee(restore = false) {
+      hint.hidden = beeDetail.hidden = true;
+      if (restore) detailButton?.focus({ preventScroll: true });
+      detailButton = null;
+    }
+    function dock(el, anchor) {
+      const left = $("bees").getBoundingClientRect().right + 8;
+      el.style.left = Math.min(left, innerWidth - el.offsetWidth - 8) + "px";
+      el.style.top =
+        Math.max(8, Math.min(anchor.top, innerHeight - el.offsetHeight - 8)) +
+        "px";
+    }
+    function showBee(v, button) {
+      closeBee();
+      closeStat();
+      closePicker();
+      detailButton = button;
+      const name = nameOf(v);
+      const [
+        energy,
+        speed,
+        attack,
+        gather,
+        gTime,
+        convert,
+        cTime,
+        tokens,
+        passive,
+      ] = beeProfiles[name];
+      const stats = [
+        ["Energy", energy === Infinity ? "∞" : energy],
+        ["Speed", speed],
+        ["Attack", attack],
+      ];
+      const modifiers = [];
+      const difference = (key, n, suffix = "") => {
+        const value = Math.round(n * 100) / 100;
+        if (value)
+          modifiers.push(
+            (value > 0 ? "+" : "") + value + suffix + " " + tr10(key),
+          );
+      };
+      if (energy === Infinity) modifiers.push("∞ " + tr10("Energy"));
+      else difference("Energy", energy - 20);
+      difference("Movespeed", 100 * (speed / 14 - 1), "%");
+      difference("Gather Amount", gather - 10);
+      difference("Gather Time", gTime - 4, "s");
+      difference("Convert Amount", convert - 80);
+      difference("Convert Time", cTime - 4, "s");
+      difference("Attack", attack - 1);
+      if (name === "Shocked") difference("Sleep Time", -50, "%");
+      if (name === "Precise") {
+        difference("Critical chance", 5, "%");
+        difference("Super-Crit Chance", 3, "%");
+      }
+      const ability = (label, isPassive = false) => {
+        const key = label.split(" (")[0].replace(/\+$/, "");
+        return `<div class="profileAbility"><h3>[${isPassive ? tr10("Passive") + " · " : ""}${esc(label)}]</h3><p>${t10(beeAbilityInfo[key])}</p></div>`;
+      };
+      const uk = cfg.lang !== "English";
+      $("beeProfile").innerHTML = `<h2 id="beeHeading">${name} Bee</h2>
+          <div class="profileHead">${svgFace(v)}<div>
+          <b>${rarity(v)}</b><span>${tone(v)}</span>
+          <dl>${stats.map(([key, value]) => `<div><dt>${key}</dt><dd>${value}</dd></div>`).join("")}</dl></div></div>
+          <div class="profileRate">${uk ? `Збирає ${gather} пилку за ${gTime} с` : `Collects ${gather} pollen in ${gTime}s`}</div>
+          <div class="profileRate">${uk ? `Виробляє ${convert} меду за ${cTime} с` : `Makes ${convert} honey in ${cTime}s`}</div>
+          <div class="giftBonus"><b>★ ${tr10("Gifted Hive Bonus")}</b><div>${t10(bonuses[abc.indexOf(v)])}</div></div>
+          ${modifiers.length ? `<p class="profileMods">${esc(modifiers.join(", "))}</p>` : ""}
+          ${
+            tokens
+              ? tokens
+                  .split(" · ")
+                  .map((token) => ability(token))
+                  .join("")
+              : ""
+          }
+          ${passive ? ability(passive, true) : ""}`;
+      beeDetail.hidden = false;
+      beeDetail.scrollTop = 0;
+      if (!mobile.matches) dock(beeDetail, button.getBoundingClientRect());
+      else beeDetail.removeAttribute("style");
+      $("closeBee").focus({ preventScroll: true });
+    }
+    $("closeBee").onclick = () => closeBee(true);
+    window.addEventListener("resize", () => closeBee());
+    document.addEventListener(
+      "pointerdown",
+      (e) => {
+        if (!beeDetail.contains(e.target)) closeBee();
+      },
+      true,
+    );
+    $("catalog").addEventListener("pointerover", (e) => {
+      const b = e.target.closest("[data-bee]");
+      if (
+        !b ||
+        e.pointerType !== "mouse" ||
+        !matchMedia("(hover: hover) and (pointer: fine)").matches ||
+        !beeDetail.hidden ||
+        pickup
+      )
+        return;
+      const v = b.dataset.bee;
+      hint.innerHTML = `<b>${nameOf(v)} Bee</b><div>${tone(v)} · ${t10(bonuses[abc.indexOf(v)])}</div>`;
+      hint.hidden = false;
+      dock(hint, b.getBoundingClientRect());
+    });
+    $("catalog").onpointerout = () => {
+      hint.hidden = true;
+    };
+    $("catalog").addEventListener("scroll", () => {
+      hint.hidden = true;
+    });
+
+    // Touch keeps native scrolling until the hold wins. Track the contact on
+    // window because collapsing the sheet hides its original event target.
+    function startPickup(b, p, touch) {
+      cancelPickup();
+      pickup = {
+        v: b.dataset.bee,
+        x: p.clientX,
+        y: p.clientY,
+        touch,
+        id: touch ? p.identifier : p.pointerId,
+      };
+      if (touch) pickup.timer = setTimeout(() => lift(p), 250);
+    }
+    function lift(p) {
+      closeBee();
+      pickup.active = true;
+      dragFace.innerHTML = svgFace(pickup.v);
+      dragFace.hidden = false;
+      if (mobile.matches) panel("");
+      movePickup(p);
+    }
+    function movePickup(p) {
+      if (!pickup.active) {
+        if (Math.hypot(p.clientX - pickup.x, p.clientY - pickup.y) < 7) return;
+        if (pickup.touch) cancelPickup();
+        else lift(p);
+        return;
+      }
+      dragFace.style.left = p.clientX + "px";
+      dragFace.style.top = p.clientY + "px";
+      pickup.target?.classList.remove("dropHere", "dropBlocked");
+      const i = targetAt(p);
+      pickup.target = Number.isInteger(i) ? cell(i) : null;
+      pickup.target?.classList.add(
+        hive[i] === "-" &&
+          !locked.has(i) &&
+          !(groups.Event.includes(pickup.v) && hive.includes(pickup.v))
+          ? "dropHere"
+          : "dropBlocked",
+      );
+    }
+    function cancelPickup() {
+      if (!pickup) return;
+      clearTimeout(pickup.timer);
+      pickup.target?.classList.remove("dropHere", "dropBlocked");
+      pickup = null;
+      dragFace.hidden = true;
+    }
+    function dropPickup(p) {
+      const { active, v } = pickup;
+      cancelPickup();
+      if (!active) return;
+      const i = targetAt(p);
+      if (!Number.isInteger(i)) return;
+      // Occupied drops require the per-hive inventory from the next slice.
+      if (locked.has(i)) return notice8(label(i) + " is locked.");
+      if (hive[i] !== "-") return notice8(tr10("Drop on an empty slot."));
+      if (groups.Event.includes(v) && hive.includes(v))
+        return notice8("Only one " + nameOf(v) + " Bee is allowed.");
+      rememberPick(v);
+      place(v, i);
+    }
+    const resultsEl = $("catalog");
+    resultsEl.addEventListener("pointerdown", (e) => {
+      const b = e.target.closest("[data-bee]");
+      if (!b || e.pointerType === "touch" || e.button !== 0) return;
+      startPickup(b, e, false);
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (pickup && !pickup.touch && e.pointerId === pickup.id) movePickup(e);
+    });
+    window.addEventListener("pointerup", (e) => {
+      if (!pickup || pickup.touch || e.pointerId !== pickup.id) return;
+      if (pickup.active) {
+        const suppress = (click) => {
+          click.stopImmediatePropagation();
+          click.preventDefault();
+        };
+        window.addEventListener("click", suppress, {
+          capture: true,
+          once: true,
+        });
+        setTimeout(
+          () => window.removeEventListener("click", suppress, true),
+          0,
+        );
+      }
+      dropPickup(e);
+    });
+    window.addEventListener("pointercancel", (e) => {
+      if (pickup && !pickup.touch && pickup.id === e.pointerId) cancelPickup();
+    });
+    window.addEventListener("blur", cancelPickup);
+    resultsEl.addEventListener("contextmenu", (e) => {
+      if (e.target.closest("[data-bee]")) e.preventDefault();
+    });
+    resultsEl.addEventListener(
+      "touchstart",
+      (e) => {
+        const b = e.target.closest("[data-bee]");
+        if (b && e.touches.length === 1) startPickup(b, e.touches[0], true);
+      },
+      { passive: true },
+    );
+    window.addEventListener(
+      "touchstart",
+      (e) => {
+        if (e.touches.length > 1) cancelPickup();
+      },
+      { passive: true },
+    );
+    resultsEl.addEventListener(
+      "touchmove",
+      (e) => {
+        if (!pickup?.touch) return;
+        if (pickup.active && e.cancelable) e.preventDefault();
+        movePickup(e.touches[0]);
+      },
+      { passive: false },
+    );
+    resultsEl.addEventListener("touchend", (e) => {
+      if (!pickup?.touch) return;
+      if (pickup.active && e.cancelable) e.preventDefault();
+      dropPickup(e.changedTouches[0]);
+    });
+    resultsEl.addEventListener("touchcancel", cancelPickup);
     $("catalog").onclick = (e) => {
       let c = e.target.closest("button");
       if (!c) return;
@@ -3702,23 +3998,12 @@ export function mount(store, png) {
         return;
       }
       if (!v) return resetB();
-      const target = c.matches(".plus11") ? -1 : first;
-      const resume = temporary;
-      clear();
-      if (!resume) tool = "v";
-      renderStrip();
-      bee = v;
-      if (recent.includes(v)) recent.splice(recent.indexOf(v), 1);
-      recent.unshift(v);
-      recent.length = Math.min(12, recent.length);
-      back();
-      if (target >= 0 && hive[target] === "-") {
-        place(v, target);
-        return;
-      }
-      board();
-      catalog();
-      goCell();
+      if (tool === "i") {
+        brush.code = v;
+        rememberPick(v);
+        back();
+        equip("q");
+      } else showBee(v, c);
     };
     $("list").onclick = (e) => {
       let c = e.target.closest("button");
@@ -3825,8 +4110,8 @@ export function mount(store, png) {
       overlays = !overlays;
       board();
     };
-    $("pick").onclick = () => panel("bees");
-    $("trace").onclick = () => panel("links");
+    $("pick").onclick = () => panel(pane === "bees" ? "" : "bees");
+    $("trace").onclick = () => panel(pane === "links" ? "" : "links");
     $("hide").onclick = () => panel("");
     $("expand").onclick = () => {
       const anchor = [...$("list").children].find(
@@ -3836,7 +4121,7 @@ export function mount(store, png) {
       );
       const start = $("list").scrollTop < 90;
       wide = !wide;
-      panel("links");
+      panel("bees");
       if (start) $("list").scrollTop = 0;
       else anchor?.scrollIntoView({ block: "start" });
     };
@@ -4461,13 +4746,7 @@ export function mount(store, png) {
     }
     function setAnalysis(a) {
       analysisOn = a;
-      if (mobile.matches)
-        $("expand").textContent = $("links").classList.contains("tall6")
-          ? "Shrink"
-          : "Expand";
-      $("links").querySelector("h2").textContent = a
-        ? "Hive analysis"
-        : "Combo library";
+      $("stored").hidden = $("inventoryGrid").hidden = a;
       $("links").classList.toggle("analyzing", a);
       pressed("a6", a);
       pressed("c6", !a);
@@ -4929,8 +5208,8 @@ Interface scale (%)|Масштаб інтерфейсу (%)
 Font size (px)|Розмір шрифту (пкс)
 Compact mode|Компактний режим
 Animations|Анімації
-Bee sidebar (px, 0 = auto)|Ширина каталогу (пкс, 0 — авто)
-Combo sidebar (px, 0 = auto)|Ширина бібліотеки (пкс, 0 — авто)
+Catalog width (px, 0 = auto)|Ширина каталогу (пкс, 0 — авто)
+Inventory width (px, 0 = auto)|Ширина інвентарю (пкс, 0 — авто)
 New bee level|Рівень нових бджіл
 Gift new bees|Нові бджоли обдаровані
 Default mutation|Типова мутація
@@ -5009,10 +5288,30 @@ Workspace ▾|Простір ▾
 Workspace|Простір
 History|Історія
 Compare|Порівняти
-Library|Бібліотека
+Catalog|Каталог
+Inventory|Інвентар
+Stored|Збережені
+Analytics|Аналітика
+Beequips|Спорядження
+Toggle Catalog|Показати або сховати каталог
+Toggle Inventory|Показати або сховати інвентар
+grid|сітка
+rows|рядки
+No stored items|Немає збережених предметів
+Stored bees, beequips and combos will appear here.|Тут з’являться збережені бджоли, спорядження та комбінації.
+Beequips are coming in a later update.|Спорядження з’явиться в наступних оновленнях.
+Close bee details|Закрити опис бджоли
+Gifted Hive Bonus|Бонус вулика від обдарованої бджоли
+Energy|Енергія
+Speed|Швидкість
+Gather|Збір
+Convert|Перетворення
+Abilities|Здібності
+Passive|Пасивна здібність
+No abilities|Немає здібностей
+Drop on an empty slot.|Перетягніть на порожню комірку.
 Hive|Вулик
 Bees|Бджоли
-Bee catalog|Каталог бджіл
 Find a bee or combo|Знайти бджолу або комбінацію
 Filter|Фільтр
 Filters|Фільтри
@@ -5053,7 +5352,6 @@ Colorless|Безбарвні
 Pick a bee to place it. Use the combo count to find recipes.|Виберіть бджолу для розміщення. Число поруч відкриває комбінації.
 Combos|Комбінації
 Analysis|Аналіз
-Combo library|Бібліотека комбінацій
 Expand ↗|Розгорнути ↗
 Back to hive ↙|До вулика ↙
 Search combo, bee or bonus|Пошук комбінації, бджоли чи бонусу
@@ -5335,8 +5633,8 @@ Settings could not be saved|Не вдалося зберегти налашту�
           ["font", "Font size (px)", [12, 18, 1]],
           ["dense", "Compact mode"],
           ["animate", "Animations"],
-          ["left", "Bee sidebar (px, 0 = auto)", [0, 480, 1]],
-          ["right", "Combo sidebar (px, 0 = auto)", [0, 560, 1]],
+          ["left", "Catalog width (px, 0 = auto)", [0, 480, 1]],
+          ["right", "Inventory width (px, 0 = auto)", [0, 560, 1]],
         ],
       ],
       [
@@ -6171,7 +6469,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
       else runAction(op);
     });
     function init6() {
-      for (const id of ["undo", "redo"]) {
+      for (const id of ["undo", "redo", "pick", "trace", "hide"]) {
         const b = $(id);
         let down = null,
           last = -1000;
@@ -6206,15 +6504,8 @@ Settings could not be saved|Не вдалося зберегти налашту�
         );
       }
       add("canvas", '<div id="legend6" hidden></div>', "beforebegin");
-      add(
-        "links",
-        '<div id="nav6"><button id="c6" aria-pressed="true">Combos</button><button id="a6">Analysis</button></div>',
-        "afterbegin",
-      );
-      add("links", '<div id="analysis6" hidden></div>');
       $("a6").onclick = () => setAnalysis(true);
       $("c6").onclick = () => setAnalysis(false);
-      $("links").querySelector("h2").textContent = "Combo library";
       add(
         "catalog",
         '<details id="advanced6"><summary>Advanced filters</summary><div class="adgrid"><select id="gift6" aria-label="Gifted status">' +
@@ -6231,7 +6522,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
           '</select><input type="number" id="min6" min="1" max="25" placeholder="Min level" aria-label="Minimum level"><input type="number" id="max6" min="1" max="25" placeholder="Max level" aria-label="Maximum level"></div><label><input type="checkbox" id="highlight6"> Dim other bees on hive</label></details>',
         "beforebegin",
       );
-      $("bees").addEventListener("input", (e) => {
+      $("beePane").addEventListener("input", (e) => {
         if (advKeys.includes(e.target.id)) {
           fold.clear();
           catalog();
@@ -6257,12 +6548,13 @@ Settings could not be saved|Не вдалося зберегти налашту�
         view(false);
         board();
       };
+      $("keys").innerHTML = icon(gear);
       $("keys").onclick = settings;
       const expand6 = $("expand").onclick;
       $("expand").onclick = () => {
-        if (mobile.matches && analysisOn) {
-          $("links").classList.toggle("tall6");
-          $("expand").textContent = $("links").classList.contains("tall6")
+        if (mobile.matches) {
+          $("bees").classList.toggle("tall6");
+          $("expand").textContent = $("bees").classList.contains("tall6")
             ? "Shrink"
             : "Expand";
           return;
@@ -8257,7 +8549,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
     function guide8() {
       modal(
         "Quick guide",
-        "<article><h3>Place a combo</h3><p>Choose + on the combo card. Click or tap the destination. Empty slots are used first. On a full hive, replacements are limited to the highlighted area. Gifts and mutations are applied automatically. Use the checkmark to confirm or the four arrows to move again. Click empty canvas, right-click or press Esc to cancel.</p></article><article><h3>Save your work</h3><p>File → Save project keeps one hive, its snapshots, favorites and display options in a .bssc file. Open it again here or drop it onto the editor. Recent files are local copies.</p><p>JSON transfers the current layout and bee stats. PNG and SVG export the entire hive at any zoom.</p></article><article><h3>Work locally</h3><p>Browser recovery belongs to this copy of the editor. Save a .bssc backup before moving to another version or clearing site data.</p></article>",
+        "<article><h3>Place a combo</h3><p>Choose the placement arrow on the combo card. Click or tap the destination. Empty slots are used first. On a full hive, replacements are limited to the highlighted area. Gifts and mutations are applied automatically. Use the checkmark to confirm or the four arrows to move again. Click empty canvas, right-click or press Esc to cancel.</p></article><article><h3>Save your work</h3><p>File → Save project keeps one hive, its snapshots, favorites and display options in a .bssc file. Open it again here or drop it onto the editor. Recent files are local copies.</p><p>JSON transfers the current layout and bee stats. PNG and SVG export the entire hive at any zoom.</p></article><article><h3>Work locally</h3><p>Browser recovery belongs to this copy of the editor. Save a .bssc backup before moving to another version or clearing site data.</p></article>",
       );
     }
 
@@ -8480,8 +8772,8 @@ Settings could not be saved|Не вдалося зберегти налашту�
         [
           [
             0,
-            "Build a hive with a bee catalog, editing tools and a combo library.",
-            "Створюйте вулик за допомогою каталогу бджіл, інструментів і бібліотеки комбінацій.",
+            "Build a hive with bees and combos from Catalog.",
+            "Створюйте вулик із бджіл і комбінацій у каталозі.",
           ],
         ],
       ],
@@ -8590,8 +8882,8 @@ Settings could not be saved|Не вдалося зберегти налашту�
                 L("Your first hive is ready", "Ваш перший вулик готовий") +
                 "</strong><p>" +
                 L(
-                  "Start with five gifted Basic Bees. Pick a bee from the catalog or use Brush to fill empty slots.",
-                  "Почніть із п’яти обдарованих Basic Bee. Виберіть бджолу в каталозі або заповніть порожні комірки пензлем.",
+                  "Start with five gifted Basic Bees. Drag a bee from Catalog to an empty slot or use Brush.",
+                  "Почніть із п’яти обдарованих Basic Bee. Перетягніть бджолу з каталогу в порожню комірку або скористайтеся пензлем.",
                 ) +
                 '</p></div></div><p class="local17">' +
                 L(

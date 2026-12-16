@@ -1,0 +1,191 @@
+import { test, expect, type Page } from "@playwright/test";
+const basic = '[data-bee="B"]';
+const cell = (i: number) => '[data-cell="' + i + '"]';
+async function open(page: Page) {
+  await page.goto("/");
+  await page.click("#go17");
+  await expect(page.locator("#board [data-cell]")).toHaveCount(50);
+}
+async function geometry(page: Page) {
+  return page.evaluate(() =>
+    ["canvas", "board"].map((id) => {
+      const el = document.getElementById(id)!;
+      const { x, y, width, height } = el.getBoundingClientRect();
+      return [x, y, width, height, el.scrollLeft, el.scrollTop];
+    }),
+  );
+}
+test("Catalog tabs, filters, favorites and details keep Brush and hive independent", async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 1366, height: 800 });
+  await open(p);
+  await expect(p.locator("#c6")).toHaveAttribute("aria-pressed", "true");
+  await p.click("#a6");
+  await expect(p.locator("#analysis6")).toContainText("Hive bonuses");
+  await p.click("#c6");
+  await expect(p.locator("#stored")).toBeVisible();
+  await p.click("[data-category=equipPane]");
+  await expect(p.locator("#equipPane")).toBeVisible();
+  await p.click("[data-category=beePane]");
+  await expect(p.locator("#catalog .group")).toHaveText([
+    "Common",
+    "Rare",
+    "Epic",
+    "Legendary",
+    "Mythic",
+    "Event",
+  ]);
+  await expect(p.locator("#catalog .arm")).toHaveCount(46);
+  await expect(p.locator("#grid")).toHaveText("grid");
+  const tiles = await p.locator("#catalog .species").evaluateAll((els) =>
+    els.map((e) => {
+      const { x, y, width, height } = e.getBoundingClientRect();
+      return { x, y, width, height };
+    }),
+  );
+  expect(tiles.every((t) => Math.abs(t.width - t.height) < 1)).toBeTruthy();
+  expect(tiles.filter((t) => t.y === tiles[1]!.y)).toHaveLength(3);
+  await expect(p.locator(".plus11")).toHaveCount(0);
+  await p.click("[data-fold=Common]");
+  await expect(p.locator(basic)).toBeHidden();
+  await p.click("[data-fold=Common]");
+  await p.click("#catalog [data-star=B]");
+  await p.selectOption("#bt", "Favorites");
+  await expect(p.locator("#catalog .arm")).toHaveCount(1);
+  await p.click("#br");
+  await p.click("[data-tool=q]");
+  const before = await geometry(p);
+  await p.hover(basic);
+  await expect(p.locator("#beeHint")).toContainText("×1.2 pollen");
+  await p.click(basic);
+  await expect(p.locator("#beeHeading")).toHaveText("Basic Bee");
+  await expect(p.locator("#beeDetail")).toContainText("Gifted Hive Bonus");
+  expect(await geometry(p)).toEqual(before);
+  await p.click("[data-bee=V]");
+  await expect(p.locator("#beeHeading")).toHaveText("Bomber Bee");
+  await expect(p.locator("#bee11")).toContainText("Basic");
+  await p.click("#closeBee");
+  await expect(p.locator("#beeDetail")).toBeHidden();
+  await p.click(basic);
+  await p.locator("#canvas").click({ position: { x: 505, y: 100 } });
+  await expect(p.locator("#beeDetail")).toBeHidden();
+  await expect(p.locator("#undo")).toBeDisabled();
+  await p.click("[data-tool=i]");
+  await p.click("[data-bee=V]");
+  await expect(p.locator("#bee11")).toContainText("Bomber");
+});
+test("both catalog layouts drop onto empty cells with undo and no accidental replacement", async ({
+  page: p,
+}) => {
+  await open(p);
+  for (const [i, view] of ["grid", "rows"].entries()) {
+    await expect(p.locator("#grid")).toHaveText(view);
+    if (view === "rows")
+      await expect(p.locator(basic + " span")).toHaveText(
+        "Colorless · ×1.2 pollen",
+      );
+    await p.dragAndDrop(basic, cell(i));
+    await expect(p.locator(cell(i))).toHaveAccessibleName(/Basic/);
+    await expect(p.locator("#beeDetail")).toBeHidden();
+    await p.click("#grid");
+  }
+  await p.dragAndDrop("[data-bee=V]", cell(0));
+  await expect(p.locator(cell(0))).toHaveAccessibleName(/Basic/);
+  await p.click("#undo");
+  await expect(p.locator(cell(1))).toHaveAccessibleName(/Empty/);
+});
+for (const [width, height] of [
+  [1366, 800],
+  [970, 720],
+  [390, 844],
+  [844, 390],
+] as const) {
+  test(
+    "tool options preserve fitted and zoomed hive at " + width,
+    async ({ page: p }) => {
+      await p.setViewportSize({ width, height });
+      await open(p);
+      await p.locator("#canvas").focus();
+      await expect(p.locator("#canvas")).toHaveCSS("outline-style", "none");
+      await expect(p.locator(".levelTag").first()).toHaveCSS(
+        "user-select",
+        "none",
+      );
+      await expect(p.locator("#keys svg")).toHaveCount(1);
+      for (const zoom of [100, 125]) {
+        if (zoom === 125) await p.click("#plus");
+        const before = await geometry(p);
+        for (const t of ["q", "b", "u"]) {
+          await p.click("[data-tool=" + t + "]");
+          await p.click("#tune");
+          await expect(p.locator("#statPanel")).toBeVisible();
+          expect(await geometry(p)).toEqual(before);
+          await p.click("#closeStat");
+        }
+        await p.click("[data-tool=v]");
+        if (width > 960) {
+          await p.click("#foldBelt");
+          expect(await geometry(p)).toEqual(before);
+          await p.click("#foldBelt");
+        }
+        await p.click("#keys");
+        await expect(p.locator("#settings10")).toBeVisible();
+        await p.keyboard.press("Escape");
+        expect(await geometry(p)).toEqual(before);
+      }
+    },
+  );
+}
+test.describe("Mobile catalog", () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  test("a tap opens details, a swipe scrolls, holding lifts the bee and closes the sheet", async ({
+    page: p,
+    browserName,
+  }) => {
+    test.skip(browserName !== "chromium", "Touch injection uses CDP");
+    await open(p);
+    const before = await geometry(p);
+    const session = await p.context().newCDPSession(p);
+    const send = (
+      type: "touchStart" | "touchMove" | "touchEnd",
+      x = 0,
+      y = 0,
+    ) =>
+      session.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: type === "touchEnd" ? [] : [{ x, y }],
+      });
+    const center = async (s: string) => {
+      const r = (await p.locator(s).boundingBox())!;
+      return [r.x + r.width / 2, r.y + r.height / 2] as const;
+    };
+    await p.tap("#pick");
+    await p.tap(basic);
+    await expect(p.locator("#beeHint")).toBeHidden();
+    await expect(p.locator("#beeDetail")).toBeVisible();
+    await p.tap("#closeBee");
+    expect(await geometry(p)).toEqual(before);
+    const [x, y] = await center("[data-bee=V]");
+    await send("touchStart", x, y);
+    for (let i = 1; i <= 7; i++) await send("touchMove", x, y - 16 * i);
+    await send("touchEnd");
+    await expect
+      .poll(() => p.locator("#catalog").evaluate((el) => el.scrollTop))
+      .toBeGreaterThan(20);
+    await expect(p.locator("#bees")).toBeVisible();
+    await p.tap("#trace");
+    await expect(p.locator("#stored")).toBeVisible();
+    await p.tap("#pick");
+    await p.fill("#query", "Basic Bee");
+    await p.locator("#query").blur();
+    await p.locator(basic).scrollIntoViewIfNeeded();
+    await send("touchStart", ...(await center(basic)));
+    await expect(p.locator("#catalogDrag")).toBeVisible({ timeout: 1000 });
+    await expect(p.locator("#bees")).toBeHidden();
+    expect(await geometry(p)).toEqual(before);
+    await send("touchMove", ...(await center(cell(22))));
+    await send("touchEnd");
+    await expect(p.locator(cell(22))).toHaveAccessibleName(/Basic/);
+  });
+});
