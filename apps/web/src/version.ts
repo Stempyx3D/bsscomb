@@ -1,7 +1,21 @@
-export const alphaVersion = "0.2.0";
+export const alphaVersion = "0.2.1";
 export const releaseLabel = "Alpha " + alphaVersion;
 export const releaseEntry = [
   alphaVersion,
+  "Hive tabs",
+  "Вкладки вуликів",
+  [
+    [
+      2,
+      "The + button stays next to the last hive. When tabs fill the row, scroll through them while the button stays in view.",
+      "Кнопка + тепер поруч з останнім вуликом. Коли вкладки заповнюють рядок, їх можна прокручувати, а кнопка залишається на екрані.",
+    ],
+  ],
+  ["16 Dec 2026", "16 груд. 2026"],
+] as const;
+
+export const release020 = [
+  "0.2.0",
   "Catalog, Inventory and Beequips",
   "Каталог, інвентар і спорядження бджіл",
   [

@@ -1,5 +1,9 @@
 # Development handoff
 
+## Alpha 0.2.1 pending review
+
+Keep the new hive button beside the tabs and visible during overflow. Carry the [Alpha 0.2.0 release fixes](https://github.com/Stempyx3D/bsscomb/pull/22) for HTML escaping and offline test assets into dev. See the tab geometry and release checks in `smoke/slice1.spec.ts` and `smoke/release.spec.ts`.
+
 Read this alongside [the roadmap](ROADMAP.md). Confirm the current branch, remote dev tip and open PRs before starting. GitHub is authoritative for merge status.
 
 ## Current state
