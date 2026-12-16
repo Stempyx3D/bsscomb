@@ -290,15 +290,34 @@ test("catalog and canvas controls keep their geometry at narrow widths and with 
   }
   await p.setViewportSize({ width: 1366, height: 800 });
   const add = p.locator("#tabs6 [data-op=new]");
+  async function checkGap() {
+    const last = (await p.locator("#tabList .doc6").last().boundingBox())!;
+    const plus = (await add.boundingBox())!;
+    const gap = await p
+      .locator("#tabs6")
+      .evaluate((el) => parseFloat(getComputedStyle(el).columnGap));
+    // The scroll offset rounds to a whole CSS pixel.
+    expect(Math.abs(plus.x - last.x - last.width - gap)).toBeLessThan(1);
+    expect(plus.x + plus.width).toBeLessThanOrEqual(p.viewportSize()!.width);
+  }
+  await checkGap();
   await add.click();
+  await checkGap();
   const before = await geometry(p);
-  const button = await add.boundingBox();
+  const button = (await add.boundingBox())!;
   for (let i = 0; i < 12; i++) await add.click();
   expect(
     await p.locator("#tabList").evaluate((e) => e.scrollWidth > e.clientWidth),
   ).toBe(true);
-  expect(await add.boundingBox()).toEqual(button);
+  await checkGap();
+  expect(await add.boundingBox()).toMatchObject({
+    y: button.y,
+    height: button.height,
+  });
   expect(await geometry(p)).toEqual(before);
+  await p.setViewportSize({ width: 390, height: 800 });
+  await add.click();
+  await checkGap();
 });
 
 test("Help and question mark open Keybindings after General", async ({

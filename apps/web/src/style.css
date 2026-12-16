@@ -2920,7 +2920,7 @@ section.plain {
   padding: 5px 10px;
 }
 #tabList {
-  flex: 1 1 0;
+  flex: 0 1 auto;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;

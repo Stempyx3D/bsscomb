@@ -16,6 +16,7 @@ import {
   alphaVersion,
   releaseLabel,
   releaseEntry,
+  release020,
   release010,
 } from "./version";
 /* global Event,queueMicrotask,structuredClone,document,matchMedia,window,innerWidth,innerHeight,requestAnimationFrame,DOMPoint,clearTimeout,setTimeout,performance,MouseEvent,ResizeObserver,MutationObserver,crypto,FormData,Blob,URL,navigator,File,confirm,Image,ClipboardItem */
@@ -103,10 +104,11 @@ export function mount(store, png) {
       blue.includes(b) ? "Blue" : red.includes(b) ? "Red" : "Colorless",
     esc = (s) =>
       String(s)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
   const colors = {
       Mythic: "#cfadff",
       Event: "#acf279",
@@ -716,7 +718,7 @@ export function mount(store, png) {
         '<text class="levelTag" x="-35" y="23" font-size="18" font-family="Segoe UI, sans-serif" font-weight="900" stroke="#231e1a" stroke-width="3.3" stroke-linejoin="round" paint-order="stroke" fill="' +
         ((enabled && mutationColors[t.mutation]) || "#ffffff") +
         '">' +
-        t.level +
+        esc(t.level) +
         "</text>"
       );
     }
@@ -886,7 +888,7 @@ export function mount(store, png) {
     function levelInput(t) {
       return (
         '<label>Level<input aria-label="Bee level" data-field="level" type="number" min="1" max="25" step="1" value="' +
-        t.level +
+        esc(t.level) +
         '"></label>'
       );
     }
@@ -914,7 +916,7 @@ export function mount(store, png) {
         ">" +
         (t.mutation.endsWith("%") ? "Boost %" : "Boost") +
         '<input aria-label="Mutation value" data-field="amount" type="number" min="0" step="any" value="' +
-        t.amount +
+        esc(t.amount) +
         '"></label>'
       );
     }
@@ -2524,9 +2526,12 @@ export function mount(store, png) {
         title = el.textContent;
       el.title = title;
       el.setAttribute("aria-label", title);
-      el.innerHTML =
-        `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>` +
-        (el.closest("header") ? `<span>${title}</span>` : "");
+      el.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>`;
+      if (el.closest("header")) {
+        const label = document.createElement("span");
+        label.textContent = title;
+        el.append(label);
+      }
     }
     function sizeBoard() {
       if (adding?.paused) requestAnimationFrame(position9);
@@ -4595,6 +4600,7 @@ export function mount(store, png) {
         .join("");
       $("tabList")
         .querySelector("[aria-pressed=true]")
+        ?.closest(".doc6")
         ?.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
     function closeDoc(id) {
@@ -8906,6 +8912,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
 
     const releases17 = [
       releaseEntry,
+      release020,
       release010,
       [
         "0.13",

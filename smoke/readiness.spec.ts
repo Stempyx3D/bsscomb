@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import {
   alphaVersion,
   releaseEntry,
+  release020,
   release010,
 } from "../apps/web/src/version";
 import { readFile } from "node:fs/promises";
@@ -52,6 +53,8 @@ for (const [width, height] of [
           "const releases17=[",
           "const releases17=[" +
             JSON.stringify(releaseEntry) +
+            "," +
+            JSON.stringify(release020) +
             "," +
             JSON.stringify(release010) +
             ",",
