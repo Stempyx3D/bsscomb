@@ -1,0 +1,896 @@
+header strong.brand {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  font-size: 19px;
+  font-weight: 750;
+  gap: 0;
+  letter-spacing: -0.5px;
+}
+header strong.brand::before {
+  content: none;
+}
+.brand img {
+  width: 24px;
+  height: 24px;
+  margin-right: 7px;
+}
+.brand span {
+  color: var(--gold);
+}
+:is(#bees, #links) .panelTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 30px;
+  margin-bottom: 10px;
+}
+:is(#bees, #links) .panelTitle h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  letter-spacing: -0.4px;
+  margin: 0;
+}
+.panelTitle h2 svg,
+.searchOptions svg,
+#zoomMenu svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.panelTitle h2 svg {
+  color: var(--gold);
+}
+body :is(#bees, #links) .panelTabs {
+  background: color-mix(in srgb, var(--panel) 55%, black);
+  gap: 3px;
+  padding: 3px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+}
+body :is(#bees, #links) .panelTabs button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 31px;
+  border: none;
+  box-shadow: none;
+  border-radius: 7px;
+  font-size: 12px;
+}
+body :is(#bees, #links) .panelTabs button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--line) 96%, white);
+  color: inherit;
+}
+body :is(#bees, #links) :is(.viewSwitch, #selectStored, #stockCount) {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  gap: 6px;
+  padding: 4px 5px;
+  min-height: 30px;
+  box-shadow: none;
+}
+body :is(#bees, #links) .viewSwitch {
+  text-transform: capitalize;
+}
+body :is(#bees, #links) .viewSwitch svg {
+  width: 15px;
+  height: 15px;
+}
+body :is(#bees, #links) :is(.viewSwitch, #selectStored, #stockCount):hover {
+  background: var(--line);
+  color: inherit;
+}
+#bees #beePane:not([hidden]),
+#bees .catalogPane:not([hidden]) {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+#bees .catalogPane .searchRow {
+  display: grid;
+  position: relative;
+  grid-template-columns: minmax(0, 1fr) 36px;
+  gap: 10px;
+  margin: 0 0 10px;
+  align-items: center;
+  flex: none;
+}
+#bees .catalogPane .searchRow input[type="search"] {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--panel) 78%, black);
+  font-size: 13px;
+  font-weight: 400;
+  padding: 0 8px 0 34px;
+}
+#bees .catalogPane .searchRow :is(input[type="search"], button) {
+  box-sizing: border-box;
+  height: 34px;
+  min-height: 0;
+  margin: 0;
+}
+#bees .searchRow button:is(.onlyStars, .searchOptions) {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+}
+#bees .searchRow .searchOptions {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: transparent;
+  color: var(--muted);
+}
+#bees .searchRow .searchOptions:hover {
+  color: var(--gold);
+}
+#bees .searchRow .onlyStars {
+  background: var(--line);
+  color: inherit;
+}
+#bees .searchRow .onlyStars[aria-pressed="true"] {
+  color: var(--gold);
+}
+#bees #beePane .baseFilters {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+#bees #beePane .baseFilters select {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  min-height: 30px;
+  padding: 2px 5px;
+  font-size: 12px;
+  background-color: color-mix(in srgb, var(--panel) 78%, black);
+  border-radius: 7px;
+}
+#col {
+  order: -1;
+}
+body .moreFilters:popover-open,
+#zoomControls:popover-open {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  background: var(--panel);
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 8px 25px #0007;
+  padding: 10px;
+  width: min(240px, 95vw);
+  max-height: 50dvh;
+  overflow: auto;
+}
+body .moreFilters :is(select, input) {
+  min-width: 0;
+}
+body #bees .moreFilters :is(.row, .filterline, .sorter) {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: 5px;
+}
+#bees #comboPane #controls {
+  display: block;
+  max-height: none;
+}
+#bees .moreFilters .row select {
+  flex: 1 1 80px;
+}
+#bees #advanced6[open] {
+  max-height: none;
+}
+body #bees .catalogPane .results,
+#links #stored,
+#links #analysis6 {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 0 4px 14px 0;
+  scrollbar-gutter: stable;
+}
+body #bees .catalogPane .results.grid,
+body #links #stored.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  align-content: start;
+}
+body :is(#stored, #catalog, #equipList, #list) button.group {
+  display: flex;
+  grid-column: 1/-1;
+  text-transform: none;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 6px;
+  padding: 0 5px;
+  margin: 12px 0 1px;
+  min-height: 27px;
+  font-size: 13px;
+  letter-spacing: 0;
+  font-weight: 600;
+  color: inherit;
+  background: none;
+  border: none;
+}
+body :is(#stored, #catalog, #equipList, #list) button.group:first-child {
+  margin-top: 5px;
+}
+body :is(#stored, #catalog, #equipList, #list) button.group:before,
+#stockCount::after {
+  content: "";
+  display: block;
+  position: static;
+  width: 5px;
+  height: 5px;
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  margin: -2px 5px 0 0;
+  transform: rotate(45deg);
+  background: transparent;
+}
+body #bees .results button.group[aria-expanded="false"]:before,
+#links #stored button.group[aria-expanded="false"]:before {
+  transform: rotate(-45deg);
+}
+body :is(#stored, #catalog, #equipList, #list) button.group:after {
+  content: attr(data-count);
+  position: static;
+  transform: none;
+  border: none;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 12px;
+  width: auto;
+  height: auto;
+  background: transparent;
+  margin: 0;
+}
+#catalog button.group[data-fold] {
+  background: radial-gradient(
+    circle at 25px center,
+    var(--dot) 3.6px,
+    transparent 4px
+  );
+  gap: 6px;
+}
+#catalog button.group[data-fold]::before {
+  margin-right: 22px;
+}
+#links #stored .group b {
+  font-weight: 400;
+  color: var(--muted);
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  background: transparent;
+  border: none;
+}
+body :is(#stored, #catalog, #equipList, #list).grid .card:not(.confirmItem) {
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--line) 95%, white);
+  background: linear-gradient(135deg, var(--line), var(--panel));
+  box-shadow: none;
+  overflow: hidden;
+}
+body #bees .results.grid .card:is(:hover, :focus-within, .picked),
+#links #stored.grid .card:is(:hover, :focus-within, .picked) {
+  border-color: var(--gold);
+}
+body :is(#stored, #catalog, #equipList).grid .species .arm :is(svg, img) {
+  width: 64%;
+  height: 64%;
+  margin: 0;
+  object-fit: contain;
+}
+body :is(#stored, #catalog, #equipList, #list).grid .card .star {
+  top: 0;
+  right: 0;
+  width: 25px;
+  height: 25px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  font-size: 16px;
+  border: 0;
+  background: color-mix(in srgb, var(--panel) 75%, transparent);
+  color: var(--muted);
+  border-radius: 0 0 0 9px;
+  justify-content: center;
+}
+body :is(#stored, #catalog, #equipList, #list).grid .star[aria-pressed="true"] {
+  color: var(--gold);
+}
+@media (hover: hover) {
+  body #list.grid .comboHead:not(:hover, :focus-within) .add8 {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+body #list.grid .comboHead .pair8 {
+  top: 0;
+  right: 0;
+}
+body #list.grid .comboOpen svg,
+body #stored.grid .combos .arm svg {
+  width: 81%;
+  height: 78%;
+}
+#links #stockActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 5px;
+}
+#links #stockActions button {
+  flex: none;
+}
+#links #stockActions #stockCount {
+  padding-left: 0;
+  gap: 10px;
+}
+#links #stored.grid .arm small {
+  left: 5px;
+  bottom: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+}
+#links #stored.grid .beequips .arm small {
+  display: none;
+}
+#links #stored .bin svg {
+  width: 14px;
+  height: 14px;
+}
+#links #analysis6 .metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin: 0 0 12px;
+}
+#links #analysis6 .metrics > div {
+  padding: 9px;
+  border: 0;
+  border-radius: 9px;
+  box-shadow: none;
+}
+#links #analysis6 .metrics b {
+  font-size: 16px;
+  color: inherit;
+  font-weight: 500;
+}
+#links #analysis6 small {
+  font-size: 12px;
+  color: var(--muted);
+}
+#links #analysis6 .tiles6 {
+  gap: 12px;
+}
+#links #analysis6 article {
+  background: none;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+}
+#links #analysis6 article h3 {
+  font-size: 13px;
+  color: var(--gold);
+  margin: 0;
+  padding-bottom: 8px;
+}
+#links #analysis6 .pair6 {
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+  padding: 8px 0;
+  font-size: 13px;
+}
+#links #analysis6 .pair6 span {
+  color: var(--muted);
+  font-size: 12px;
+}
+#links #analysis6 article:nth-child(-n + 2) .pair6 {
+  display: grid;
+  gap: 3px;
+  justify-content: stretch;
+}
+#links #analysis6 article:nth-child(-n + 2) .pair6 b {
+  text-align: left;
+  font-weight: 400;
+}
+#links #analysis6 article:nth-child(-n + 2) > small {
+  display: none;
+}
+#brushStrip #tune,
+#brushStrip #overrideBrush {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  flex: none;
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0;
+  line-height: 1;
+}
+#brushStrip #tune svg,
+#brushStrip #overrideBrush svg {
+  display: block;
+  margin: 0;
+  transform: none;
+}
+#brushStrip:not([hidden]) {
+  align-items: center;
+}
+.boardHead .bar #zoomControls {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+}
+.boardHead .bar:not(.compactZoom) #zoomMenu,
+.boardHead .compactZoom #zoomControls:not(:popover-open) {
+  display: none;
+}
+.boardHead .bar.compactZoom #zoomControls:popover-open {
+  width: max-content;
+  gap: 5px;
+}
+.boardHead .bar.compactZoom #zoomControls:popover-open button {
+  flex: none;
+  width: auto;
+  min-width: 36px;
+}
+.boardHead .bar.compactZoom {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 3px;
+  align-items: center;
+}
+body .boardHead .bar.compactZoom #hiveTitle {
+  gap: 1px;
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0;
+}
+body .boardHead .bar.compactZoom #hiveTitle #nameText {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  display: block;
+  min-width: 0;
+  font-size: 14px;
+}
+body .boardHead .bar.compactZoom #renameButton {
+  width: 25px;
+  min-width: 25px;
+}
+@media (max-width: 960px) {
+  #bees .catalogPane .searchRow input[type="search"] {
+    font-size: 16px;
+  }
+  body :is(#stored, #catalog, #equipList, #list).grid .card .star {
+    height: 31px;
+    width: 31px;
+  }
+}
+
+/* Catalog cards and favorite controls */
+#bees .results .card:not(.confirmItem) {
+  border: 1px solid #384151;
+  border-radius: 10px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tone, #aac6e8) 11%, var(--panel)),
+    var(--panel)
+  );
+  overflow: hidden;
+  box-shadow: none;
+}
+body #bees .results .card:is(:hover, :focus-within),
+body #bees .results.grid .card:is(:hover, :focus-within) {
+  background: #293447;
+  border-color: #798698;
+}
+#bees .card :is(.arm, .comboOpen) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+#bees .results:not(.grid) .card {
+  position: relative;
+  display: block;
+  padding: 0;
+  margin-bottom: 7px;
+}
+#bees .results:not(.grid) .card :is(.arm, .comboOpen) {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+  text-align: left;
+  padding: 10px 32px 10px 12px;
+  min-height: 68px;
+  line-height: 1.32;
+  font-size: 13px;
+  font-weight: 700;
+  color: inherit;
+}
+#bees .results:not(.grid) .species .arm > :is(svg, img) {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  object-fit: contain;
+  margin: 0;
+}
+#bees .results:not(.grid) .arm span,
+#list:not(.grid) .comboOpen small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  white-space: normal;
+  text-overflow: clip;
+  overflow: visible;
+  line-height: 1.35;
+  max-height: none;
+  margin: 0;
+}
+#list:not(.grid) .recipe > :not(.comboHead),
+#list:not(.grid) .pair8 .lens {
+  display: none;
+}
+#list:not(.grid) .comboHead {
+  display: block;
+  position: relative;
+  padding: 0;
+  margin: 0;
+}
+#list:not(.grid) .comboHead .comboOpen > svg {
+  width: 40px;
+  height: auto;
+  max-height: 110px;
+  flex: none;
+  margin: 0;
+}
+#list:not(.grid) .comboOpen > span {
+  min-width: 0;
+  white-space: normal;
+  overflow: visible;
+}
+#list:not(.grid) .comboOpen b {
+  font-size: 13px;
+  white-space: normal;
+  color: inherit;
+}
+#list:not(.grid) .comboHead .pair8 {
+  position: static;
+}
+#list:not(.grid) .comboHead .add8 {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  min-width: 0;
+  min-height: 0;
+  width: 22px;
+  height: 22px;
+  padding: 2px;
+}
+@media (hover: hover) {
+  #list:not(.grid) .comboHead:not(:hover, :focus-within) .add8 {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+body #bees .results:not(.grid) .card .star {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  color: var(--muted);
+  border: 0;
+  background: transparent;
+  justify-content: center;
+}
+body #bees .results .card .star[aria-pressed="true"] {
+  color: var(--gold);
+}
+body #bees button:is(.star, .onlyStars) svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  fill: none;
+  pointer-events: none;
+  margin: 0;
+}
+body #bees button.onlyStars svg {
+  width: 18px;
+  height: 18px;
+}
+body #bees button:is(.star, .onlyStars)[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+#beeHint {
+  min-width: 200px;
+  background: #1c2331;
+  border-color: #475265;
+  border-radius: 14px;
+  padding: 12px;
+  line-height: 1.5;
+}
+#beeHint p {
+  margin: 5px 0 0;
+}
+#beeHeading.catalogHeading {
+  text-align: left;
+  margin: 5px 35px 15px 0;
+  font-size: 17px;
+}
+.catalogPortrait {
+  display: flex;
+  gap: 14px;
+  padding: 15px;
+  align-items: center;
+  border-radius: 10px;
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--tone) 20%, #10141e),
+    #10141e
+  );
+  color: var(--muted);
+  font-size: 13px;
+}
+.catalogPortrait svg {
+  width: 52px;
+  height: 52px;
+}
+.catalogPortrait b {
+  display: block;
+  color: var(--tone);
+  font-size: 16px;
+  margin-bottom: 3px;
+}
+.catalogBonus {
+  margin-top: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.catalogBonus span {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 5px;
+  font-size: 13px;
+}
+#beeEdit fieldset {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#beeEdit .profileHead {
+  grid-column: 1/-1;
+  grid-template-columns: 1fr 1.2fr;
+}
+#beeEdit .profileHead label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: #202a39;
+  border-radius: 6px;
+  padding: 3px 8px;
+}
+#beeEdit .profileHead input {
+  width: 60px;
+  min-height: 26px;
+  padding: 2px 5px;
+}
+#beeEdit .traitRow {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+#beeEdit .traitRow label {
+  position: relative;
+  display: grid;
+  align-items: center;
+  height: 36px;
+  font-size: 0;
+  gap: 0;
+}
+#beeEdit .traitRow .mutationField {
+  flex: 1;
+}
+#beeEdit .traitRow .amountField {
+  width: 62px;
+}
+#beeEdit .traitRow :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  min-height: 0;
+  font-size: 13px;
+  padding: 0 6px;
+  border-radius: 8px;
+  text-overflow: ellipsis;
+}
+#beeEdit .giftToggle {
+  flex: 0 0 36px;
+  place-items: center;
+  background: #202a39;
+  border-radius: 8px;
+  color: var(--muted);
+}
+#beeEdit .giftToggle input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+#beeEdit .giftToggle svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+#beeEdit .giftToggle input:checked + svg {
+  stroke: var(--gold);
+  fill: var(--gold);
+}
+#beeEdit .giftToggle:focus-within {
+  outline: 2px solid var(--gold);
+}
+#beeEdit .traitRow label[hidden] {
+  display: none;
+}
+#beeEdit + .giftBonus {
+  margin-bottom: 0;
+}
+.gearRequirements {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+}
+.requiredFace {
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+  width: 30px;
+  height: 30px;
+  border-radius: 5px;
+}
+.requiredFace svg {
+  width: 26px;
+  height: 26px;
+}
+/* Compensate for different padding in the 24-unit glyphs. */
+body
+  .boardHead
+  .bar
+  > button:is(#zoomMenu, #fit, #full, #keys, #viewMenu, #openLocal, #shareImage)
+  svg {
+  display: block;
+  width: var(--glyph-size, 24px);
+  height: var(--glyph-size, 24px);
+  margin: 0;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+#fit {
+  --glyph-size: 22px;
+}
+#keys {
+  --glyph-size: 21px;
+}
+#viewMenu,
+#openLocal {
+  --glyph-size: 25px;
+}
+@media (min-width: 961px) {
+  body header {
+    justify-content: flex-start;
+    column-gap: 0;
+  }
+  body header #menus8 {
+    margin-left: 80px;
+  }
+  body header nav {
+    margin-left: auto;
+  }
+}
+/* Keep the selection caption in a stable row across side-panel resizes. */
+body .boardHead {
+  --action-size: 36px;
+}
+body .boardHead .bar {
+  flex-wrap: nowrap;
+  align-items: center;
+  height: calc(var(--action-size) + 12px);
+  padding: 6px 9px;
+  gap: 4px;
+}
+body .boardHead .bar.compactZoom {
+  --action-width: clamp(24px, 8.5cqw, 36px);
+  padding-inline: 6px;
+}
+body
+  .boardHead
+  .bar
+  > button:is(#fit, #full, #keys, #viewMenu, #openLocal, #shareImage),
+body .boardHead .bar.compactZoom > button#zoomMenu,
+body .boardHead .bar #zoomControls button:is(#plus, #scale, #minus) {
+  display: grid;
+  place-items: center;
+  height: var(--action-size);
+  flex: none;
+  width: var(--action-width, var(--action-size));
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+body .boardHead .bar #zoomControls button#scale {
+  width: auto;
+  min-width: 58px;
+  padding: 0 6px;
+}
+body .boardHead .slotLine {
+  position: static;
+  display: flex;
+  align-items: center;
+  padding: 0 8px 4px;
+  height: 38px;
+}
+body .boardHead #selection {
+  min-height: 0;
+  height: 32px;
+  padding: 3px 9px;
+  font-size: 13px;
+}
+@media (max-width: 960px) and (max-height: 500px) {
+  body .boardHead .slotLine {
+    position: absolute;
+    top: 100%;
+    left: 0;
+  }
+}

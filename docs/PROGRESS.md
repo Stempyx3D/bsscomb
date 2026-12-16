@@ -22,6 +22,56 @@ Read this alongside [the roadmap](ROADMAP.md). Confirm the current branch, remot
 
 Locally, the old worker failed the redirect regression. The fixed build passed the same test, including offline reload, and a separate Chromium upgrade from the old worker preserved an edited hive. Run `corepack pnpm build` and `corepack pnpm exec playwright test smoke/upgrade.spec.ts` to repeat the redirect test.
 
+## Alpha 0.2.0 · Slice 1 preview
+
+The [ui-overhaul branch](https://github.com/Stempyx3D/bsscomb/tree/ui-overhaul) is awaiting owner review against [Slice 1](OVERHAUL_SPEC.md#7-incremental-implementation-slices). Catalog contains the bee browser, the existing combo panel and a Beequip placeholder. Inventory opens on an empty Stored view with the existing analytics available. Only empty, unlocked slots accept Catalog drops until inventory exists. No project schema or release label changed.
+
+Run `corepack pnpm build` and `corepack pnpm test:smoke`. The visual checks compare the unchanged header, hive art at a common size and dialogs with the archived design. The new tests measure the actual canvas and SVG position, dimensions and scroll at fit and 125% zoom, including tool settings and emulated touch. Verify hold-to-drag and vertical scrolling on a phone before starting Slice 2. Base stats and ability summaries are for display only. The profile uses existing face art and gifted bonus estimates.
+
+## Alpha 0.2.0 Slice 2 in review
+
+[Draft PR #20](https://github.com/Stempyx3D/bsscomb/pull/20) follows the approved Slice 1 on `ui-overhaul` and targets `dev`. Stored is part of each hive, history frame and snapshot. Use **Store from hive** to move an unlocked bee, attached item or matched combo into storage. On the starter hive, choose Basic Squad before removing any of its members. **New Beequip** records an individual item with manually entered stats, potential and wax. Catalog templates and game-specific eligibility rules are deferred. Drag a stored bee or combo onto free slots, or an item onto an unlocked bee with a free equipment slot. A stored bee retains its equipment in this slice. The canvas drop zone and automatic unequipping remain in Slice 4.
+
+File saves a version 3 `.bssc` with stable recipe and member IDs. Versions 1 and 2 still open in new tabs. Missing older inventories start empty. Use Save Project As to retain an original backup. JSON transfers the layout and on-hive traits only. The browser workspace key is unchanged and the existing previous-save checkpoint remains in use.
+
+Run `corepack pnpm build` then `corepack pnpm exec playwright test smoke/slice2.spec.ts` for targeted coverage of inline and bulk delete, Undo and Redo, identity, tab isolation, equipment, combo members, older inputs, malformed snapshots and emulated phone gestures. Verify the [preview](https://ui-overhaul.bsscomb.pages.dev/) with real phone downloads and existing saves before the next slice.
+
+## Canvas sizing and equipped Beequips
+
+[Draft PR #20](https://github.com/Stempyx3D/bsscomb/pull/20) keeps the toolbar, selection caption and hive tabs stable as space changes. Scroll the tab strip to reach more hives. Catalog searches share one size. The desktop menu starts 80 px after the logo. Gifted, mutation and its value share one row.
+
+Beequip requirements show square bee faces. Click the bottom-center item on a bee to inspect or unequip it, or drag it clear of the hive to store it. Edit individual rolls in Inventory. The optional Equipped Beequips layer embeds artwork in both SVG and PNG exports. The Detailed hive preset enables it. No project migration is needed.
+
+After building, run `corepack pnpm exec playwright test smoke/slice1.spec.ts smoke/slice4b.spec.ts smoke/readiness.spec.ts` for resizing, tab overflow, export and touch coverage. Physical phone verification and independent review remain pending.
+
+## Catalog and hive editor follow-up
+
+[Draft PR #20](https://github.com/Stempyx3D/bsscomb/pull/20) adds SVG favorites, compact Catalog and hive details, Beequip requirement portraits and a single-row canvas toolbar with local file and image shortcuts. With Select, click a bee for actions and double-click or use the pencil to edit. Valid fields save on change and support Undo. Project fields and equipment rolls remain unchanged. Run the Chromium suite and check the narrow toolbar and double tap on a physical phone before approval.
+
+## Panel and toolbar QA revisions
+
+[Draft PR #20](https://github.com/Stempyx3D/bsscomb/pull/20) continues from `e1c840c`. Compact Catalog and Inventory panels use the owner's screenshot references. The magnifier opens extended filters. The item count opens Inventory actions. At narrow canvas widths the zoom button opens the same scale controls. The title and other buttons stay on the top row. Locked cells show a vector padlock beside their coordinate. Combo placement remains available on hover, keyboard focus and touch.
+
+The [artwork manifest](../apps/web/beequip-sources.json) matches the 41 existing IDs. See [build and offline behavior](../apps/web/src/assets/beequips/README.md). Confirm artwork rights and physical device behavior before release. Review the current checks before merging.
+
+## Alpha 0.2.0 Slice 4B in review
+
+[Draft PR #20](https://github.com/Stempyx3D/bsscomb/pull/20) continues from approved Slice 4A (`fc1eee2`). The [QA handoff](OVERHAUL_AUDIT.md) maps the specification to code and checks, lists pending verification and gives exact PNG paths. Catalog and Inventory now share live compatibility checks and swap behavior. Equipped items can be edited or returned to storage. Lowering a level below the requirement returns the item with a notice and one-step Undo. Project format and Analytics are unchanged. Local validation passed 32 unit tests and 53 Chromium tests. Physical-device QA and independent review remain pending. No merge or release.
+
+## Alpha 0.2.0 Slice 4A in review
+
+[Draft PR #20](https://github.com/Stempyx3D/bsscomb/pull/20) continues on `ui-overhaul` from approved Slice 3 (`583db5a`). The Beequip Catalog includes 41 templates and 288 stat, ability and hive bonus records. [Sprite paths and data sources](../apps/web/src/assets/beequips/README.md) include the Bottle Cap limit discrepancy. No game PNGs are bundled. Inventory and attached gear keep independent v3 identities and stat rolls, with template lookup by normalized name. Custom names remain valid. No project migration, canvas eligibility, new drag behavior or analytics change.
+
+Run `corepack pnpm test`, then `corepack pnpm build` and `corepack pnpm exec playwright test smoke/slice4a.spec.ts` for the focused checks. Verify the ranges, phone scrolling and sprite replacements before the next slice. Independent review remains pending.
+
+## Alpha 0.2.0 Slice 3 in review
+
+[Draft PR #20](https://github.com/Stempyx3D/bsscomb/pull/20) continues on `ui-overhaul` from approved Slice 2 (`f88faec`). The owner's Slice 3 request explicitly includes the canvas interactions in section 3 and the Combos catalog in section 2.4 alongside the tools in section 4. Full Beequip game data, restrictions, graphics and analytics remain deferred. The version 3 file format is unchanged.
+
+Select handles Shift, Alt and marquee gestures. On a phone use Multi, Box and Clear. Tap a bee to edit, tap an active outline for combo details or use the combo link inside a bee profile. Move immediately to drag one bee, or hold a member for 350 ms to move its whole combo. Release over the marked canvas margin to store it. All storage paths now separate attached Beequips. Undo restores the assignment together with the original hive. An occupied Catalog drop stores the displaced bee. Brush defaults to skipping occupied slots. Its override replaces unlocked bees and returns equipment to storage. Advanced can preserve the target's stats. Eyedropper copies only the species and editable stats into Advanced, using project defaults for Catalog entries.
+
+Run `corepack pnpm build` and `corepack pnpm test:smoke` for regression coverage. [Slice 3 interaction tests](../smoke/slice3.spec.ts) cover properties, brush modes, locked targets, selection, warning choices, identity and equipment, combo holds and emulated phone gestures. The visual comparison dismisses the new popup before checking selected hive art. Earlier swap tests use a drag and check the same IDs and Undo history. Check the [preview](https://ui-overhaul.bsscomb.pages.dev/) on a physical phone and desktop before proceeding.
+
 ## Next action
 
 Review the fix and verify repeated reloads, offline reopen and saved edits on a Pages preview before approving promotion to main. Check an affected browser again after deployment. Keep the [release checklist](milestones/alpha-0.1.0.md#before-public-deployment) open for any outstanding checks.

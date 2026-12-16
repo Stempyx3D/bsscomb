@@ -4,6 +4,7 @@ import { App } from "./App";
 import { mount } from "./studio.js";
 import { storage } from "./persistence";
 import "./style.css";
+import "./panels.css";
 import { monitorUpdates } from "./updates";
 
 async function start() {

@@ -55,7 +55,7 @@ export function translateFile(text: string) {
       ("format" in value &&
         value.format === "bsscomb" &&
         "version" in value &&
-        value.version === 1))
+        (value.version === 1 || value.version === 3)))
   )
     return [value];
   const { docs, favorites } = decode(text);

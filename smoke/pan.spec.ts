@@ -10,7 +10,7 @@ test("background drags pan without editing or changing tools", async ({
   const area = (await page.locator("#canvas").boundingBox())!;
   const x = area.x + area.width - 15,
     y = area.y + area.height / 2;
-  for (const tool of ["v", "s", "e", "g", "m"]) {
+  for (const tool of ["v", "i", "q", "b", "g", "u", "l", "e", "h"]) {
     const button = page.locator("#belt [data-tool=" + tool + "]");
     await button.click();
     const before = (await board.boundingBox())!;
