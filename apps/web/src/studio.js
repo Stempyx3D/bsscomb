@@ -12,7 +12,12 @@ import {
   withdraw,
 } from "./inventory";
 import { inventoryView } from "./inventoryView";
-import { alphaVersion, releaseLabel, releaseEntry } from "./version";
+import {
+  alphaVersion,
+  releaseLabel,
+  releaseEntry,
+  release010,
+} from "./version";
 /* global Event,queueMicrotask,structuredClone,document,matchMedia,window,innerWidth,innerHeight,requestAnimationFrame,DOMPoint,clearTimeout,setTimeout,performance,MouseEvent,ResizeObserver,MutationObserver,crypto,FormData,Blob,URL,navigator,File,confirm,Image,ClipboardItem */
 import ukExtra from "./uk.json";
 import { bonuses, catalog10, mutations, mut10, mutationColors } from "./rules";
@@ -8901,6 +8906,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
 
     const releases17 = [
       releaseEntry,
+      release010,
       [
         "0.13",
         "Changelog & updates",
@@ -9166,7 +9172,6 @@ Settings could not be saved|Не вдалося зберегти налашту�
         welcome = mode === "welcome";
       const num = releases17.findIndex((r) => r[0] === last17);
       const updates = releases17.slice(0, num > 0 ? num : 1);
-      const day = L("13 Dec 2026", "13 груд. 2026");
       const title = history
         ? tr10("Changelog")
         : welcome
@@ -9191,7 +9196,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
         return (
           '<article class="story17"><small>Alpha ' +
           r[0] +
-          (r[0] === alphaVersion ? " · " + day : "") +
+          (r[4] ? " · " + r[4][uk ? 1 : 0] : "") +
           "</small><h3>" +
           r[uk ? 2 : 1] +
           "</h3>" +

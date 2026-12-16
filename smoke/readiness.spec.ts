@@ -1,6 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { resolve } from "node:path";
-import { alphaVersion, releaseEntry } from "../apps/web/src/version";
+import {
+  alphaVersion,
+  releaseEntry,
+  release010,
+} from "../apps/web/src/version";
 import { readFile } from "node:fs/promises";
 const alpha = resolve(
   "materials/designs/alpha design 0.13/bsscomb-alpha-design-0.13.html",
@@ -33,6 +37,7 @@ for (const [width, height] of [
       // Feed the archived renderer the current release copy only. Preserve the
       // archive, all CSS, the older notes and the original pixel thresholds.
       const fixture = (await readFile(alpha, "utf8"))
+        .replace("13 Dec 2026", releaseEntry[4][0])
         .replaceAll("Alpha 0.13", "Alpha " + alphaVersion)
         .replace(
           "Pick a bee from the catalog or use Brush to fill empty slots.",
@@ -45,7 +50,11 @@ for (const [width, height] of [
         .replace("r[0]==='0.13'", "r[0]==='" + alphaVersion + "'")
         .replace(
           "const releases17=[",
-          "const releases17=[" + JSON.stringify(releaseEntry) + ",",
+          "const releases17=[" +
+            JSON.stringify(releaseEntry) +
+            "," +
+            JSON.stringify(release010) +
+            ",",
         );
       const preview = "http://127.0.0.1:4173/reference.html";
       await ref.route(preview, (route) =>

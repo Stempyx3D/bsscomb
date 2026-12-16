@@ -225,7 +225,8 @@ test("Alpha release appears once after a 0.13 upgrade and has Ukrainian tool lab
       localStorage.setItem("bsscomb.changelog.read", "0.13");
   });
   await p.goto("/");
-  await expect(p.locator("#news17")).toContainText("Alpha 0.1.0");
+  await expect(p.locator("#news17")).toContainText("Alpha 0.2.0 · 16 Dec 2026");
+  await expect(p.locator("#news17")).toContainText("Alpha 0.1.0 · 13 Dec 2026");
   await expect(p.locator("#news17")).toContainText("Drag with two fingers");
   await p.click("#go17");
   await p.click("#openPrefs10");
@@ -240,6 +241,16 @@ test("Alpha release appears once after a 0.13 upgrade and has Ukrainian tool lab
   );
   await p.keyboard.press("Escape");
   await p.click("#change17");
+  await expect(p.locator("#detail17")).toContainText(
+    "Alpha 0.2.0 · 16 груд. 2026",
+  );
+  await p.fill("#search17", "спорядження");
+  await p.selectOption("#filter17", "0");
+  await expect(p.locator("#detail17")).toContainText("41 предмета");
+  await expect(p.locator("#detail17 .tag2")).toHaveCount(0);
+  await p.selectOption("#filter17", "-1");
+  await p.fill("#search17", "0.1.0");
+  await p.getByRole("button", { name: "Alpha 0.1.0", exact: true }).click();
   await expect(p.locator("#detail17")).toContainText("двома пальцями");
   await expect(p.locator("#detail17")).toContainText(
     "Локальний редактор вуликів",

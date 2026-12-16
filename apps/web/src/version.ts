@@ -1,7 +1,56 @@
-export const alphaVersion = "0.1.0";
+export const alphaVersion = "0.2.0";
 export const releaseLabel = "Alpha " + alphaVersion;
 export const releaseEntry = [
   alphaVersion,
+  "Catalog, Inventory and Beequips",
+  "Каталог, інвентар і спорядження бджіл",
+  [
+    [
+      0,
+      "Browse bees, Beequips and combos in one Catalog. Switch between Grid and Rows, search or filter by favorites.",
+      "Переглядайте бджіл, спорядження та комбінації в одному каталозі. Перемикайтеся між сіткою й списком, шукайте або показуйте лише обране.",
+    ],
+    [
+      0,
+      "Each hive has its own Inventory. Drag bees, combos and Beequips there to save them for later.",
+      "Кожен вулик має власний інвентар. Перетягуйте туди бджіл, комбінації та спорядження, щоб використати їх пізніше.",
+    ],
+    [
+      0,
+      "Choose from 41 Beequips. Drag one over the hive to see which bees can wear it. Turn on Equipped Beequips to show them in PNG and SVG exports.",
+      "Вибирайте серед 41 предмета спорядження. Перетягніть предмет на вулик, щоб побачити, кому він підходить. Під час експорту в PNG або SVG можна показати спорядження на бджолах.",
+    ],
+    [
+      0,
+      "Shift-click bees or drag with Shift to select a group. Press Delete to remove selected bees. Undo restores the whole group.",
+      "Утримуйте Shift і клацайте бджіл або виділіть групу рамкою. Клавіша Delete видаляє вибраних бджіл. Скасувати видалення можна однією дією.",
+    ],
+    [
+      1,
+      "Click a bee for quick actions. Double-click to edit its level, Gifted status and mutation. Changes save automatically.",
+      "Клацніть бджолу для швидких дій. Двічі клацніть, щоб змінити рівень, обдарованість і мутацію. Зміни зберігаються автоматично.",
+    ],
+    [
+      1,
+      "Use the folder button to open JSON or .bssc projects and the share button to export an image. On phones, close Catalog or Inventory by tapping the hive or pulling the panel down.",
+      "Кнопка з папкою відкриває проєкти JSON і .bssc, а кнопка поширення експортує зображення. На телефоні торкніться вулика або потягніть панель униз, щоб закрити її.",
+    ],
+    [
+      2,
+      "Dropping a combo now asks whether to reuse available bees or add new ones, unless you saved a preference.",
+      "Коли ви перетягуєте комбінацію, редактор запитує, чи використати вільних бджіл, чи додати нових, якщо вибір ще не збережено в налаштуваннях.",
+    ],
+    [
+      2,
+      "Opening more hive tabs no longer shifts the canvas. Choose Help → Keyboard shortcuts to open Keybindings directly.",
+      "Нові вкладки вуликів більше не зміщують полотно. Пункт «Гарячі клавіші» в довідці відкриває відповідну вкладку налаштувань.",
+    ],
+  ],
+  ["16 Dec 2026", "16 груд. 2026"],
+] as const;
+
+export const release010 = [
+  "0.1.0",
   "Local hive editor",
   "Локальний редактор вуликів",
   [
@@ -26,4 +75,5 @@ export const releaseEntry = [
       "Скидання повертає в A1–E1 п’ять обдарованих бджіл Basic із мутацією частоти здібностей.",
     ],
   ],
+  ["13 Dec 2026", "13 груд. 2026"],
 ] as const;
