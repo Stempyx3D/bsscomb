@@ -1573,8 +1573,14 @@ export function mount(store, png) {
         ...(mutate ? { mutation: r.mut, amount: 1 } : {}),
       };
     }
-    function makePlan(r, path, reuse = true) {
-      const src = path.map((i, k) => (hive[i] === r.cells[k][0] ? i : -1));
+    function makePlan(r, path, reuse = true, drag = false) {
+      // A matching bee already under the drop is also an optional donor.
+      const src = path.map((i, k) =>
+        hive[i] === r.cells[k][0] &&
+        (reuse || !drag || groups.Event.includes(hive[i]))
+          ? i
+          : -1,
+      );
       if (
         path.some(
           (i, k) =>
@@ -1587,7 +1593,9 @@ export function mount(store, png) {
         .map((_, i) => i)
         .filter((i) => !locked.has(i) && !src.includes(i));
       const missing = [],
-        reuseSlots = [];
+        reuseSlots = drag
+          ? src.filter((i) => i >= 0 && !groups.Event.includes(hive[i]))
+          : [];
       for (let k = 0; k < src.length; k++) {
         if (src[k] >= 0) continue;
         const v = r.cells[k][0];
@@ -3989,6 +3997,22 @@ export function mount(store, png) {
         const why = gearTarget(snapshot(), drag.item, i, describeBee).reason;
         if (why) return notice8(why);
       }
+      if (drag.r && !drag.item) {
+        const plan = bestPlan(drag.plans, i);
+        if (!plan)
+          return notice8(
+            locked.has(i)
+              ? label(i) + " is locked."
+              : tr10("No free placement here."),
+          );
+        chooseReuse(plan, (choice) =>
+          commitInventory(
+            plannedFrame(choice, donorsFor(choice)),
+            "Placed " + choice.r.title,
+          ),
+        );
+        return;
+      }
       const next = pickupFrame(drag, i);
       if (!next) {
         if (locked.has(i)) return notice8(label(i) + " is locked.");
@@ -4015,11 +4039,7 @@ export function mount(store, png) {
       if (drag.v) rememberPick(drag.v);
       commitInventory(
         next,
-        drag.item
-          ? "Return to hive"
-          : drag.r
-            ? "Placed " + drag.r.title
-            : "Placed " + nameOf(drag.v) + " Bee",
+        drag.item ? "Return to hive" : "Placed " + nameOf(drag.v) + " Bee",
       );
     }
     window.addEventListener("pointermove", (e) => {
@@ -7260,7 +7280,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
           (path) =>
             !drag || path.every((i) => !busy11.has(i) && !locked.has(i)),
         )
-        .map((path) => makePlan(r, path))
+        .map((path) => makePlan(r, path, true, drag))
         .filter(Boolean);
     }
     function bestPlan(plans, i) {
@@ -7343,11 +7363,14 @@ Settings could not be saved|Не вдалося зберегти налашту�
         current = i;
         board();
       };
+      chooseReuse(o, applyChoice, adding);
+    }
+    function chooseReuse(o, applyChoice, session = null) {
       if (!o.reuseSlots.length || cfg.reuse === "Use old") {
         applyChoice(o);
         return;
       }
-      const alt = makePlan(o.r, o.path, false);
+      const alt = makePlan(o.r, o.path, false, !session);
       if (!alt) {
         applyChoice(o);
         return;
@@ -7356,8 +7379,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
         applyChoice(alt);
         return;
       }
-      const session = adding;
-      adding.paused = true;
+      if (session) session.paused = true;
       modal(
         tr10("Reuse bees?"),
         "<p>" +
@@ -7387,14 +7409,14 @@ Settings could not be saved|Не вдалося зберегти налашту�
       const select = (plan) => {
         chosen = true;
         dlg.close();
-        if (adding === session) applyChoice(plan);
+        if (!session || adding === session) applyChoice(plan);
       };
       $("old11").onclick = () => select(o);
       $("new11").onclick = () => select(alt);
       dlg.addEventListener(
         "close",
         () => {
-          if (!chosen && adding === session) {
+          if (!chosen && session && adding === session) {
             adding.paused = false;
             adding.index = -1;
             adding.choice = null;

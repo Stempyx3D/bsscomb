@@ -2596,27 +2596,6 @@ kbd {
   width: 19px;
   height: 19px;
 }
-#belt:not(.folded) button[data-tool="r"],
-#belt:not(.folded) button[data-tool="m"],
-#belt:not(.folded) button[data-tool="l"],
-#belt:not(.folded) button[data-tool="h"] {
-  margin-top: 6px;
-  position: relative;
-}
-#belt:not(.folded)
-  button:is(
-    [data-tool="r"],
-    [data-tool="m"],
-    [data-tool="l"],
-    [data-tool="h"]
-  ):before {
-  content: "";
-  position: absolute;
-  top: -5px;
-  left: 6px;
-  right: 6px;
-  border-top: 1px solid #384459;
-}
 #belt:not(.folded) [data-tool="e"]:not([aria-pressed="true"]) {
   color: #ff9e98;
 }
@@ -2624,12 +2603,6 @@ kbd {
   color: #171e2b !important;
 }
 @media (max-width: 960px) {
-  #belt:not(.folded) button[data-tool] {
-    margin-top: 0;
-  }
-  #belt button[data-tool]:before {
-    display: none;
-  }
   #modeName {
     display: inline;
     color: #fbd275;
@@ -2812,7 +2785,6 @@ section.plain {
   font-size: 13px;
 }
 #belt:not(.folded) button[data-tool="g"] {
-  margin-top: 5px;
   color: #ffe593;
 }
 #belt button[data-tool="g"][aria-pressed="true"] {
@@ -4982,20 +4954,16 @@ body #catalog .species button.arm[aria-pressed="true"] :is(div, span) {
 .scaled-desktop.narrow-ui[lang="uk"] #menus8 #more8 {
   display: flex;
 }
-.scaled-desktop.narrow-ui #stage #belt {
-  gap: 1px;
+@media (min-width: 961px) {
+  #stage #belt {
+    gap: 1px;
+  }
 }
 .scaled-desktop.narrow-ui #stage #belt button {
   min-height: 1.625rem;
 }
 .scaled-desktop.narrow-ui #stage #belt button svg {
   max-height: 1.5rem;
-}
-.scaled-desktop.narrow-ui #stage #belt button[data-tool] {
-  margin-top: 0;
-}
-.scaled-desktop.narrow-ui #stage #belt button[data-tool]:before {
-  display: none;
 }
 @container (max-width: 440px) {
   .scaled-desktop .boardHead .bar {

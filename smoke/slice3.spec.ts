@@ -201,7 +201,19 @@ test("combo Catalog details, free bee reuse, held movement and equipment storage
     await p.click("#closeBee");
     await p.click("#grid");
   }
-  await p.dragAndDrop(".comboOpen", cell(22));
+  const drop = () => p.dragAndDrop(".comboOpen", cell(22));
+  await drop();
+  await expect(p.locator("#reuse11")).toContainText("Precise");
+  await p.keyboard.press("Escape");
+  expect(await state(p)).toEqual(before);
+  await drop();
+  await p.click("#new11");
+  const added = await state(p);
+  expect(added.traits[0]).toEqual(before.traits[0]);
+  expect(added.h.filter((code: string) => code === "n")).toHaveLength(2);
+  await p.click("#undo");
+  await drop();
+  await p.click("#old11");
   const after = await state(p);
   expect(after.combos).toHaveLength(2);
   expect(after.traits[after.h.indexOf("n")].id).toBe(before.traits[0].id);
