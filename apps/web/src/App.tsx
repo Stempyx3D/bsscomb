@@ -288,6 +288,13 @@ export function App() {
           <div className="row panelTitle">
             <h2>Inventory</h2>
             <button
+              id="selectStored"
+              aria-pressed="false"
+              aria-controls="stored"
+            >
+              Select
+            </button>
+            <button
               id="inventoryGrid"
               className="viewSwitch"
               aria-controls="stored"
@@ -309,13 +316,14 @@ export function App() {
               Analytics
             </button>
           </div>
-          <div id="stored" className="emptyPane grid">
-            <svg viewBox="0 0 48 48" aria-hidden="true">
-              <path d="M5 15 24 5l19 10v19L24 44 5 34zM5 15l19 10 19-10M24 25v19M14 10l19 10v8" />
-            </svg>
-            <h3>No stored items</h3>
-            <p>Stored bees, beequips and combos will appear here.</p>
+          <div id="stockActions">
+            <button id="storeFrom">Store from hive</button>
+            <button id="newGear">New Beequip</button>
+            <button id="deleteStored" hidden>
+              Delete
+            </button>
           </div>
+          <div id="stored" className="grid"></div>
           <div id="analysis6" hidden></div>
         </aside>
         <nav id="tools">
@@ -324,6 +332,7 @@ export function App() {
           <button id="trace">Inventory</button>
         </nav>
       </main>
+      <dialog id="inventoryDialog" aria-labelledby="inventoryTitle"></dialog>
       <div id="beeHint" role="tooltip" hidden></div>
       <div id="beeDetail" role="dialog" aria-labelledby="beeHeading" hidden>
         <button id="closeBee" aria-label="Close bee details">

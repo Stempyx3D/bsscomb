@@ -5201,18 +5201,18 @@ body[data-skin="Light"] .panelTitle .viewSwitch[aria-pressed] {
   max-height: 28%;
   overflow: auto;
 }
-#catalog.grid {
+:is(#catalog, #stored).grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-rows: max-content;
   gap: 7px;
   align-items: start;
 }
-#catalog .species {
+:is(#catalog, #stored) .species {
   align-items: center;
   position: relative;
   min-width: 0;
 }
-#catalog .species .arm {
+:is(#catalog, #stored) .species .arm {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -5220,20 +5220,20 @@ body[data-skin="Light"] .panelTitle .viewSwitch[aria-pressed] {
   cursor: grab;
   min-width: 0;
 }
-#catalog .arm:active {
+:is(#catalog, #stored) .arm:active {
   cursor: grabbing;
 }
-#catalog .arm svg {
+:is(#catalog, #stored) .arm svg {
   pointer-events: none;
 }
-#catalog .arm div {
+:is(#catalog, #stored) .arm div {
   overflow-wrap: anywhere;
 }
-#catalog .arm span {
+:is(#catalog, #stored) .arm span {
   margin-top: 3px;
   line-height: 1.35;
 }
-#catalog.grid .species {
+:is(#catalog, #stored).grid .species {
   aspect-ratio: 1;
   width: 100%;
   min-height: 0;
@@ -5241,7 +5241,7 @@ body[data-skin="Light"] .panelTitle .viewSwitch[aria-pressed] {
   padding: 0;
   display: block;
 }
-#catalog.grid .arm {
+:is(#catalog, #stored).grid .arm {
   width: 100%;
   height: 100%;
   padding: 0;
@@ -5249,15 +5249,15 @@ body[data-skin="Light"] .panelTitle .viewSwitch[aria-pressed] {
   justify-content: center;
   align-items: center;
 }
-#catalog.grid .arm svg {
+:is(#catalog, #stored).grid .arm svg {
   width: 69%;
   height: 69%;
   margin: 7% 0 0;
 }
-#catalog.grid .arm div {
+:is(#catalog, #stored).grid .arm div {
   display: none;
 }
-#catalog.grid .species .star {
+:is(#catalog, #stored).grid .species .star {
   position: absolute;
   top: 0;
   right: 0;
@@ -5274,10 +5274,10 @@ body[data-skin="Light"] .panelTitle .viewSwitch[aria-pressed] {
   color: var(--gold);
   background: transparent;
 }
-#catalog .species:hover {
+:is(#catalog, #stored) .species:hover {
   border-color: #899ab2;
 }
-#catalog .species:focus-within {
+:is(#catalog, #stored) .species:focus-within {
   border-color: var(--gold);
 }
 .emptyPane {
@@ -5693,5 +5693,290 @@ body[data-skin="Light"]
   #bees.show #catalog.grid .species {
     max-width: 112px;
     justify-self: center;
+  }
+}
+
+/* Stored items use the same cards, faces and view switch as Catalog. */
+#selectStored {
+  margin-left: auto;
+  min-height: 30px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+#stockActions,
+.invButtons,
+.imageChoices,
+.invPair {
+  display: flex;
+  gap: 6px;
+}
+#stockActions button {
+  flex: 1;
+  min-height: 31px;
+  font-size: 12px;
+  padding: 4px;
+}
+#stored {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
+  align-content: start;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  gap: 7px;
+}
+#stored .fold {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 0;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 5px;
+  min-height: 30px;
+}
+#stored .fold b {
+  font-size: 11px;
+  color: var(--muted);
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.stockEmpty {
+  grid-column: 1/-1;
+  color: var(--muted);
+  margin: 0 5px 6px;
+  font-size: 12px;
+}
+#stored .species {
+  margin: 0;
+}
+#stored .bin svg,
+.gearIcon svg,
+#stored .beequips .arm svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#stored .bin svg {
+  width: 16px;
+  height: 16px;
+}
+#stored .bin:hover {
+  color: #ff988a;
+}
+#stored .arm small {
+  display: none;
+}
+#stored.grid .arm small {
+  display: block;
+  position: absolute;
+  bottom: 1px;
+  left: 4px;
+  max-width: calc(100% - 8px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  text-shadow: 0 1px 3px #000;
+  color: var(--gold);
+}
+#stored.grid .arm svg {
+  margin: 0;
+  width: 60%;
+  height: 60%;
+}
+#stored.grid .beequips .arm svg {
+  width: 43%;
+  color: var(--muted);
+}
+#stored .picked {
+  border-color: var(--gold);
+}
+#stored .tick {
+  width: 17px;
+  height: 17px;
+  line-height: 15px;
+  text-align: center;
+  margin: 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  pointer-events: none;
+}
+#stored.grid .tick {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+#stored .picked .tick {
+  background: var(--gold);
+  color: #141b27;
+}
+#stored .arm[aria-pressed] {
+  cursor: pointer;
+  background: transparent;
+  color: inherit;
+}
+#stored .confirmItem {
+  gap: 4px;
+  padding: 6px;
+  justify-content: center;
+  min-height: 60px;
+}
+#stored .confirmItem b {
+  font-size: 12px;
+  text-align: center;
+}
+#stored .confirmItem button {
+  padding: 2px 5px;
+  font-size: 12px;
+  min-height: 27px;
+}
+#stored.grid .confirmItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px;
+  container-type: inline-size;
+}
+#stored.grid .confirmItem b {
+  font-size: min(12px, 14cqw);
+  line-height: 1.05;
+}
+#stored.grid .confirmItem button {
+  min-height: 0;
+  flex: 1;
+  width: 100%;
+  padding: 0;
+  max-height: 29px;
+  font-size: min(12px, 15cqw);
+}
+#stored .removeItem,
+#inventoryDialog .removeItem,
+#deleteStored {
+  background: #702e3d;
+  color: white;
+}
+#inventoryDialog {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: inherit;
+  padding: 18px;
+  border-radius: 15px;
+  width: min(410px, 94vw);
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+  box-shadow: 0 20px 65px #0008;
+}
+#inventoryDialog::backdrop {
+  background: #050a1399;
+}
+#inventoryDialog :is(form, fieldset, label) {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+#inventoryDialog form {
+  gap: 12px;
+}
+#inventoryDialog h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#inventoryDialog fieldset {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin: 0;
+  gap: 10px;
+}
+#inventoryDialog legend {
+  font-weight: 600;
+  color: var(--gold);
+}
+#inventoryDialog label {
+  font-size: 13px;
+}
+#inventoryDialog :is(select, input, textarea) {
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  font-size: 14px;
+}
+#inventoryDialog textarea {
+  background: #202a39;
+  color: #f5f7ff;
+  border: 1px solid var(--line);
+  padding: 8px;
+  border-radius: 8px;
+  font: inherit;
+  resize: vertical;
+}
+#inventoryDialog input[type="checkbox"] {
+  width: 18px;
+  min-height: 18px;
+}
+#inventoryDialog label:has([type="checkbox"]) {
+  display: flex;
+  align-items: center;
+}
+#inventoryDialog .invPair {
+  align-items: center;
+}
+#inventoryDialog .invPair label:first-child {
+  flex: 2;
+}
+#inventoryDialog .invPair label:last-child {
+  flex: 1;
+}
+#inventoryDialog dl {
+  margin: 0;
+}
+#inventoryDialog dl div {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+#inventoryDialog dd {
+  color: var(--gold);
+  font-weight: 700;
+}
+#inventoryDialog [role="alert"]:empty {
+  display: none;
+}
+#inventoryDialog [role="alert"] {
+  color: #ff988a;
+}
+.invButtons {
+  justify-content: flex-end;
+  position: sticky;
+  bottom: 0;
+  background: var(--panel);
+  padding: 5px 0;
+}
+#pop8 .imageChoices button {
+  width: auto;
+}
+#pop8 .imageChoices button:first-child {
+  flex: 1;
+}
+#pop8 .imageChoices button:not(:first-child) {
+  padding: 3px 6px;
+  color: var(--gold);
+}
+#pop8 {
+  width: min(305px, 95vw);
+}
+
+@media (max-width: 960px) and (max-height: 520px) {
+  #stored.grid {
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
   }
 }

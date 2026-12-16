@@ -1,3 +1,11 @@
+import {
+  projectFrame,
+  workspaceFrame,
+  readRoster,
+  placement,
+  withdraw,
+} from "./inventory";
+import { inventoryView } from "./inventoryView";
 import { alphaVersion, releaseLabel, releaseEntry } from "./version";
 /* global structuredClone,document,matchMedia,window,innerWidth,innerHeight,requestAnimationFrame,DOMPoint,clearTimeout,setTimeout,performance,MouseEvent,ResizeObserver,MutationObserver,crypto,FormData,Blob,URL,navigator,File,confirm,Image,ClipboardItem */
 import ukExtra from "./uk.json";
@@ -352,7 +360,8 @@ export function mount(store, png) {
       mutation: cfg.mut,
       amount: cfg.mut ? cfg.amount : 0,
     });
-    let traits = hive.map(fresh),
+    let inventory = [],
+      traits = hive.map(fresh),
       preferred = null,
       kept = [];
     const swapped = (a, b) => {
@@ -2723,6 +2732,7 @@ export function mount(store, png) {
     function snapshot() {
       return {
         h: hive.slice(),
+        inventory,
         traits: traits.slice(),
         preferred,
         kept,
@@ -2735,6 +2745,9 @@ export function mount(store, png) {
       later.length = 0;
     }
     function restore(x) {
+      cancelPickup();
+      inventory = x.inventory ?? [];
+      stock.reset();
       hive = x.h.slice();
       traits = x.traits.slice();
       preferred = x.preferred;
@@ -3324,7 +3337,7 @@ export function mount(store, png) {
         preview
           .map(
             (v, i) =>
-              `<g role="button" tabindex="${i === current ? 0 : -1}" data-cell="${i}" aria-label="${label(i)} ${esc(tr10(nameOf(v)))}${v === "-" ? "" : esc(tr10(statText(traits[i])))}${locked.has(i) ? " " + esc(tr10("locked")) : ""}" class="${i === first ? "chosen" : ""}" transform="translate(${point(i)})" opacity="${selected.length ? (selected.includes(i) ? 1 : 0.3) : prefs.dim && !matchesAt(i).length ? 0.42 : 1}"><title>${label(i)} · ${esc(tr10(nameOf(v)))}${v === "-" ? "" : esc(tr10(statText(traits[i])))}</title>${v === "-" ? '<polygon points="46,0 23,39 -23,39 -46,0 -23,-39 23,-39" fill="#354462"/><text fill="white" font-size="24" text-anchor="middle" y="7">+</text>' : face(v)}</g>`,
+              `<g role="button" tabindex="${i === current ? 0 : -1}" data-cell="${i}" aria-label="${label(i)} ${esc(tr10(nameOf(v)))}${v === "-" ? "" : esc(tr10(statText(traits[i])) + (traits[i].beequip ? " · " + traits[i].beequip.name : ""))}${locked.has(i) ? " " + esc(tr10("locked")) : ""}" class="${i === first ? "chosen" : ""}" transform="translate(${point(i)})" opacity="${selected.length ? (selected.includes(i) ? 1 : 0.3) : prefs.dim && !matchesAt(i).length ? 0.42 : 1}"><title>${label(i)} · ${esc(tr10(nameOf(v)))}${v === "-" ? "" : esc(tr10(statText(traits[i])) + (traits[i].beequip ? " · " + traits[i].beequip.name : ""))}</title>${v === "-" ? '<polygon points="46,0 23,39 -23,39 -46,0 -23,-39 23,-39" fill="#354462"/><text fill="white" font-size="24" text-anchor="middle" y="7">+</text>' : face(v)}</g>`,
           )
           .join("") +
         recipes
@@ -3515,7 +3528,7 @@ export function mount(store, png) {
       if (c) choose(+c.dataset.cell);
     };
     document.onkeydown = (e) => {
-      if (prefDlg.open || news17.open) return;
+      if (prefDlg.open || news17.open || $("inventoryDialog").open) return;
       if (dlg.open) return;
       if ($("dialog").open) return;
       if (e.key === "Escape" && (pickup || !beeDetail.hidden)) {
@@ -3523,6 +3536,7 @@ export function mount(store, png) {
         closeBee(true);
         return;
       }
+      if (e.key === "Escape" && stock.cancel()) return;
       if (editor && e.key === "Escape") {
         closeStat();
         return;
@@ -3852,11 +3866,40 @@ export function mount(store, png) {
       hint.hidden = true;
     });
 
+    const stock = inventoryView({
+      $,
+      esc,
+      icon,
+      tr: tr10,
+      nameOf,
+      svgFace,
+      recipes,
+      label,
+      snapshot,
+      fresh,
+      newId: newBeeId,
+      commit: commitInventory,
+    });
+    function commitInventory(next, action) {
+      remember();
+      restore(next);
+      clear();
+      opened = -1;
+      inventoryAction = action;
+      try {
+        draw(action);
+      } finally {
+        inventoryAction = null;
+      }
+    }
     // Touch keeps native scrolling until the hold wins. Track the contact on
     // window because collapsing the sheet hides its original event target.
     function startPickup(b, p, touch) {
       cancelPickup();
+      const item = b.dataset.stored && stock.pickup(b.dataset.stored);
+      if (b.dataset.stored && !item) return;
       pickup = {
+        item,
         v: b.dataset.bee,
         x: p.clientX,
         y: p.clientY,
@@ -3864,11 +3907,20 @@ export function mount(store, png) {
         id: touch ? p.identifier : p.pointerId,
       };
       if (touch) pickup.timer = setTimeout(() => lift(p), 250);
+      else if (item)
+        pickup.timer = setTimeout(() => {
+          cancelPickup();
+          stock.hold(item.id);
+        }, 450);
     }
     function lift(p) {
       closeBee();
+      clearTimeout(pickup.timer);
       pickup.active = true;
-      dragFace.innerHTML = svgFace(pickup.v);
+      dragFace.innerHTML = pickup.item
+        ? stock.art(pickup.item)
+        : svgFace(pickup.v);
+      dragFace.classList.toggle("gearIcon", pickup.item?.kind === "beequips");
       dragFace.hidden = false;
       if (mobile.matches) panel("");
       movePickup(p);
@@ -3885,13 +3937,12 @@ export function mount(store, png) {
       pickup.target?.classList.remove("dropHere", "dropBlocked");
       const i = targetAt(p);
       pickup.target = Number.isInteger(i) ? cell(i) : null;
-      pickup.target?.classList.add(
-        hive[i] === "-" &&
+      const valid = pickup.item
+        ? placement(snapshot(), pickup.item, i, recipes, groups.Event)
+        : hive[i] === "-" &&
           !locked.has(i) &&
-          !(groups.Event.includes(pickup.v) && hive.includes(pickup.v))
-          ? "dropHere"
-          : "dropBlocked",
-      );
+          !(groups.Event.includes(pickup.v) && hive.includes(pickup.v));
+      pickup.target?.classList.add(valid ? "dropHere" : "dropBlocked");
     }
     function cancelPickup() {
       if (!pickup) return;
@@ -3901,12 +3952,25 @@ export function mount(store, png) {
       dragFace.hidden = true;
     }
     function dropPickup(p) {
-      const { active, v } = pickup;
+      const { active, v, item } = pickup;
       cancelPickup();
       if (!active) return;
       const i = targetAt(p);
       if (!Number.isInteger(i)) return;
-      // Occupied drops require the per-hive inventory from the next slice.
+      if (item) {
+        const frame = snapshot(),
+          target = placement(frame, item, i, recipes, groups.Event);
+        if (!target)
+          return notice8(
+            tr10(
+              item.kind === "beequips"
+                ? "Choose an unlocked bee without a Beequip."
+                : "Needs empty, unlocked slots and unique event bees.",
+            ),
+          );
+        commitInventory(withdraw(frame, item, target), "Return to hive");
+        return;
+      }
       if (locked.has(i)) return notice8(label(i) + " is locked.");
       if (hive[i] !== "-") return notice8(tr10("Drop on an empty slot."));
       if (groups.Event.includes(v) && hive.includes(v))
@@ -3914,12 +3978,6 @@ export function mount(store, png) {
       rememberPick(v);
       place(v, i);
     }
-    const resultsEl = $("catalog");
-    resultsEl.addEventListener("pointerdown", (e) => {
-      const b = e.target.closest("[data-bee]");
-      if (!b || e.pointerType === "touch" || e.button !== 0) return;
-      startPickup(b, e, false);
-    });
     window.addEventListener("pointermove", (e) => {
       if (pickup && !pickup.touch && e.pointerId === pickup.id) movePickup(e);
     });
@@ -3945,17 +4003,40 @@ export function mount(store, png) {
       if (pickup && !pickup.touch && pickup.id === e.pointerId) cancelPickup();
     });
     window.addEventListener("blur", cancelPickup);
-    resultsEl.addEventListener("contextmenu", (e) => {
-      if (e.target.closest("[data-bee]")) e.preventDefault();
-    });
-    resultsEl.addEventListener(
-      "touchstart",
-      (e) => {
-        const b = e.target.closest("[data-bee]");
-        if (b && e.touches.length === 1) startPickup(b, e.touches[0], true);
-      },
-      { passive: true },
-    );
+    for (const resultsEl of [$("catalog"), $("stored")]) {
+      resultsEl.addEventListener("pointerdown", (e) => {
+        const b = e.target.closest("[data-bee],[data-stored]");
+        if (b && e.pointerType !== "touch" && e.button === 0)
+          startPickup(b, e, false);
+      });
+      resultsEl.addEventListener("contextmenu", (e) => {
+        if (e.target.closest("[data-bee],[data-stored]")) e.preventDefault();
+      });
+      resultsEl.addEventListener(
+        "touchstart",
+        (e) => {
+          const b = e.target.closest("[data-bee],[data-stored]");
+          if (b && e.touches.length === 1) startPickup(b, e.touches[0], true);
+        },
+        { passive: true },
+      );
+
+      resultsEl.addEventListener(
+        "touchmove",
+        (e) => {
+          if (!pickup?.touch) return;
+          if (pickup.active && e.cancelable) e.preventDefault();
+          movePickup(e.touches[0]);
+        },
+        { passive: false },
+      );
+      resultsEl.addEventListener("touchend", (e) => {
+        if (!pickup?.touch) return;
+        if (pickup.active && e.cancelable) e.preventDefault();
+        dropPickup(e.changedTouches[0]);
+      });
+      resultsEl.addEventListener("touchcancel", cancelPickup);
+    }
     window.addEventListener(
       "touchstart",
       (e) => {
@@ -3963,21 +4044,6 @@ export function mount(store, png) {
       },
       { passive: true },
     );
-    resultsEl.addEventListener(
-      "touchmove",
-      (e) => {
-        if (!pickup?.touch) return;
-        if (pickup.active && e.cancelable) e.preventDefault();
-        movePickup(e.touches[0]);
-      },
-      { passive: false },
-    );
-    resultsEl.addEventListener("touchend", (e) => {
-      if (!pickup?.touch) return;
-      if (pickup.active && e.cancelable) e.preventDefault();
-      dropPickup(e.changedTouches[0]);
-    });
-    resultsEl.addEventListener("touchcancel", cancelPickup);
     $("catalog").onclick = (e) => {
       let c = e.target.closest("button");
       if (!c) return;
@@ -4097,7 +4163,7 @@ export function mount(store, png) {
             "Reset hive",
             () => {
               remember();
-              restore(unpack(starterHive()));
+              restore({ ...unpack(starterHive()), inventory });
               clear();
               opened = -1;
               draw(tr10("Hive reset. Undo to recover your edits."));
@@ -4200,6 +4266,7 @@ export function mount(store, png) {
     const doc = () => ws.docs.find((d) => d.id === ws.active);
     const pack = (s) => ({
       h: s.h,
+      inventory: s.inventory ?? [],
       traits: s.traits.map((t, i) =>
         s.h[i] === "-" ? { ...t, id: undefined } : t,
       ),
@@ -4221,35 +4288,12 @@ export function mount(store, png) {
         [...groups.Event].some((c) => x.h.filter((v) => v === c).length > 1)
       )
         throw Error("Expected 50 valid slots and unique event bees.");
-      const ts = x.traits ?? x.h.map(fresh);
-      if (
-        !Array.isArray(ts) ||
-        ts.length !== 50 ||
-        ts.some(
-          (t) =>
-            !t ||
-            !Number.isInteger(t.level) ||
-            t.level < 1 ||
-            t.level > 25 ||
-            typeof t.gifted !== "boolean" ||
-            !mutations.includes(t.mutation) ||
-            !Number.isFinite(t.amount) ||
-            t.amount < 0,
-        )
-      )
-        throw Error("Invalid level, mutation or gifted data.");
-      const ids = new Set();
-      for (const [i, t] of ts.entries()) {
-        if (x.h[i] === "-" || t.id == null) continue;
-        if (
-          typeof t.id !== "string" ||
-          !t.id.length ||
-          t.id.length > 128 ||
-          ids.has(t.id)
-        )
-          throw Error("Invalid bee identity.");
-        ids.add(t.id);
-      }
+      const roster = readRoster(
+        { ...x, traits: x.traits ?? x.h.map(fresh) },
+        abc,
+        recipes,
+        newBeeId,
+      );
       const l = x.l ?? [];
       if (!Array.isArray(l) || !l.every(valid)) throw Error("Invalid locks.");
       let preferred = null;
@@ -4274,13 +4318,7 @@ export function mount(store, png) {
       return {
         kept,
         h: x.h.slice(),
-        traits: ts.map(({ id, level, gifted, mutation, amount }, i) => ({
-          id: x.h[i] === "-" ? undefined : (id ?? newBeeId()),
-          level,
-          gifted,
-          mutation,
-          amount,
-        })),
+        ...roster,
         l,
         preferred,
       };
@@ -4312,6 +4350,7 @@ export function mount(store, png) {
         $("saveState").style.color = "#ffb397";
       }
     }
+    let inventoryAction;
     function record() {
       if (!ready || painting) return;
       const d = doc(),
@@ -4352,7 +4391,11 @@ export function mount(store, png) {
               : delta.length + " slots")
           : "";
         d.state = s;
-        d.log.unshift({ title, time: stamp(), state: s });
+        d.log.unshift({
+          title: inventoryAction || title,
+          time: stamp(),
+          state: s,
+        });
         d.log.length = Math.min(cfg.limit, d.log.length);
         lastState = str;
         storeAll();
@@ -4746,6 +4789,8 @@ export function mount(store, png) {
     }
     function setAnalysis(a) {
       analysisOn = a;
+      $("selectStored").hidden = $("stockActions").hidden = a;
+      if (a) stock.reset();
       $("stored").hidden = $("inventoryGrid").hidden = a;
       $("links").classList.toggle("analyzing", a);
       pressed("a6", a);
@@ -5127,6 +5172,23 @@ Hive bonus|Бонус вулика
 Bee|Бджола
 Qty|К-сть
 Drag across empty slots. Tap the bee above to change species.|Проведіть по порожніх комірках. Торкніться бджоли вгорі, щоб змінити вид.
+Store from hive|Зберегти з вулика
+Store|Зберегти
+New Beequip|Новий предмет
+Are you sure|Ви впевнені?
+Delete selected items?|Видалити вибрані предмети?
+No stored bees|Немає збережених бджіл
+No stored beequips|Немає збереженого спорядження
+No stored combos|Немає збережених комбінацій
+New Project|Новий проєкт
+Open Project (.bssc)|Відкрити проєкт (.bssc)
+Save Project (.bssc)|Зберегти проєкт (.bssc)
+Save Project As (.bssc)|Зберегти як (.bssc)
+Export Image →|Зображення →
+No unlocked bees to store.|Немає розблокованих бджіл.
+Potential|Потенціал
+Wax|Віск
+Stats (one per line, e.g. Pollen = +5%)|Характеристики (по одній у рядку, наприклад Пилок = +5%)
 Brush|Пензель
 Brush settings|Налаштування пензля
 Add bee|Додати бджолу
@@ -5680,7 +5742,6 @@ Settings could not be saved|Не вдалося зберегти налашту�
         [
           ["autosave", "Save workspace locally"],
           ["limit", "History limit", [5, 100, 1]],
-          ["format", "Default save format", ["BSSC", "JSON"]],
         ],
       ],
       [
@@ -6302,6 +6363,8 @@ Settings could not be saved|Не вдалося зберегти налашту�
           break;
         }
         case "export": {
+          const state = pack(snapshot());
+          delete state.inventory;
           const a = document.createElement("a");
           a.href = URL.createObjectURL(
             new Blob(
@@ -6309,7 +6372,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
                 JSON.stringify({
                   version: 1,
                   name: hiveTitle,
-                  state: pack(snapshot()),
+                  state,
                 }),
               ],
               { type: "application/json" },
@@ -6333,6 +6396,15 @@ Settings could not be saved|Не вдалося зберегти налашту�
         case "add8":
           armCombo(recipes[i]);
           break;
+        case "json8":
+          $("json8").click();
+          break;
+        case "png8":
+          imagePanel8("PNG");
+          break;
+        case "svg8":
+          imagePanel8("SVG");
+          break;
         case "open8":
           $("read8").click();
           break;
@@ -6341,7 +6413,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
           break;
         case "recent8": {
           const item = ws.recent8[i];
-          load8(item.x, item.name);
+          load8(clean8(item.x), item.name);
           break;
         }
         case "save8":
@@ -6435,7 +6507,13 @@ Settings could not be saved|Не вдалося зберегти налашту�
     document.addEventListener(
       "keydown",
       (e) => {
-        if (dlg.open || prefDlg.open || news17.open) return;
+        if (
+          dlg.open ||
+          prefDlg.open ||
+          news17.open ||
+          $("inventoryDialog").open
+        )
+          return;
         if (painting) {
           e.preventDefault();
           e.stopImmediatePropagation();
@@ -7256,17 +7334,20 @@ Settings could not be saved|Не вдалося зберегти налашту�
     function project8() {
       return {
         format: "bsscomb",
-        version: 1,
+        version: 3,
         name: hiveTitle,
         description: doc().description || "",
         modified: stamp(),
-        state: pack(snapshot()),
+        state: projectFrame(pack(snapshot()), recipes),
         display: { ...prefs, overlays, coords, zoom },
         favorites: [...saved].map((i) => recipes[i].id),
         snapshots: ws.snaps
           .filter((s) => s.owner === ws.active)
           .map((s) => {
-            const copy = { ...s };
+            const copy = {
+              ...s,
+              state: projectFrame(pack(unpack(s.state)), recipes),
+            };
             delete copy.owner;
             return copy;
           }),
@@ -7305,23 +7386,29 @@ Settings could not be saved|Не вдалося зберегти налашту�
         !x ||
         typeof x !== "object" ||
         (x.format && x.format !== "bsscomb") ||
-        (x.version != null && x.version !== 1)
+        (x.version != null &&
+          x.version !== 1 &&
+          !(x.version === 3 && x.format === "bsscomb"))
       )
         throw Error("Unsupported file type or version.");
       const text = (s, n = 120) => (typeof s === "string" ? s.slice(0, n) : "");
-      const state = pack(unpack(x.state || x)),
+      const readFrame = (frame) =>
+        pack(unpack(x.version === 3 ? workspaceFrame(frame, recipes) : frame));
+      const state = readFrame(x.state || x),
         name = text(x.name, 60) || "Imported hive";
       if (x.format !== "bsscomb") return { name, state, version: 1 };
-      if (!Array.isArray(x.snapshots) || x.snapshots.length > 200)
+      const list =
+        x.snapshots === undefined && x.version !== 3 ? [] : x.snapshots;
+      if (!Array.isArray(list) || list.length > 200)
         throw Error("Invalid snapshot collection.");
-      const snapshots = x.snapshots.map((s) => ({
+      const snapshots = list.map((s) => ({
         name: text(s.name) || "Snapshot",
         folder: text(s.folder) || "Snapshots",
         tags: text(s.tags),
         desc: text(s.desc),
         time: text(s.time) || stamp(),
         fav: !!s.fav,
-        state: pack(unpack(s.state)),
+        state: readFrame(s.state),
       }));
       const display = {};
       for (const k of [...flag8, "overlays", "coords"])
@@ -7343,8 +7430,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
           .map((r) => r.id),
       };
     }
-    function load8(x, name) {
-      const p = clean8(x);
+    function load8(p, name) {
       dlg.close();
       back();
       create(p.name, p.state);
@@ -7375,10 +7461,6 @@ Settings could not be saved|Не вдалося зберегти налашту�
       }
     }
     async function save8(as = false) {
-      if (!as && cfg.format === "JSON") {
-        runAction("export");
-        return;
-      }
       let d = doc(),
         x = project8(),
         name = fileName8(d.name) + ".bssc",
@@ -8335,14 +8417,15 @@ Settings could not be saved|Не вдалося зберегти налашту�
     }
     const menus8 = {
       File: [
-        ["new", "New hive", "Ctrl N"],
-        ["open8", "Open .bssc or JSON", "Ctrl O"],
-        ["recentPage8", "Open recent"],
-        ["save8", "Save project", "Ctrl S"],
-        ["as8", "Save as…", "Ctrl Shift S"],
-        ["details8", "Project details"],
-        ["img8", "Export image…", "PNG / SVG"],
+        ["new", "New Project", "Ctrl N"],
+        ["open8", "Open Project (.bssc)", "Ctrl O"],
+        ["save8", "Save Project (.bssc)", "Ctrl S"],
+        ["as8", "Save Project As (.bssc)", "Ctrl Shift S"],
+        ["json8", "Import JSON"],
         ["export", "Export JSON"],
+        ["img8", "Export Image"],
+        ["recentPage8", "Open recent"],
+        ["details8", "Project details"],
         ["manager", "Workspace & presets"],
       ],
       Edit: [
@@ -8397,7 +8480,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
       $("change17").onclick = () => open17();
       document.body.insertAdjacentHTML(
         "beforeend",
-        '<div id="pop8" hidden></div><input type="file" accept=".bssc,.json" hidden id="read8"><div role="status" hidden id="notice8"></div>',
+        '<div id="pop8" hidden></div><input type="file" accept=".bssc" hidden id="read8"><input type="file" accept=".json,application/json" hidden id="json8"><div role="status" hidden id="notice8"></div>',
       );
       const pop = $("pop8");
       function menu(n, b) {
@@ -8418,25 +8501,30 @@ Settings could not be saved|Не вдалося зберегти налашту�
               btn("settings", "Settings") +
               btn("changelog17", "Changelog")
             : menus8[n]
-                .map(
-                  ([op, name, k]) =>
-                    '<button data-op="' +
-                    op +
-                    '" ' +
-                    ((op === "undo" && $("undo").disabled) ||
-                    (op === "redo" && $("redo").disabled)
-                      ? "disabled"
-                      : "") +
-                    ">" +
-                    name +
-                    "<small>" +
-                    esc(
-                      commands.some((c) => c[0] === op) &&
-                        !["new", "save8"].includes(op)
-                        ? hot(op).toUpperCase()
-                        : k || "",
-                    ) +
-                    "</small></button>",
+                .map(([op, name, k]) =>
+                  op === "img8"
+                    ? '<div class="imageChoices">' +
+                      btn(op, name + " →") +
+                      btn("png8", "PNG") +
+                      btn("svg8", "SVG") +
+                      "</div>"
+                    : '<button data-op="' +
+                      op +
+                      '" ' +
+                      ((op === "undo" && $("undo").disabled) ||
+                      (op === "redo" && $("redo").disabled)
+                        ? "disabled"
+                        : "") +
+                      ">" +
+                      name +
+                      "<small>" +
+                      esc(
+                        commands.some((c) => c[0] === op) &&
+                          !["new", "save8"].includes(op)
+                          ? hot(op).toUpperCase()
+                          : k || "",
+                      ) +
+                      "</small></button>",
                 )
                 .join("");
         pop.hidden = false;
@@ -8469,7 +8557,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
       window.addEventListener(
         "keydown",
         (e) => {
-          if (prefDlg.open || news17.open) return;
+          if (prefDlg.open || news17.open || $("inventoryDialog").open) return;
           if (
             !pop.hidden &&
             ["Escape", "ArrowDown", "ArrowUp", "Tab"].includes(e.key)
@@ -8520,7 +8608,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
         },
         true,
       );
-      $("read8").onchange = (e) => {
+      $("json8").onchange = $("read8").onchange = (e) => {
         read8(e.target.files[0]);
         e.target.value = "";
       };
@@ -8549,7 +8637,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
     function guide8() {
       modal(
         "Quick guide",
-        "<article><h3>Place a combo</h3><p>Choose the placement arrow on the combo card. Click or tap the destination. Empty slots are used first. On a full hive, replacements are limited to the highlighted area. Gifts and mutations are applied automatically. Use the checkmark to confirm or the four arrows to move again. Click empty canvas, right-click or press Esc to cancel.</p></article><article><h3>Save your work</h3><p>File → Save project keeps one hive, its snapshots, favorites and display options in a .bssc file. Open it again here or drop it onto the editor. Recent files are local copies.</p><p>JSON transfers the current layout and bee stats. PNG and SVG export the entire hive at any zoom.</p></article><article><h3>Work locally</h3><p>Browser recovery belongs to this copy of the editor. Save a .bssc backup before moving to another version or clearing site data.</p></article>",
+        "<article><h3>Place a combo</h3><p>Choose the placement arrow on the combo card. Click or tap the destination. Empty slots are used first. On a full hive, replacements are limited to the highlighted area. Gifts and mutations are applied automatically. Use the checkmark to confirm or the four arrows to move again. Click empty canvas, right-click or press Esc to cancel.</p></article><article><h3>Save your work</h3><p>File → Save project keeps one hive, its inventory, snapshots, favorites and display options in a .bssc file. Open it again here or drop it onto the editor. Recent files are local copies.</p><p>JSON transfers the current layout and bee stats. PNG and SVG export the entire hive at any zoom.</p></article><article><h3>Work locally</h3><p>Browser recovery belongs to this copy of the editor. Save a .bssc backup before moving to another version or clearing site data.</p></article>",
       );
     }
 

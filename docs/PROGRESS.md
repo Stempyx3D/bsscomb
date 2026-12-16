@@ -28,6 +28,14 @@ The [ui-overhaul branch](https://github.com/Stempyx3D/bsscomb/tree/ui-overhaul) 
 
 Run `corepack pnpm build` and `corepack pnpm test:smoke`. The visual checks compare the unchanged header, hive art at a common size and dialogs with the archived design. The new tests measure the actual canvas and SVG position, dimensions and scroll at fit and 125% zoom, including tool settings and emulated touch. Verify hold-to-drag and vertical scrolling on a phone before starting Slice 2. Base stats and ability summaries are for display only. The profile uses existing face art and gifted bonus estimates.
 
+## Alpha 0.2.0 Slice 2 in review
+
+[Draft PR #20](https://github.com/Stempyx3D/bsscomb/pull/20) follows the approved Slice 1 on `ui-overhaul` and targets `dev`. Stored is part of each hive, history frame and snapshot. Use **Store from hive** to move an unlocked bee, attached item or matched combo into storage. On the starter hive, choose Basic Squad before removing any of its members. **New Beequip** records an individual item with manually entered stats, potential and wax. Catalog templates and game-specific eligibility rules are deferred. Drag a stored bee or combo onto free slots, or an item onto an unlocked bee with a free equipment slot. A stored bee retains its equipment in this slice. The canvas drop zone and automatic unequipping remain in Slice 4.
+
+File saves a version 3 `.bssc` with stable recipe and member IDs. Versions 1 and 2 still open in new tabs. Missing older inventories start empty. Use Save Project As to retain an original backup. JSON transfers the layout and on-hive traits only. The browser workspace key is unchanged and the existing previous-save checkpoint remains in use.
+
+Run `corepack pnpm build` then `corepack pnpm exec playwright test smoke/slice2.spec.ts` for targeted coverage of inline and bulk delete, Undo and Redo, identity, tab isolation, equipment, combo members, older inputs, malformed snapshots and emulated phone gestures. Verify the [preview](https://ui-overhaul.bsscomb.pages.dev/) with real phone downloads and existing saves before the next slice.
+
 ## Next action
 
 Review the fix and verify repeated reloads, offline reopen and saved edits on a Pages preview before approving promotion to main. Check an affected browser again after deployment. Keep the [release checklist](milestones/alpha-0.1.0.md#before-public-deployment) open for any outstanding checks.
