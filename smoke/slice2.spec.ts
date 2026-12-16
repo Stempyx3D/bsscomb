@@ -136,17 +136,20 @@ test("round-trip individual properties, equipment, membership, stored combos and
   await p.locator("[name=level]").first().fill("22");
   await p.click(submit);
   const stored = await save(p, "as8");
-  expect(stored.state.inventory[0].members[0]).toMatchObject({
+  const [charm, squad] = stored.state.inventory;
+  expect(squad.members[0]).not.toHaveProperty("beequip");
+  expect(squad.members[0]).toMatchObject({
     ...first,
     level: 22,
-    beequip: {
-      potential: 5,
-      wax: "Hard",
-      stats: [
-        { name: "Pollen", value: "+3%" },
-        { name: "Attack", value: "+1" },
-      ],
-    },
+  });
+  expect(charm).toMatchObject({
+    kind: "beequips",
+    potential: 5,
+    wax: "Hard",
+    stats: [
+      { name: "Pollen", value: "+3%" },
+      { name: "Attack", value: "+1" },
+    ],
   });
   await open(p, stored);
   await expect(p.locator(".doc6")).toHaveCount(2);
@@ -155,11 +158,13 @@ test("round-trip individual properties, equipment, membership, stored combos and
   await p.click("#undo");
   await expect(p.locator(combo)).toHaveCount(1);
   await p.click("#redo");
+  await p.dragAndDrop(gear, cell(45));
   await p.click("[data-tool=l]");
   await p.click(cell(49));
   const active = await save(p);
   expect(active.state.combos).toEqual(initial.state.combos);
   expect(active.state.l).toEqual([49]);
+  expect(active.state.traits[45].beequip).toEqual(charm);
   await open(p, active);
   await expect(p.locator(".doc6")).toHaveCount(3);
   expect((await save(p)).state).toEqual(active.state);
@@ -171,7 +176,8 @@ test("round-trip individual properties, equipment, membership, stored combos and
   await p.fill("[name=amount]", "2");
   await p.click(submit);
   const saved = await save(p);
-  expect(saved.state.inventory[0]).toMatchObject({
+  expect(saved.state.inventory[0]).toEqual(charm);
+  expect(saved.state.inventory[1]).toMatchObject({
     id: first.id,
     level: 18,
     mutation: "Attack",
@@ -187,6 +193,10 @@ test("round-trip individual properties, equipment, membership, stored combos and
   expect((await save(p)).state.traits[0]).toMatchObject({
     id: first.id,
     level: 18,
+  });
+  await expect(p.locator(gear)).toHaveCount(1);
+  await p.dragAndDrop(gear, cell(0));
+  expect((await save(p)).state.traits[0]).toMatchObject({
     beequip: active.state.traits[45].beequip,
   });
 });

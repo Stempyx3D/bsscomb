@@ -1,4 +1,6 @@
 import {
+  deposit,
+  storeChoices,
   projectFrame,
   workspaceFrame,
   readRoster,
@@ -346,7 +348,6 @@ export function mount(store, png) {
     const later = [],
       locked = new Set(),
       fold = new Set();
-    let moving = null;
     // A slot holds a species and a corresponding immutable set of editable traits.
     const newBeeId = () =>
       crypto.randomUUID?.() ??
@@ -364,11 +365,6 @@ export function mount(store, png) {
       traits = hive.map(fresh),
       preferred = null,
       kept = [];
-    const swapped = (a, b) => {
-      const copy = traits.slice();
-      [copy[a], copy[b]] = [copy[b], copy[a]];
-      return copy;
-    };
     function commitRoster(next, data, priority = preferred) {
       if (
         next.some((v, j) => v !== hive[j] || data[j] !== traits[j]) ||
@@ -456,7 +452,6 @@ export function mount(store, png) {
         !d ||
         r.hits.length ||
         !cfg.dashes ||
-        moving ||
         adding ||
         candidate ||
         lit >= 0 ||
@@ -667,7 +662,9 @@ export function mount(store, png) {
     function outline(r, p) {
       const d = contour(p);
       return (
-        '<g class="comboContour" data-pattern-name="' +
+        '<g class="comboContour" data-active-combo="' +
+        r.i +
+        '" data-pattern-name="' +
         esc(r.title) +
         '" pointer-events="none" fill="none" stroke-linejoin="round"><path fill-rule="evenodd" fill="#293950" d="' +
         contour(p, 5.0) +
@@ -678,7 +675,9 @@ export function mount(store, png) {
         d +
         '" stroke="' +
         r.tint +
-        '" stroke-width="4.4"/></g>'
+        '" stroke-width="4.4"/><path stroke="transparent" stroke-width="13" d="' +
+        d +
+        '"/></g>'
       );
     }
 
@@ -828,46 +827,6 @@ export function mount(store, png) {
     }
     $("canvas").addEventListener("scroll", positionActions);
     window.addEventListener("resize", positionActions);
-    function beginMove(r, source, grab) {
-      if (moving?.r === r) {
-        clear();
-        board();
-        return;
-      }
-      const start = (src) => {
-        clear();
-        back();
-        if (src.some((i) => locked.has(i))) {
-          board(
-            "Unlock " +
-              src
-                .filter((i) => locked.has(i))
-                .map(label)
-                .join(", ") +
-              " to move this combo.",
-          );
-          return;
-        }
-        const paths = r.paths.filter(
-          (p) => p !== src && p.every((i) => !locked.has(i)),
-        );
-        if (!paths.length) {
-          board("No unlocked destination fits this combo.");
-          return;
-        }
-        moving = { r, src, paths, anchor: Math.max(0, src.indexOf(grab)) };
-        board();
-        goCell(src[moving.anchor]);
-      };
-      if (source) start(source);
-      else if (r.hits.length === 1) start(r.hits[0]);
-      else
-        promptBox(
-          "Move " + r.title,
-          "Choose the group to move.",
-          r.hits.map((p) => [p.map(label).join(" · "), () => start(p)]),
-        );
-    }
     function relocate(values, src, to) {
       const next = values.slice();
       // Follow each chain of overlapping slots back to its vacated end.
@@ -880,163 +839,21 @@ export function mount(store, png) {
       });
       return next;
     }
-    function paintMove(i = -1) {
-      const { src, paths, anchor, r } = moving;
-      const to = paths.find((p) => p[anchor] === i);
-      const next = to && relocate(hive, src, to);
-      const projected = to && relocate(traits, src, to);
-      const ring = (j, color, dash = "") =>
-        '<polygon transform="translate(' +
-        point(j) +
-        ')" points="48,0 24,41 -24,41 -48,0 -24,-41 24,-41" fill="none" stroke="' +
-        color +
-        '" stroke-width="5" stroke-dasharray="' +
-        dash +
-        '"/>';
-      let html = "";
-      if (to) {
-        for (const j of new Set([...src, ...to])) {
-          html +=
-            '<g transform="translate(' +
-            point(j) +
-            ')">' +
-            (next[j] === "-"
-              ? '<polygon fill="#354462" points="46,0 23,39 -23,39 -46,0 -23,-39 23,-39"/>'
-              : face(next[j]) + statArt(projected[j])) +
-            "</g>" +
-            ring(j, to.includes(j) ? "#ffcf66" : "#80ebdc", "7 4");
-        }
-      } else {
-        for (const p of paths)
-          html +=
-            '<circle cx="' +
-            point(p[anchor])[0] +
-            '" cy="' +
-            (point(p[anchor])[1] - 25) +
-            '" r="6" fill="#ffcf66" stroke="#151c29" stroke-width="2"/>';
-        src.forEach(
-          (j, k) => (html += ring(j, k === anchor ? "#ffcf66" : "white")),
-        );
-      }
-      $("ghost").innerHTML = html;
-      levelLayer(next || hive, projected || traits);
-      if (!moving.drag?.started)
-        $("status").textContent = to
-          ? r.title +
-            " → " +
-            to.map(label).join(" · ") +
-            "  /  " +
-            impact(next, { r, p: to }, projected)
-          : "Drag " +
-            r.title +
-            " or tap a gold dot for " +
-            nameOf(hive[src[anchor]]) +
-            " (" +
-            label(src[anchor]) +
-            ").";
-    }
-    function dropMove(i) {
-      const { src, paths, anchor, r } = moving;
-      const to = paths.find((p) => p[anchor] === i);
-      if (to) {
-        finishEdit(
-          relocate(hive, src, to),
-          i,
-          "Moved " + r.title,
-          relocate(traits, src, to),
-          { r, p: to },
-        );
-        return;
-      }
-      paintMove();
-      if (i !== src[anchor])
-        $("status").textContent =
-          "Choose a gold dot. The whole combo must fit in unlocked slots.";
-    }
     const svg = $("board");
     const targetAt = (e) =>
       Number(
         document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-cell]")
           ?.dataset.cell,
       );
-    svg.addEventListener("pointerdown", (e) => {
-      if (!moving || !e.isPrimary || e.button !== 0) return;
-      const k = moving.src.indexOf(targetAt(e));
-      if (k < 0) {
-        if (e.pointerType === "touch")
-          moving.pan = {
-            x: e.clientX,
-            y: e.clientY,
-            left: $("canvas").scrollLeft,
-            top: $("canvas").scrollTop,
-          };
-        return;
-      }
-      moving.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, k };
-      svg.setPointerCapture(e.pointerId);
-    });
-    svg.addEventListener("pointermove", (e) => {
-      if (!moving || !e.isPrimary) return;
-      const pan = moving.pan;
-      if (pan) {
-        if (
-          Math.hypot(e.clientX - pan.x, e.clientY - pan.y) > 6 ||
-          pan.active
-        ) {
-          pan.active = true;
-          svg.setPointerCapture(e.pointerId);
-          $("canvas").scrollTo(
-            pan.left + pan.x - e.clientX,
-            pan.top + pan.y - e.clientY,
-          );
-        }
-        return;
-      }
-      const d = moving.drag;
-      if (d) {
-        if (!d.started && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 5)
-          return;
-        d.started = true;
-        moving.anchor = d.k;
-      }
-      if (d) previewDrop(snap(e));
-      else if (!pan) previewDrop(snap(e));
-    });
-    svg.addEventListener("pointerup", (e) => {
-      if (stopGroup(e)) return;
-      if (moving && e.isPrimary) moving.pan = null;
-      const d = moving?.drag;
-      if (d?.id !== e.pointerId) return;
-      moving.drag = null;
-      const i = snap(e);
-      clearFeedback();
-      ignoreGroupClick = true;
-      if (d.started || moving.paths.some((p) => p[moving.anchor] === i))
-        dropMove(i);
-      else paintMove();
-    });
-    svg.addEventListener("pointercancel", (e) => {
-      clearFeedback();
-      if (stopGroup(e)) return;
-      if (moving) {
-        moving.pan = null;
-        moving.drag = null;
-        paintMove();
-      }
-    });
-    svg.addEventListener("pointerleave", () => {
-      if (moving && !moving.multi && !moving.drag) {
-        clearFeedback();
-        paintMove();
-      }
-    });
-
     let tool = "v",
       target = -1,
       group = new Set(),
       pan = null,
       space = false;
     let brush = {
+        advanced: false,
+        preserve: false,
+        config: { level: 17, gifted: false, mutation: "", amount: 0 },
         code: "B",
         level: 17,
         mutation: "Attack",
@@ -1058,7 +875,7 @@ export function mount(store, png) {
       ],
       [
         "b",
-        "Level",
+        "Levels",
         "M4 19h16M5 14l7-6 7 6M5 9l7-6 7 6",
         "Choose a level above, then tap bees to set it.",
       ],
@@ -1104,6 +921,65 @@ export function mount(store, png) {
         '"></label>'
       );
     }
+
+    let override = false,
+      selectMode = "";
+    const statsOnly = ({ level, gifted, mutation, amount }) => ({
+      level,
+      gifted,
+      mutation,
+      amount: mutation ? amount : 0,
+    });
+    function sample(code, t) {
+      brush.code = code;
+      brush.config = statsOnly(t);
+      brush.advanced = true;
+      brush.preserve = false;
+      rememberPick(code);
+      back();
+      equip("q");
+      storeAll();
+    }
+    function paintBee(i) {
+      const prior = traits[i],
+        next = fresh();
+      if (brush.advanced)
+        Object.assign(
+          next,
+          statsOnly(brush.preserve && hive[i] !== "-" ? prior : brush.config),
+        );
+      return next;
+    }
+    function statFields(t) {
+      return (
+        '<label class="pair"><input type="checkbox" data-field="gifted" ' +
+        (t.gifted ? "checked" : "") +
+        ">" +
+        tr10("Gifted") +
+        "</label>" +
+        levelInput(t) +
+        mutInput(t)
+      );
+    }
+    function selectChips() {
+      $("selectChips").hidden = tool !== "v" || !!adding;
+      for (const b of $("selectChips").querySelectorAll("[data-select]"))
+        b.setAttribute("aria-pressed", selectMode === b.dataset.select);
+    }
+    $("selectChips").onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      closeBee();
+      clearGesture();
+      if (b.dataset.select)
+        selectMode = selectMode === b.dataset.select ? "" : b.dataset.select;
+      else {
+        selectMode = "";
+        clear();
+      }
+      board();
+    };
+
     function renderStrip() {
       strip.hidden = !["b", "u", "q"].includes(tool);
       if (strip.hidden) {
@@ -1124,15 +1000,27 @@ export function mount(store, png) {
             : mutInput(brush)) +
         '<button id="tune" title="Tool settings" aria-label="Tool settings">' +
         icon(gear) +
-        "</button>";
-      $("tune").onclick = () => openStat(-1, $("tune"));
-      if (tool === "q") $("bee11").onclick = () => openStat(-1, $("bee11"));
+        "</button>" +
+        (tool === "q"
+          ? '<button id="overrideBrush" title="Override unlocked bees" aria-label="Override unlocked bees" aria-pressed="' +
+            override +
+            '">' +
+            icon("M4 8h16l-5-5M20 16H4l5 5") +
+            "</button>"
+          : "");
+      if (tool === "q")
+        $("overrideBrush").onclick = () => {
+          override = !override;
+          pressed("overrideBrush", override);
+        };
+      $("tune").onclick = () => openStat($("tune"));
+      if (tool === "q") $("bee11").onclick = () => openStat($("bee11"));
       if (tool === "b" && brush.paired)
         strip.querySelector(".pair").title = mutationName(brush);
     }
     function positionPanel() {
       if (!editor) return;
-      const el = editor.index >= 0 ? cell(editor.index) : editor.anchor;
+      const el = editor.anchor;
       const a = el?.isConnected
         ? el.getBoundingClientRect()
         : strip.getBoundingClientRect();
@@ -1154,27 +1042,46 @@ export function mount(store, png) {
       editor = null;
       panelEl.hidden = true;
     }
-    function openStat(index, anchor, e) {
-      if (index >= 0 && (locked.has(index) || hive[index] === "-")) return;
+    function openStat(anchor, e) {
       view(false);
       closePicker();
       $("tip").hidden = true;
-      editor = { index, anchor, x: e?.clientX, y: e?.clientY };
+      editor = { anchor, x: e?.clientX, y: e?.clientY };
       panelEl.hidden = false;
       renderEditor();
     }
     function renderEditor() {
       if (!editor) return;
-      const i = editor.index,
-        t = i < 0 ? brush : traits[i];
-      if (i < 0 && tool === "q") {
+      if (tool === "q") {
         $("statTitle").textContent = tr10("Brush settings");
         $("statForm").innerHTML =
           '<input type="search" id="filter11" placeholder="' +
           tr10("Search bees") +
           '" aria-label="' +
           tr10("Search bees") +
-          '"><div id="choices11"></div>';
+          '"><div id="choices11"></div><label class="pair"><input type="checkbox" id="advancedBrush" ' +
+          (brush.advanced ? "checked" : "") +
+          ">" +
+          tr10("Advanced") +
+          '</label><div id="advancedFields" ' +
+          (brush.advanced ? "" : "hidden") +
+          ">" +
+          statFields(brush.config) +
+          '<label class="pair"><input type="checkbox" id="keepStats" ' +
+          (brush.preserve ? "checked" : "") +
+          ">" +
+          tr10("Preserve existing stats") +
+          "</label></div>";
+        $("advancedBrush").onchange = (e) => {
+          brush.advanced = e.target.checked;
+          $("advancedFields").hidden = !brush.advanced;
+          positionPanel();
+          storeAll();
+        };
+        $("keepStats").onchange = (e) => {
+          brush.preserve = e.target.checked;
+          storeAll();
+        };
         const field = $("filter11"),
           list = $("choices11");
         field.oninput = () => {
@@ -1222,25 +1129,17 @@ export function mount(store, png) {
         if (!mobile.matches) field.focus({ preventScroll: true });
         return;
       }
-      $("statTitle").textContent =
-        i >= 0
-          ? label(i) + " · " + nameOf(hive[i])
-          : tool === "b"
-            ? "Level settings"
-            : "Mutation settings";
+      $("statTitle").textContent = tr10(
+        tool === "b" ? "Level settings" : "Mutation settings",
+      );
       $("statForm").innerHTML =
-        (i >= 0
-          ? '<label class="pair"><input type="checkbox" data-field="gifted" ' +
-            (t.gifted ? "checked" : "") +
-            ">Gifted</label>"
-          : "") +
-        (i >= 0 || tool === "b" ? levelInput(t) : "") +
-        (i < 0 && tool === "b"
-          ? '<label class="pair"><input type="checkbox" data-field="paired" ' +
-            (t.paired ? "checked" : "") +
-            ">Also set mutation</label>"
-          : "") +
-        (i >= 0 || tool === "u" || t.paired ? mutInput(t) : "");
+        tool === "b"
+          ? levelInput(brush) +
+            '<label class="pair"><input type="checkbox" data-field="paired" ' +
+            (brush.paired ? "checked" : "") +
+            ">Also set mutation</label>" +
+            (brush.paired ? mutInput(brush) : "")
+          : mutInput(brush);
       positionPanel();
     }
     function updateBee(i, patch) {
@@ -1266,17 +1165,31 @@ export function mount(store, png) {
             : el.value;
       if (el.type === "number" && (!Number.isFinite(val) || !el.validity.valid))
         return;
-      const i = panelEl.contains(el) ? editor?.index : -1;
-      const patch = { [key]: val };
-      if (key === "mutation" && val && !(i >= 0 ? traits[i] : brush).amount)
-        patch.amount = 1;
-      if (i >= 0) updateBee(i, patch);
-      else Object.assign(brush, patch);
+      if (tool === "q" && panelEl.contains(el)) {
+        brush.config[key] = val;
+        if (key === "mutation") {
+          brush.config.amount = val ? brush.config.amount || 1 : 0;
+          const input = $("advancedFields").querySelector(
+            "[data-field=amount]",
+          );
+          input.value = brush.config.amount;
+          input.parentElement.hidden = !val;
+          input.parentElement.firstChild.textContent = tr10(
+            val.endsWith("%") ? "Boost %" : "Boost",
+          );
+          el.style.color = mutationColors[val] || "";
+          positionPanel();
+        }
+        storeAll();
+        return;
+      }
+      if (key === "mutation" && val && !brush.amount) brush.amount = 1;
+      brush[key] = val;
       if (key === "mutation" || key === "paired") {
         renderStrip();
         renderEditor();
-        if (key === "paired" && val && !editor) openStat(-1, $("tune"));
-      } else if (panelEl.contains(el) && i < 0) renderStrip();
+        if (key === "paired" && val && !editor) openStat($("tune"));
+      } else if (panelEl.contains(el)) renderStrip();
     }
     for (const root of [strip, panelEl]) {
       root.addEventListener("input", statInput);
@@ -1285,12 +1198,12 @@ export function mount(store, png) {
           e.target.type === "number" &&
           (!e.target.validity.valid || !e.target.value)
         )
-          e.target.value = (
-            root === strip || editor?.index < 0 ? brush : traits[editor.index]
-          )[e.target.dataset.field];
+          e.target.value = (tool === "q" ? brush.config : brush)[
+            e.target.dataset.field
+          ];
       });
     }
-    $("editStats").onclick = () => openStat(first);
+    $("editStats").onclick = () => showBee(hive[first], cell(first), first);
     $("closeStat").onclick = closeStat;
     $("canvas").addEventListener("scroll", positionPanel);
     window.addEventListener("resize", positionPanel);
@@ -1307,7 +1220,7 @@ export function mount(store, png) {
         return;
       e.preventDefault();
       if (k && k !== tool) equip(k);
-      openStat(-1, null, e);
+      openStat(null, e);
     });
     let dismissClick = false;
     document.addEventListener(
@@ -1316,7 +1229,7 @@ export function mount(store, png) {
         dismissClick = false;
         if (!editor || panelEl.contains(e.target)) return;
         closeStat();
-        if (e.target.closest("#canvas")) {
+        if (e.target.closest("#canvas") && !e.target.closest("[data-cell]")) {
           dismissClick = true;
           e.stopPropagation();
           e.preventDefault();
@@ -1361,37 +1274,13 @@ export function mount(store, png) {
         "v",
         "Select",
         "M5 3l15 10-8 1-4 7z",
-        "Drag a bee or select two slots to swap.",
-      ],
-      [
-        "r",
-        "Replace",
-        "M4 8h16l-4-4m4 12H4l4 4",
-        "Pick a slot and search for a replacement.",
-      ],
-      [
-        "m",
-        "Move combo",
-        "M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4",
-        "Drag a matched combo or tap a bee to choose its destination.",
-      ],
-      [
-        "p",
-        "Place combo",
-        "M9 3l6 3v7l-6 3-6-3V6zM17 12v10m-5-5h10",
-        "Tap a slot to search, then choose a location and confirm with ✓.",
-      ],
-      [
-        "s",
-        "Multi-select",
-        "M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4M9 9h6v6H9z",
-        "Drag a box or tap bees. Drag the group to move.",
+        "Drag to swap. Shift adds bees. Hold a combo member to move the combo.",
       ],
       [
         "i",
         "Eyedropper",
         "M14 6l4 4-10 10-5 1 1-5zM12 4l8 8M16 6l3-3a2 2 0 0 1 3 3l-3 3",
-        "Pick a species to switch to Brush.",
+        "Copy a bee and its stats to Brush.",
       ],
       [
         "q",
@@ -1421,9 +1310,7 @@ export function mount(store, png) {
     const icon = (d) =>
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
     tools.push(...statTools);
-    tools.sort(
-      (a, b) => "vsriqmpbguleh".indexOf(a[0]) - "vsriqmpbguleh".indexOf(b[0]),
-    );
+    tools.sort((a, b) => "viqbguleh".indexOf(a[0]) - "viqbguleh".indexOf(b[0]));
     $("belt").innerHTML =
       tools
         .map(
@@ -1461,6 +1348,7 @@ export function mount(store, png) {
       const focused =
         document.activeElement?.closest("[data-cell]")?.dataset.cell;
       clear();
+      selectMode = "";
       tool = k;
       space = false;
       closeStat();
@@ -1477,17 +1365,14 @@ export function mount(store, png) {
       for (const b of $("belt").querySelectorAll("[data-tool]"))
         b.setAttribute("aria-pressed", b.dataset.tool === tool);
       $("canvas").classList.toggle("pan", tool === "h" || space);
-      $("canvas").classList.toggle("moveMode", tool === "m" && showing() < 0);
-      $("canvas").classList.toggle("hasGroup", tool === "s" && group.size > 0);
-      $("planGo").hidden = !plan;
+      selectChips();
+      $("canvas").classList.toggle("hasGroup", group.size > 0);
       group.forEach((i) => cell(i).classList.add("multi"));
-      if (!msg && first < 0 && !bee && showing() < 0 && !moving)
+      if (!msg && first < 0 && !bee && showing() < 0)
         $("status").textContent = group.size
           ? group.size + " selected · Drag to move"
           : mobile.matches && tool === "q"
-            ? tr10(
-                "Drag across empty slots. Tap the bee above to change species.",
-              )
+            ? tr10("Drag to paint. Tap the bee to change species.")
             : tools.find((t) => t[0] === tool)[3];
       boxEl.dataset.mode = tool;
       $("modeName").textContent = tools.find((t) => t[0] === tool)[1];
@@ -1510,9 +1395,8 @@ export function mount(store, png) {
       if (target >= 0) cell(target)?.classList.remove("target");
       target = -1;
       $("picker").hidden = true;
-      searchType = "";
-      $("findBee").placeholder = "Search bees";
-      $("findBee").setAttribute("aria-label", "Search replacement bees");
+      $("findBee").placeholder = tr10("Search bees");
+      $("findBee").setAttribute("aria-label", tr10("Search bees"));
     }
     function alignPicker() {
       if (target < 0) return;
@@ -1558,13 +1442,9 @@ export function mount(store, png) {
     }
     function results() {
       const q = query($("findBee").value);
-      if (searchType) {
-        placementResults(q);
-        return;
-      }
       $("results").innerHTML =
         species
-          .filter((b) => query(b.name).includes(q))
+          .filter((b) => query(b.name + " Bee").includes(q))
           .sort((a, b) => a.name.localeCompare(b.name))
           .map((b) => {
             const v = b.code,
@@ -1607,11 +1487,6 @@ export function mount(store, png) {
     };
     $("results").onclick = (e) => {
       const v = e.target.closest("button")?.dataset.replace;
-      const d = e.target.closest("button")?.dataset;
-      if (d?.pattern !== undefined) {
-        armCombo(recipes[+d.pattern], target);
-        return;
-      }
 
       if (v && target >= 0) {
         const i = target;
@@ -1647,52 +1522,8 @@ export function mount(store, png) {
           .map((p) => ({ r, p })),
       );
     }
-    function moveAt(i) {
-      const hits = matchesAt(i);
-      if (!hits.length) {
-        temporary = true;
-        tool = "v";
-        first = i;
-        board("Choose another slot · Move combo resumes after this edit.");
-        goCell(i);
-        return;
-      }
-      if (hits.length === 1) {
-        beginMove(hits[0].r, hits[0].p, i);
-        return;
-      }
-      picker(i, "Move which combo?", false);
-      $("results").innerHTML = "";
-      for (const { r, p } of hits) {
-        const b = document.createElement("button");
-        b.innerHTML =
-          r.icon +
-          "<span>" +
-          esc(r.title) +
-          "<br><small>" +
-          p.map(label).join(" · ") +
-          "</small></span>";
-        b.onclick = () => beginMove(r, p, i);
-        $("results").append(b);
-      }
-      alignPicker();
-      $("results").firstChild.focus({ preventScroll: true });
-    }
-    let temporary = false,
-      plan = null,
-      searchType = "",
-      ignoreGroupClick = false;
-    function searchPanel(i, title, type) {
-      picker(i, title, true);
-      searchType = type;
-      const hint =
-        type === "patterns" ? "Search combos or bees" : "Search bee or slot ID";
-      $("findBee").placeholder = hint;
-      $("findBee").setAttribute("aria-label", hint);
-      results();
-      $("findBee").focus({ preventScroll: true });
-    }
-    let busy11 = new Set();
+    let ignoreGroupClick = false,
+      busy11 = new Set();
     // Use the same one-unit default as the manual requirement repair.
     function comboTraits(r, k, t) {
       const gift = r.gift.includes(r.cells[k][0]) && !t.gifted;
@@ -1740,134 +1571,6 @@ export function mount(store, png) {
       }
       if (pool.length < missing.length) return null;
       return { r, path, src, missing, pool, reuseSlots };
-    }
-
-    function placementResults(q) {
-      const root = $("results");
-      if (searchType === "patterns") {
-        const list = recipes
-          .filter((r) => query(r.search).includes(q))
-          .sort(
-            (a, b) =>
-              Number(saved.has(b.i)) - Number(saved.has(a.i)) ||
-              a.missing - b.missing ||
-              a.title.localeCompare(b.title),
-          );
-        root.innerHTML =
-          list
-            .map(
-              (r) =>
-                '<button data-pattern="' +
-                r.i +
-                '">' +
-                r.icon +
-                "<span>" +
-                esc(r.title) +
-                "<small>" +
-                esc(r.names) +
-                "</small></span><small>" +
-                (r.missing ? "Missing " + r.missing : "Ready") +
-                "</small></button>",
-            )
-            .join("") || "<p>No matching combos</p>";
-      } else {
-        const list = plan.pool
-          .filter(
-            (i) =>
-              !plan.choices.includes(i) &&
-              query(label(i) + " " + nameOf(hive[i])).includes(q),
-          )
-          .sort(
-            (a, b) =>
-              Number(hive[b] === "-") - Number(hive[a] === "-") || a - b,
-          );
-        root.innerHTML =
-          list
-            .map(
-              (i) =>
-                '<button data-donor="' +
-                i +
-                '">' +
-                (hive[i] === "-"
-                  ? "<span>＋</span>"
-                  : '<svg viewBox="-50 -45 100 90">' +
-                    face(hive[i]) +
-                    "</svg>") +
-                label(i) +
-                " · " +
-                esc(nameOf(hive[i])) +
-                "<small>" +
-                (matchesAt(i).length ? "In combo" : "") +
-                "</small></button>",
-            )
-            .join("") || "<p>No matching unlocked slots</p>";
-      }
-      root.scrollTop = 0;
-      alignPicker();
-    }
-
-    function dragGroup(i, e) {
-      const src = [...group],
-        [x, y] = point(src[0]);
-      const paths = hive
-        .map((_, j) => {
-          const [u, v] = point(j);
-          return src.map((k) => {
-            const [a, b] = point(k);
-            return byXY.get([a + u - x, b + v - y].join());
-          });
-        })
-        .filter(
-          (p) =>
-            p.every((j) => Number.isInteger(j) && !locked.has(j)) &&
-            p[0] !== src[0],
-        );
-      moving = {
-        r: { title: "Group" },
-        src,
-        paths,
-        anchor: src.indexOf(i),
-        multi: true,
-        drag: {
-          id: e.pointerId,
-          x: e.clientX,
-          y: e.clientY,
-          k: src.indexOf(i),
-        },
-      };
-      svg.insertAdjacentHTML(
-        "beforeend",
-        '<g id="ghost" pointer-events="none"></g>',
-      );
-      svg.setPointerCapture(e.pointerId);
-    }
-    function stopGroup(e) {
-      if (!moving?.multi || moving.drag.id !== e.pointerId) return false;
-      const { src, paths, anchor, drag } = moving;
-      const i = snap(e),
-        to = paths.find((p) => p[anchor] === i);
-      moving = null;
-      ignoreGroupClick = true;
-      if (e.type === "pointercancel") {
-        board();
-        return true;
-      }
-      if (!drag.started) {
-        group.delete(src[anchor]);
-        board();
-        return true;
-      }
-      if (!to) {
-        board("Group unchanged · Choose unlocked slots inside the hive.");
-        return true;
-      }
-      const next = relocate(hive, src, to);
-      commitRoster(next, relocate(traits, src, to));
-      group = new Set(to);
-      current = i;
-      draw();
-      goCell(i);
-      return true;
     }
 
     $("canvas").addEventListener(
@@ -1956,34 +1659,43 @@ export function mount(store, png) {
     function useTool(i) {
       if (tool === "v") return false;
       if (tool === "q") {
-        if (hive[i] === "-") place(brush.code, i);
+        if (
+          !locked.has(i) &&
+          (override || hive[i] === "-") &&
+          !(
+            groups.Event.includes(brush.code) &&
+            hive.includes(brush.code) &&
+            hive[i] !== brush.code
+          )
+        ) {
+          const next = hive.slice(),
+            data = traits.slice();
+          next[i] = brush.code;
+          data[i] = paintBee(i);
+          commitInventory(
+            {
+              ...snapshot(),
+              h: next,
+              traits: data,
+              inventory: withoutGear(inventory, traits[i]),
+            },
+            "Painted",
+          );
+        }
         return true;
       }
       if (isBrush(tool)) {
         applyBrush(i);
         return true;
       }
-      if (tool === "m") moveAt(i);
-      else if (tool === "p")
-        searchPanel(i, "Place combo · " + label(i), "patterns");
-      else if (tool === "l") {
+      if (tool === "l") {
         remember();
         toggle(locked, i);
         draw(label(i) + (locked.has(i) ? " locked" : " unlocked"));
       } else if (tool === "i") {
-        if (hive[i] !== "-") {
-          brush.code = hive[i];
-          equip("q");
-        }
+        if (hive[i] !== "-") sample(hive[i], traits[i]);
       } else if (locked.has(i)) board(label(i) + " is locked.");
-      else if (tool === "r") {
-        picker(i, "Replace · " + label(i) + " · " + nameOf(hive[i]), true);
-        results();
-        $("findBee").focus({ preventScroll: true });
-      } else if (tool === "s") {
-        toggle(group, i);
-        board();
-      } else if (tool === "e") removeAt(i);
+      else if (tool === "e") removeAt(i);
       return true;
     }
     const boxEl = $("canvas");
@@ -2048,61 +1760,38 @@ export function mount(store, png) {
           beginPan(e);
           return;
         }
-        // Only claim unused drag surfaces. Shift-drag still draws a marquee.
-        if (
-          e.button === 0 &&
-          !space &&
-          !(e.shiftKey && (tool === "s" || tool === "v"))
-        ) {
-          const slot = e.target.closest("[data-cell]");
-          const selecting =
-            !adding &&
-            !moving &&
-            !bee &&
-            showing() < 0 &&
-            (tool === "v" || tool === "s");
-          if (
-            !slot ||
-            (selecting && tool === "v" && hive[slot.dataset.cell] === "-")
-          ) {
-            beginPan(
-              e,
-              selecting ? (slot ? Number(slot.dataset.cell) : -1) : null,
-            );
-            e.stopImmediatePropagation();
-            return;
-          }
-        }
-        if (adding || e.button !== 0 || showing() >= 0) return;
+        if (e.button !== 0 || adding) return;
         if (space || tool === "h") {
           beginPan(e);
           e.stopPropagation();
           return;
         }
-        if (startPaint(e)) return;
-        if (!moving) startGesture(e);
-        if (tool === "s" && !moving && group.has(targetAt(e))) {
-          dragGroup(targetAt(e), e);
+        const slot = e.target.closest("[data-cell]");
+        const i = slot ? Number(slot.dataset.cell) : -1;
+        const selecting = tool === "v" && !bee && showing() < 0;
+        const mode = mobile.matches ? selectMode : "";
+        const combo = e.target.closest("[data-active-combo]");
+        if (selecting && combo && !e.shiftKey && mode !== "box") {
+          ignoreGroupClick = true;
           e.stopPropagation();
+          clear();
+          board();
+          showCombo(recipes[+combo.dataset.activeCombo], cell(i >= 0 ? i : 0));
           return;
         }
-        if (tool === "m" && !moving) {
-          const i = targetAt(e),
-            hits = matchesAt(i);
-          if (hits.length === 1 && !hits[0].p.some((j) => locked.has(j))) {
-            beginMove(hits[0].r, hits[0].p, i);
-            if (moving) {
-              moving.drag = {
-                id: e.pointerId,
-                x: e.clientX,
-                y: e.clientY,
-                k: moving.anchor,
-              };
-              svg.setPointerCapture(e.pointerId);
-            }
-            e.stopPropagation();
-          }
+        if (
+          selecting &&
+          (e.shiftKey || mode === "box" || (i >= 0 && hive[i] !== "-"))
+        ) {
+          startGesture(e, i, mode);
+          return;
         }
+        if (!slot || selecting) {
+          beginPan(e, selecting ? i : null);
+          e.stopImmediatePropagation();
+          return;
+        }
+        if (showing() < 0) startPaint(e);
       },
       true,
     );
@@ -2127,19 +1816,6 @@ export function mount(store, png) {
     );
     for (const ev of ["pointercancel", "pointerup", "lostpointercapture"])
       boxEl.addEventListener(ev, endPan, true);
-    svg.addEventListener("pointerover", (e) => {
-      if (tool !== "m" || moving || showing() >= 0) return;
-      svg
-        .querySelectorAll(".hoverMatch")
-        .forEach((el) => el.classList.remove("hoverMatch"));
-      for (const { p } of matchesAt(targetAt(e)))
-        p.forEach((j) => cell(j).classList.add("hoverMatch"));
-    });
-    svg.addEventListener("pointerleave", () =>
-      svg
-        .querySelectorAll(".hoverMatch")
-        .forEach((el) => el.classList.remove("hoverMatch")),
-    );
     window.addEventListener("keyup", (e) => {
       if (e.code === "Space") {
         space = false;
@@ -2207,8 +1883,8 @@ export function mount(store, png) {
         next &&
         resolvePatterns(
           next,
-          moving && !moving.multi && moving.paths.includes(slots)
-            ? { r: moving.r, p: slots }
+          gesture?.combo && gesture.to === slots
+            ? { r: gesture.combo, p: slots }
             : preferred,
           data,
         );
@@ -2266,89 +1942,138 @@ export function mount(store, png) {
               : "No combo changes");
       info.hidden = false;
     }
-    function previewDrop(i) {
-      if (!moving) return;
-      const { src, paths, anchor } = moving;
-      const to = paths.find((p) => p[anchor] === i);
-      paintMove(i);
-      if (to)
-        feedback(relocate(hive, src, to), to, "", relocate(traits, src, to));
-      else if (i === src[anchor]) clearFeedback();
-      else
-        feedback(
-          null,
-          i >= 0 ? [i] : src,
-          locked.has(i)
-            ? "Locked slot"
-            : "No fit · Choose unlocked slots inside the hive",
-        );
+    function stopHold() {
+      clearTimeout(gesture?.timer);
+      $("holdRing").hidden = true;
     }
-    function startGesture(e) {
-      const i = snap(e);
-      if (moving || bee || showing() >= 0 || e.button !== 0 || !e.isPrimary)
-        return;
-      const select = tool === "v" && !e.shiftKey;
-      if (!select && tool !== "s" && !(tool === "v" && e.shiftKey)) return;
-      if (tool === "s" && group.has(i)) return;
-      gesture = {
+    function clearGesture() {
+      stopHold();
+      gesture = null;
+      $("marquee").hidden = $("stashZone").hidden = true;
+      $("singleGhost")?.remove();
+      clearFeedback();
+    }
+    function activeAt(i) {
+      return recipes.find((r) => r.hits.some((path) => path.includes(i)));
+    }
+    function startGesture(e, i, mode) {
+      clearGesture();
+      const box = e.shiftKey || mode === "box";
+      const d = (gesture = {
         id: e.pointerId,
         x: e.clientX,
         y: e.clientY,
         i,
-        select,
+        box,
         add: e.shiftKey,
+        remove: e.altKey,
+        toggle: mode === "multi",
         prior: new Set(group),
         started: false,
-      };
+        src: group.has(i) ? [...group] : [i],
+      });
       boxEl.setPointerCapture(e.pointerId);
       e.stopPropagation();
+      const r = activeAt(i);
+      if (box || e.altKey || locked.has(i) || d.src.length > 1 || !r) return;
+      const ring = $("holdRing");
+      ring.hidden = false;
+      ring.style.left = e.clientX + "px";
+      ring.style.top =
+        Math.max(21, e.clientY - (e.pointerType === "touch" ? 62 : 34)) + "px";
+      d.timer = setTimeout(() => {
+        if (gesture !== d || d.started) return;
+        stopHold();
+        d.combo = r;
+        d.src = r.hits.find((p) => p.includes(i));
+        d.started = true;
+        gestureMove(e);
+      }, 350);
+    }
+    function destination(d, j) {
+      if (j < 0 || d.src.some((i) => locked.has(i))) return;
+      if (d.combo)
+        return d.combo.paths.find(
+          (p) => p[d.src.indexOf(d.i)] === j && p.every((v) => !locked.has(v)),
+        );
+      const [x, y] = point(d.i),
+        [u, v] = point(j);
+      const path = d.src.map((i) => {
+        const [a, b] = point(i);
+        return byXY.get([a + u - x, b + v - y].join());
+      });
+      return path.every((i) => Number.isInteger(i) && !locked.has(i))
+        ? path
+        : null;
+    }
+    function ghost(h, data, slots) {
+      $("singleGhost")?.remove();
+      svg.insertAdjacentHTML(
+        "beforeend",
+        '<g id="singleGhost" pointer-events="none" aria-hidden="true" opacity=".74">' +
+          [...new Set(slots)]
+            .map(
+              (j) =>
+                '<g transform="translate(' +
+                point(j) +
+                ')">' +
+                (h[j] === "-"
+                  ? '<polygon points="46,0 23,39 -23,39 -46,0 -23,-39 23,-39" fill="#293950"/>'
+                  : face(h[j]) + statArt(data[j])) +
+                "</g>",
+            )
+            .join("") +
+          "</g>",
+      );
+      levelLayer(h, data);
     }
     function gestureMove(e) {
       const d = gesture;
-      if (!d || d.id !== e.pointerId) return;
-      if (!d.started && Math.hypot(d.x - e.clientX, d.y - e.clientY) < 6)
+      if (!d || e.pointerId !== d.id || d.remove) return;
+      if (!d.started && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6)
         return;
+      stopHold();
       d.started = true;
-      if (d.select) {
-        if (d.i < 0 || locked.has(d.i) || hive[d.i] === "-") return;
+      if (!d.box) {
+        if (d.src.some((i) => locked.has(i))) {
+          feedback(null, d.src, "Locked slot");
+          return;
+        }
+        const zone = $("stashZone");
+        zone.hidden = false;
         const j = snap(e);
-        d.to = j;
+        const store =
+          j < 0 &&
+          (inside(boxEl.getBoundingClientRect(), e) ||
+            document
+              .elementFromPoint(e.clientX, e.clientY)
+              ?.closest("#links,#trace") != null);
+        if (d.hover === j && store === d.store) return;
+        d.hover = j;
+        d.store = store;
+        zone.classList.toggle("over", d.store);
+        d.to = destination(d, j);
         $("singleGhost")?.remove();
         levelLayer();
-        if (j === d.i) {
+        d.src.forEach((i) => cell(i).classList.toggle("leaving", d.store));
+        if (d.store || j === d.i) {
           clearFeedback();
           return;
         }
-        if (j < 0 || locked.has(j)) {
+
+        if (!d.to) {
           feedback(
             null,
             [j < 0 ? d.i : j],
-            j < 0 ? "Outside hive" : "Locked slot",
+            locked.has(j) ? "Locked slot" : "No fit here",
           );
           return;
         }
-        const next = hive.slice();
-        [next[d.i], next[j]] = [next[j], next[d.i]];
-        svg.insertAdjacentHTML(
-          "beforeend",
-          '<g id="singleGhost" pointer-events="none">' +
-            [j, d.i]
-              .map(
-                (k) =>
-                  '<g transform="translate(' +
-                  point(k) +
-                  ')">' +
-                  (next[k] === "-"
-                    ? '<polygon points="46,0 23,39 -23,39 -46,0 -23,-39 23,-39" fill="#293950"/>'
-                    : face(next[k]) + statArt(traits[k === j ? d.i : j])) +
-                  "</g>",
-              )
-              .join("") +
-            "</g>",
-        );
-        levelLayer(next, swapped(d.i, j));
-        feedback(next, [j], "", swapped(d.i, j));
-        cell(d.i).classList.add("inPlay");
+        const next = relocate(hive, d.src, d.to),
+          data = relocate(traits, d.src, d.to);
+        ghost(next, data, [...d.src, ...d.to]);
+        feedback(next, d.to, "", data);
+        d.src.forEach((i) => cell(i).classList.add("inPlay"));
       } else {
         const x = Math.min(d.x, e.clientX),
           y = Math.min(d.y, e.clientY),
@@ -2381,45 +2106,119 @@ export function mount(store, png) {
         $("status").textContent = d.set.size + " selected";
       }
     }
+    function confirmBreak(d, apply) {
+      const touched = new Set([...d.src, ...(d.to || [])]);
+      const moved = d.to ? relocate(traits, d.src, d.to) : null;
+      const movedCodes = d.to ? relocate(hive, d.src, d.to) : null;
+      const broken = recipes.filter(
+        (r) =>
+          r !== d.combo &&
+          r.hits.some((p) => {
+            if (!p.some((i) => touched.has(i))) return false;
+            if (!d.to) return true;
+            if (
+              d.prior.has(d.i) &&
+              p.some((i) => d.to.includes(i) && !d.src.includes(i))
+            )
+              return true;
+            // Swapping identical members inside their own combo keeps it intact.
+            const ids = new Set(p.map((i) => traits[i].id));
+            return !r.paths.some((path) =>
+              path.every(
+                (j, k) => ids.has(moved[j].id) && hive[p[k]] === movedCodes[j],
+              ),
+            );
+          }),
+      );
+      if (!broken.length) return apply();
+      const dlg = $("dialog");
+      dlg.innerHTML =
+        '<h2 id="dialogtitle">' +
+        tr10("Break combo?") +
+        "</h2><p>" +
+        tr10("This will break the following combos") +
+        " — " +
+        esc(broken.map((r) => r.title).join(", ")) +
+        '</p><button id="keepCombo">' +
+        tr10("No") +
+        '</button><button class="primary" id="breakCombo">' +
+        tr10("Yes") +
+        "</button>";
+      $("keepCombo").onclick = () => dlg.close();
+      $("breakCombo").onclick = () => {
+        dlg.close();
+        apply();
+      };
+      dlg.showModal();
+    }
+    function storeDrag(d) {
+      let frame = snapshot();
+      const choices = storeChoices(frame, recipes, label, nameOf);
+      for (const i of d.combo ? [d.i] : d.src) {
+        const choice = choices.find((c) =>
+          d.combo
+            ? c.item.recipe === d.combo.id
+            : c.item.kind === "bees" && c.slots[0] === i,
+        );
+        if (!choice) return;
+        frame = deposit(frame, choice, fresh, newBeeId);
+      }
+      commitInventory(frame, "Store from hive");
+    }
+    function bounce(i) {
+      cell(i)?.classList.add("bounce");
+      $("status").textContent = tr10("Move canceled");
+    }
     function endGesture(e) {
       const d = gesture;
       if (!d || d.id !== e.pointerId) return;
       if (e.type === "pointerup" && d.started) gestureMove(e);
-      gesture = null;
+      clearGesture();
       ignoreGroupClick = true;
-      $("marquee").hidden = true;
       if (e.type !== "pointerup") {
         board();
         return;
       }
       if (!d.started) {
-        if (d.add && tool === "v") equip("s");
-        if (d.i >= 0) choose(d.i);
-        else {
-          clear();
+        if (d.remove || d.box || d.toggle) {
+          first = -1;
+          if (d.remove) group.delete(d.i);
+          else if (d.i >= 0 && !locked.has(d.i) && hive[d.i] !== "-") {
+            if (d.toggle && !d.add) toggle(group, d.i);
+            else group.add(d.i);
+          }
           board();
-        }
+        } else choose(d.i);
         return;
       }
-      if (!d.select) {
+      if (d.box) {
         clear();
-        tool = "s";
         group = d.set;
         board();
         return;
       }
-      const j = d.to;
-      if (j >= 0 && j !== d.i && !locked.has(j)) {
-        const next = hive.slice();
-        [next[d.i], next[j]] = [next[j], next[d.i]];
-        finishEdit(
-          next,
-          j,
-          "Swapped " + label(d.i) + " and " + label(j),
-          swapped(d.i, j),
-        );
-      } else board("Move canceled");
+      board();
+      if (d.src.some((i) => locked.has(i))) return bounce(d.i);
+      if (d.store) return confirmBreak(d, () => storeDrag(d));
+      if (!d.to || d.to.every((v, k) => v === d.src[k])) return bounce(d.i);
+      confirmBreak(d, () => {
+        const next = relocate(hive, d.src, d.to),
+          data = relocate(traits, d.src, d.to);
+        const priority = d.combo ? { r: d.combo, p: d.to } : preferred;
+        commitRoster(next, data, priority);
+        clear();
+        if (!d.combo && d.prior.has(d.i)) group = new Set(d.to);
+        current = d.to[d.src.indexOf(d.i)];
+        draw();
+      });
     }
+    window.addEventListener("blur", () => {
+      if (gesture) {
+        clearGesture();
+        board();
+      }
+    });
+
     boxEl.addEventListener("pointermove", gestureMove);
     for (const ev of ["pointerup", "pointercancel", "lostpointercapture"])
       boxEl.addEventListener(ev, endGesture);
@@ -2442,15 +2241,7 @@ export function mount(store, png) {
     boxEl.addEventListener(
       "wheel",
       (e) => {
-        if (
-          pan ||
-          e.ctrlKey ||
-          e.metaKey ||
-          !e.deltaY ||
-          e.shiftKey ||
-          gesture ||
-          moving?.drag
-        )
+        if (pan || e.ctrlKey || e.metaKey || !e.deltaY || e.shiftKey || gesture)
           return;
         e.preventDefault();
         changeZoom(
@@ -2483,7 +2274,10 @@ export function mount(store, png) {
           ...tools.map(([k, n]) => [k.toUpperCase(), n]),
           ["Middle drag", "Pan with any tool"],
           ["Space", "Hold to pan"],
-          ["Shift + drag", "Add to selection"],
+          ["Shift + click", "Add to selection"],
+          ["Alt + click", "Deselect bee"],
+          ["Shift + drag", "Box selection"],
+          ["Hold 350 ms", "Move whole combo"],
           ["F", "Fit hive"],
           ["Ctrl Z / Y", "Undo / redo"],
           ["Esc", "Cancel"],
@@ -2513,7 +2307,7 @@ export function mount(store, png) {
           "</kbd><div>" +
           tr10(
             mobile.matches && k === "q"
-              ? "Drag across empty slots. Tap the bee above to change species."
+              ? "Drag to paint. Tap the bee to change species."
               : desc,
           ) +
           "</div>";
@@ -2700,10 +2494,9 @@ export function mount(store, png) {
       if (i < 0) return;
       remember();
       toggle(locked, i);
-      const resume = temporary;
       clear();
       current = i;
-      if (!resume) first = i;
+      first = i;
       draw();
       goCell(i);
     }
@@ -2814,7 +2607,7 @@ export function mount(store, png) {
       if (active && !msg)
         $("status").textContent = isLocked
           ? label(first) + " is locked. Use the padlock to unlock."
-          : "Choose another slot to swap.";
+          : "Drag to move or swap.";
       if (candidate) {
         const { recipe: r, cells } = candidate;
         $("status").textContent =
@@ -2884,16 +2677,6 @@ export function mount(store, png) {
         '<g pointer-events="none" aria-hidden="true">' + top + "</g>",
       );
       positionActions();
-
-      if (moving) {
-        $("cancel").hidden = false;
-        moving.src.forEach((i) => cell(i).classList.add("movable"));
-        $("board").insertAdjacentHTML(
-          "beforeend",
-          '<g id="ghost" pointer-events="none" aria-hidden="true"></g>',
-        );
-        paintMove();
-      }
     }
     function focusRows() {
       for (const id of ["list", "catalog"]) {
@@ -2992,7 +2775,11 @@ export function mount(store, png) {
           tab.setAttribute("aria-pressed", tab === button);
           $(tab.dataset.category).hidden = tab !== button;
         }
-        $("grid").hidden = button.dataset.category !== "beePane";
+        const combos = button.dataset.category === "comboPane";
+        $("grid").hidden = button.dataset.category === "equipPane";
+        const list = combos ? $("list") : $("catalog");
+        $("grid").setAttribute("aria-controls", list.id);
+        bindView($("grid"), list);
       };
     $("cs").onchange = () => {
       sort = $("cs").value;
@@ -3008,7 +2795,6 @@ export function mount(store, png) {
     }
     function untrace() {
       if (lit >= 0 || candidate) {
-        plan = null;
         candidate = null;
         lit = -1;
         board();
@@ -3264,7 +3050,7 @@ export function mount(store, png) {
             : missing
               ? "Missing " + r.missing
               : "Rearrange";
-      return `<article class="card recipe" data-combo="${r.i}" style="--tone:${r.tint}"><div class="comboHead">${r.icon}<div><h3>${esc(r.title)}</h3><small>${esc(r.names)}</small></div><button class="add8" data-op="add8:${r.i}" title="Place on hive" aria-label="Place ${esc(r.title)} on hive">${icon("M12 2l9 5v10l-9 5-9-5V7zM8 12h8m-4-4 4 4-4 4")}</button><div class="pair8">${star(r.i, r.title, saved.has(r.i))}<button class="lens" data-${matched ? "view" : "shape"}="${r.i}" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button></div></div><p>${esc(r.effect)}</p><div class="summary"><span class="info">${info}</span><span class="badge" style="color:${matched ? "#87ebc9" : r.need ? ["", "", "", "#ffda62", "#cf9afa", "#ff995a"][r.state] : !missing ? "#90ceff" : missing === 1 ? "#ffd475" : missing === 2 ? "#ffb074" : "#ff988a"}">${status}</span></div>${reqCard10(r)}</article>`;
+      return `<article class="card recipe" data-combo="${r.i}" style="--tone:${r.tint}"><div class="comboHead"><button class="comboOpen" data-recipe="${r.i}" aria-label="${esc(r.title)}" aria-haspopup="dialog">${r.icon}<span><b>${esc(r.title)}</b><small>${esc(r.names)}</small></span></button><button class="add8" data-op="add8:${r.i}" title="Place on hive" aria-label="Place ${esc(r.title)} on hive">${icon("M12 2l9 5v10l-9 5-9-5V7zM8 12h8m-4-4 4 4-4 4")}</button><div class="pair8">${star(r.i, r.title, saved.has(r.i))}<button class="lens" data-${matched ? "view" : "shape"}="${r.i}" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button></div></div><p>${esc(r.effect)}</p><div class="summary"><span class="info">${info}</span><span class="badge" style="color:${matched ? "#87ebc9" : r.need ? ["", "", "", "#ffda62", "#cf9afa", "#ff995a"][r.state] : !missing ? "#90ceff" : missing === 1 ? "#ffd475" : missing === 2 ? "#ffb074" : "#ff988a"}">${status}</span></div>${reqCard10(r)}</article>`;
     }
     function library() {
       $("ct").options[1].textContent = tr10(
@@ -3343,7 +3129,6 @@ export function mount(store, png) {
         recipes
           .filter(
             (r) =>
-              !moving &&
               !adding?.choice &&
               !candidate &&
               (lit === r.i || (lit < 0 && overlays)),
@@ -3365,19 +3150,16 @@ export function mount(store, png) {
         (bee
           ? "Place " + nameOf(bee) + " · Choose an empty slot"
           : first >= 0
-            ? label(first) +
-              " · " +
-              nameOf(hive[first]) +
-              " · Select another slot"
+            ? label(first) + " · " + nameOf(hive[first]) + " · Drag to move"
             : lit >= 0
               ? recipes[lit].title +
                 " · " +
                 recipes[lit].hits
                   .map((p) => p.map(label).join(" / "))
                   .join(", ")
-              : "Select two bees to swap or highlight a combo.");
+              : "Drag a bee to move or swap it.");
       decorate(msg);
-      if (!moving) levelLayer();
+      levelLayer();
       if (ready) {
         if (adding) showAdd();
         else {
@@ -3397,16 +3179,10 @@ export function mount(store, png) {
       adding = null;
       controls9.hidden = true;
       closeStat();
-      gesture = null;
-      $("marquee").hidden = true;
-      if (temporary) {
-        temporary = false;
-        tool = "m";
-      }
-      plan = null;
+      clearGesture();
+      closeBee();
       closePicker();
       group.clear();
-      moving = null;
       candidate = null;
       first = lit = -1;
       bee = "";
@@ -3443,7 +3219,6 @@ export function mount(store, png) {
     $("canvas").addEventListener(
       "click",
       (e) => {
-        if (plan) return;
         if (showing() < 0) return;
         e.preventDefault();
         e.stopPropagation();
@@ -3480,10 +3255,6 @@ export function mount(store, png) {
         return;
       }
 
-      if (moving) {
-        dropMove(i);
-        return;
-      }
       if (showing() >= 0) {
         untrace();
         goCell(i);
@@ -3501,30 +3272,24 @@ export function mount(store, png) {
         return;
       }
       if (useTool(i)) {
-        if (target < 0 && !moving) goCell(i);
+        if (target < 0) goCell(i);
         return;
       }
-      if (first !== i && (locked.has(i) || locked.has(first))) {
-        clear();
+      clear();
+      if (hive[i] === "-") {
+        board();
+        if (locked.has(i)) return notice8(label(i) + " is locked.");
+        picker(i, tr10("Add bee") + " · " + label(i), true);
+        results();
+        $("findBee").focus({ preventScroll: true });
+      } else {
         first = i;
-      } else if (first === i) clear();
-      else if (first < 0) first = i;
-      else {
-        const a = first,
-          n = hive.slice();
-        [n[a], n[i]] = [n[i], n[a]];
-        const msg = "Swapped " + label(a) + " and " + label(i);
-        finishEdit(n, i, msg, swapped(a, i));
-        return;
+        board();
+        showBee(hive[i], cell(i), i);
       }
-      board();
-      goCell(i);
     }
     $("board").onclick = (e) => {
       let c = e.target.closest("[data-cell]");
-      if (c && e.shiftKey && !temporary && !plan && tool === "v") {
-        equip("s");
-      }
       if (c) choose(+c.dataset.cell);
     };
     document.onkeydown = (e) => {
@@ -3534,6 +3299,10 @@ export function mount(store, png) {
       if (e.key === "Escape" && (pickup || !beeDetail.hidden)) {
         cancelPickup();
         closeBee(true);
+        if (group.size || first >= 0) {
+          clear();
+          board();
+        }
         return;
       }
       if (e.key === "Escape" && stock.cancel()) return;
@@ -3545,11 +3314,10 @@ export function mount(store, png) {
         return;
 
       if (e.key === "Escape") {
-        if (gesture || moving?.drag) {
+        if (gesture || group.size || selectMode) {
           e.preventDefault();
-          gesture = null;
-          moving = null;
-          $("marquee").hidden = true;
+          selectMode = "";
+          clear();
           board();
           return;
         }
@@ -3561,11 +3329,6 @@ export function mount(store, png) {
         if (!$("viewOptions").hidden) {
           view(false);
           $("viewMenu").focus();
-          return;
-        }
-        if (plan || temporary) {
-          clear();
-          board();
           return;
         }
         if (tool !== "v") {
@@ -3600,13 +3363,6 @@ export function mount(store, png) {
         }
       }
 
-      if (moving && e.key === "Escape") {
-        e.preventDefault();
-        clear();
-        board();
-        goCell();
-        return;
-      }
       if (e.key === "Escape" && showing() >= 0) {
         e.preventDefault();
         untrace();
@@ -3660,7 +3416,7 @@ export function mount(store, png) {
         return;
       }
       if (e.key === "F2") {
-        equip("r");
+        equip("v");
         choose(i);
         return;
       }
@@ -3679,7 +3435,6 @@ export function mount(store, png) {
         cell(i).tabIndex = -1;
         cell(j).tabIndex = 0;
         goCell(j);
-        if (moving) paintMove(j);
       }
     };
     function resetB() {
@@ -3764,7 +3519,7 @@ export function mount(store, png) {
         Math.max(8, Math.min(anchor.top, innerHeight - el.offsetHeight - 8)) +
         "px";
     }
-    function showBee(v, button) {
+    function showBee(v, button, i = -1) {
       closeBee();
       closeStat();
       closePicker();
@@ -3829,10 +3584,104 @@ export function mount(store, png) {
               : ""
           }
           ${passive ? ability(passive, true) : ""}`;
+      if (i >= 0) editProfile(i);
+      openProfile(button);
+    }
+    function editProfile(i) {
+      const t = traits[i],
+        r = activeAt(i);
+      const profile = $("beeProfile");
+      profile.querySelector(".profileHead").insertAdjacentHTML(
+        "afterend",
+        `<form id="beeEdit">
+        <fieldset ${locked.has(i) ? "disabled" : ""}><legend>${label(i)} ${locked.has(i) ? tr10("Locked") : ""}</legend>
+        ${statFields(t)}</fieldset>
+        ${t.beequip ? "<p>Beequip · " + esc(t.beequip.name) + "</p>" : ""}
+        ${r ? '<button id="memberCombo" type="button">' + esc(r.title) + " ↗</button>" : ""}
+        </form>`,
+      );
+      if (r) $("memberCombo").onclick = () => showCombo(r, cell(i));
+      const form = $("beeEdit");
+      const field = (k) => form.querySelector('[data-field="' + k + '"]');
+      field("level").required = true;
+      field("amount").required = true;
+      field("mutation").onchange = (e) => {
+        const m = e.target.value,
+          a = field("amount");
+        e.target.style.color = mutationColors[m] || "";
+        a.parentElement.hidden = !m;
+        a.parentElement.firstChild.textContent = tr10(
+          m.endsWith("%") ? "Boost %" : "Boost",
+        );
+        a.value = m ? a.valueAsNumber || 1 : 0;
+      };
+      if (!locked.has(i))
+        profile.insertAdjacentHTML(
+          "beforeend",
+          '<button form="beeEdit" id="applyBee" type="submit" class="primary">' +
+            tr10("Apply") +
+            "</button>",
+        );
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        closeBee();
+        if (traits[i].id !== t.id || locked.has(i)) return;
+        updateBee(i, {
+          level: field("level").valueAsNumber,
+          gifted: field("gifted").checked,
+          mutation: field("mutation").value,
+          amount: field("amount").valueAsNumber,
+        });
+      };
+    }
+    function requirements(r) {
+      return [
+        tr10("Gifted") +
+          " · " +
+          (r.gift ? [...new Set(r.gift)].map(nameOf).join(", ") : tr10("None")),
+        tr10("Mutation") + " · " + tr10(r.mut || "None"),
+      ];
+    }
+    function showCombo(r, button) {
+      closeBee();
+      closeStat();
+      closePicker();
+      const [g, m] = requirements(r);
+      $("beeProfile").innerHTML = `<h2 id="beeHeading">${esc(r.title)}</h2>
+        <div class="comboPortrait">${r.icon}</div>
+        <h3>${tr10("Required bees")}</h3>
+        <div class="requiredBees">${Object.entries(r.req)
+          .map(
+            ([code, n]) =>
+              "<div>" +
+              svgFace(code) +
+              esc(nameOf(code)) +
+              " Bee × " +
+              n +
+              "</div>",
+          )
+          .join("")}</div>
+        <div class="profileRate">${esc(g)}</div><div class="profileRate">${esc(m)}</div>
+        <div class="giftBonus"><b>${tr10("Hive bonus")}</b><div>${t10(r.effect)}</div></div>
+        ${r.hits.length ? "<p>" + tr10("Active") + " · " + slotNames10(r.hits[0]) + "</p>" : ""}`;
+      openProfile(button);
+    }
+    function openProfile(button) {
+      detailButton = button;
+      $("closeBee").setAttribute("aria-label", tr10("Close details"));
       beeDetail.hidden = false;
       beeDetail.scrollTop = 0;
-      if (!mobile.matches) dock(beeDetail, button.getBoundingClientRect());
-      else beeDetail.removeAttribute("style");
+      if (!mobile.matches) {
+        const rect = button.getBoundingClientRect();
+        dock(beeDetail, rect);
+        if (button.closest("#board")) {
+          const x =
+            rect.right + 8 + beeDetail.offsetWidth <= innerWidth
+              ? rect.right + 8
+              : rect.left - 8 - beeDetail.offsetWidth;
+          beeDetail.style.left = Math.max(8, x) + "px";
+        }
+      } else beeDetail.removeAttribute("style");
       $("closeBee").focus({ preventScroll: true });
     }
     $("closeBee").onclick = () => closeBee(true);
@@ -3894,6 +3743,13 @@ export function mount(store, png) {
     }
     // Touch keeps native scrolling until the hold wins. Track the contact on
     // window because collapsing the sheet hides its original event target.
+    function pickupButton(e) {
+      if (e.target.closest(".recipe") && !e.target.closest("button"))
+        return e.target.closest(".recipe").querySelector(".comboOpen");
+      return e.target.closest("[data-bee],[data-stored],[data-recipe]");
+    }
+    const withoutGear = (items, t) =>
+      t.beequip ? [...items, t.beequip] : items;
     function startPickup(b, p, touch) {
       cancelPickup();
       const item = b.dataset.stored && stock.pickup(b.dataset.stored);
@@ -3901,6 +3757,7 @@ export function mount(store, png) {
       pickup = {
         item,
         v: b.dataset.bee,
+        r: recipes[b.dataset.recipe],
         x: p.clientX,
         y: p.clientY,
         touch,
@@ -3919,10 +3776,12 @@ export function mount(store, png) {
       pickup.active = true;
       dragFace.innerHTML = pickup.item
         ? stock.art(pickup.item)
-        : svgFace(pickup.v);
+        : (pickup.r?.icon ?? svgFace(pickup.v));
       dragFace.classList.toggle("gearIcon", pickup.item?.kind === "beequips");
       dragFace.hidden = false;
-      if (mobile.matches) panel("");
+      if (pickup.r) pickup.plans = comboPlans(pickup.r, true);
+      if (wide) back();
+      else if (mobile.matches) panel("");
       movePickup(p);
     }
     function movePickup(p) {
@@ -3934,49 +3793,92 @@ export function mount(store, png) {
       }
       dragFace.style.left = p.clientX + "px";
       dragFace.style.top = p.clientY + "px";
-      pickup.target?.classList.remove("dropHere", "dropBlocked");
       const i = targetAt(p);
-      pickup.target = Number.isInteger(i) ? cell(i) : null;
-      const valid = pickup.item
-        ? placement(snapshot(), pickup.item, i, recipes, groups.Event)
-        : hive[i] === "-" &&
-          !locked.has(i) &&
-          !(groups.Event.includes(pickup.v) && hive.includes(pickup.v));
-      pickup.target?.classList.add(valid ? "dropHere" : "dropBlocked");
+      const target = Number.isInteger(i) ? cell(i) : null;
+      if (pickup.target === target) return;
+      pickup.target?.classList.remove("dropHere", "dropBlocked");
+      $("singleGhost")?.remove();
+      levelLayer();
+      pickup.target = target;
+      if (!pickup.target) return;
+      const next = pickupFrame(pickup, i);
+      pickup.target.classList.add(next ? "dropHere" : "dropBlocked");
+      if (next && pickup.item?.kind !== "beequips")
+        ghost(
+          next.h,
+          next.traits,
+          next.h.flatMap((v, j) =>
+            next.traits[j] !== traits[j] || v !== hive[j] ? [j] : [],
+          ),
+        );
     }
     function cancelPickup() {
       if (!pickup) return;
       clearTimeout(pickup.timer);
       pickup.target?.classList.remove("dropHere", "dropBlocked");
+      if (pickup.active) {
+        $("singleGhost")?.remove();
+        levelLayer();
+      }
       pickup = null;
       dragFace.hidden = true;
     }
+    function pickupFrame({ item, r, plans, v }, i) {
+      if (!Number.isInteger(i) || locked.has(i)) return;
+      const frame = snapshot();
+      if (item) {
+        const target = placement(frame, item, i, recipes, groups.Event);
+        return target ? withdraw(frame, item, target) : null;
+      }
+      if (r) {
+        const plan = bestPlan(plans, i);
+        return plan ? plannedFrame(plan, donorsFor(plan)) : null;
+      }
+      if (groups.Event.includes(v) && hive.includes(v) && hive[i] !== v) return;
+      const next =
+        hive[i] === "-"
+          ? frame
+          : deposit(
+              frame,
+              {
+                item: { kind: "bees", code: hive[i], ...traits[i] },
+                slots: [i],
+              },
+              fresh,
+              newBeeId,
+            );
+      next.h[i] = v;
+      next.traits[i] = fresh();
+      return next;
+    }
     function dropPickup(p) {
-      const { active, v, item } = pickup;
+      const drag = pickup;
       cancelPickup();
-      if (!active) return;
+      if (!drag.active) return;
       const i = targetAt(p);
       if (!Number.isInteger(i)) return;
-      if (item) {
-        const frame = snapshot(),
-          target = placement(frame, item, i, recipes, groups.Event);
-        if (!target)
-          return notice8(
-            tr10(
-              item.kind === "beequips"
-                ? "Choose an unlocked bee without a Beequip."
+      const next = pickupFrame(drag, i);
+      if (!next) {
+        if (locked.has(i)) return notice8(label(i) + " is locked.");
+        return notice8(
+          tr10(
+            drag.item?.kind === "beequips"
+              ? "Choose an unlocked bee without a Beequip."
+              : drag.r
+                ? "No free placement here."
                 : "Needs empty, unlocked slots and unique event bees.",
-            ),
-          );
-        commitInventory(withdraw(frame, item, target), "Return to hive");
-        return;
+          ),
+        );
       }
-      if (locked.has(i)) return notice8(label(i) + " is locked.");
-      if (hive[i] !== "-") return notice8(tr10("Drop on an empty slot."));
-      if (groups.Event.includes(v) && hive.includes(v))
-        return notice8("Only one " + nameOf(v) + " Bee is allowed.");
-      rememberPick(v);
-      place(v, i);
+      if (drag.v) rememberPick(drag.v);
+      commitInventory(
+        next,
+        drag.item
+          ? "Return to hive"
+          : drag.r
+            ? "Placed " + drag.r.title
+            : "Placed " + nameOf(drag.v) + " Bee",
+      );
     }
     window.addEventListener("pointermove", (e) => {
       if (pickup && !pickup.touch && e.pointerId === pickup.id) movePickup(e);
@@ -4003,19 +3905,19 @@ export function mount(store, png) {
       if (pickup && !pickup.touch && pickup.id === e.pointerId) cancelPickup();
     });
     window.addEventListener("blur", cancelPickup);
-    for (const resultsEl of [$("catalog"), $("stored")]) {
+    for (const resultsEl of [$("catalog"), $("stored"), $("list")]) {
       resultsEl.addEventListener("pointerdown", (e) => {
-        const b = e.target.closest("[data-bee],[data-stored]");
+        const b = pickupButton(e);
         if (b && e.pointerType !== "touch" && e.button === 0)
           startPickup(b, e, false);
       });
       resultsEl.addEventListener("contextmenu", (e) => {
-        if (e.target.closest("[data-bee],[data-stored]")) e.preventDefault();
+        if (pickupButton(e)) e.preventDefault();
       });
       resultsEl.addEventListener(
         "touchstart",
         (e) => {
-          const b = e.target.closest("[data-bee],[data-stored]");
+          const b = pickupButton(e);
           if (b && e.touches.length === 1) startPickup(b, e.touches[0], true);
         },
         { passive: true },
@@ -4065,13 +3967,43 @@ export function mount(store, png) {
       }
       if (!v) return resetB();
       if (tool === "i") {
-        brush.code = v;
-        rememberPick(v);
-        back();
-        equip("q");
+        sample(v, fresh());
       } else showBee(v, c);
     };
+    $("list").onpointerover = (e) => {
+      const el = e.target.closest(".recipe");
+      if (
+        !el ||
+        e.pointerType !== "mouse" ||
+        !matchMedia("(hover:hover) and (pointer:fine)").matches ||
+        pickup ||
+        !beeDetail.hidden
+      )
+        return;
+      const r = recipes[el.dataset.combo];
+      hint.innerHTML = `<b>${esc(r.title)}</b><div>${esc(r.names)}</div>${requirements(
+        r,
+      )
+        .map((t) => "<div>" + esc(t) + "</div>")
+        .join("")}<div>${tr10("Hive bonus")} · ${t10(r.effect)}</div>`;
+      hint.hidden = false;
+      dock(hint, el.getBoundingClientRect());
+    };
+    $("list").onpointerout = $("list").onscroll = () => {
+      hint.hidden = true;
+    };
     $("list").onclick = (e) => {
+      const card = e.target.closest(".recipe");
+      if (
+        card &&
+        (!e.target.closest("button") || e.target.closest(".comboOpen"))
+      ) {
+        showCombo(
+          recipes[card.dataset.combo],
+          card.querySelector(".comboOpen"),
+        );
+        return;
+      }
       let c = e.target.closest("button");
       if (!c) return;
       if (c.dataset.op) return;
@@ -5000,20 +4932,26 @@ export function mount(store, png) {
         i < 0 ||
         i >= 50 ||
         p.seen.has(i) ||
-        (p.k === "q" ? hive[i] !== "-" : hive[i] === "-") ||
+        (p.k === "q" ? !override && hive[i] !== "-" : hive[i] === "-") ||
         (locked.has(i) && p.k !== "l")
       )
         return;
       p.seen.add(i);
       if (p.k === "q" || p.k === "e") {
         const v = p.k === "q" ? brush.code : "-";
-        if (v !== "-" && groups.Event.includes(v) && hive.includes(v)) {
+        if (
+          v !== "-" &&
+          groups.Event.includes(v) &&
+          hive.includes(v) &&
+          hive[i] !== v
+        ) {
           board(tr10("Only one event bee of each species is allowed"));
           return;
         }
         if (!p.n++) remember();
+        inventory = withoutGear(inventory, traits[i]);
+        traits[i] = p.k === "q" ? paintBee(i) : fresh();
         hive[i] = v;
-        traits[i] = fresh();
         update();
         board(tr10(p.k === "q" ? "Painted" : "Erased") + " · " + p.n);
         return;
@@ -5060,7 +4998,6 @@ export function mount(store, png) {
       if (
         (!isBrush(tool) && !["l", "q", "e"].includes(tool)) ||
         bee ||
-        moving ||
         !e.target.closest("[data-cell]")
       )
         return false;
@@ -5086,9 +5023,17 @@ export function mount(store, png) {
       const i = painting.initial;
       if (i == null) return;
       painting.initial = null;
-      if (tool === "q" && hive[i] !== "-")
+      if (tool === "q" && !override && hive[i] !== "-")
         board(tr10("Brush skips occupied slots"));
       paintAt(i);
+    }
+    function cancelPaint() {
+      if (painting?.n) {
+        restore(hist.pop());
+        if (painting.evicted) hist.unshift(painting.evicted);
+        later.splice(0, later.length, ...painting.redo);
+      }
+      painting = null;
     }
     function endPaint(e) {
       if (!painting || (e.pointerId != null && e.pointerId !== painting.id))
@@ -5171,7 +5116,7 @@ Sort bees by|Сортування
 Hive bonus|Бонус вулика
 Bee|Бджола
 Qty|К-сть
-Drag across empty slots. Tap the bee above to change species.|Проведіть по порожніх комірках. Торкніться бджоли вгорі, щоб змінити вид.
+Drag to paint. Tap the bee to change species.|Проведіть по порожніх комірках. Торкніться бджоли вгорі, щоб змінити вид.
 Store from hive|Зберегти з вулика
 Store|Зберегти
 New Beequip|Новий предмет
@@ -5240,7 +5185,18 @@ Choose 64–8192 px per side, up to 32 MP.|64–8192 пкс на сторону,
 Action unavailable. Try downloading instead.|Дія недоступна. Спробуйте завантажити файл.
 Placed|Розміщені
 Planned combos|Заплановані комбінації
-Use the magnifier to highlight a match or preview a shape. Bonuses are unverified.|Лупа підсвічує комбінацію або показує її форму. Бонуси ще не перевірені.
+Drag a combo onto the hive or tap it for details. Bonuses are unverified.|Перетягніть комбінацію у вулик або торкніться її для перегляду. Бонуси ще не перевірені.
+Levels|Рівні
+Preserve existing stats|Зберігати поточні характеристики
+Override unlocked bees|Замінювати незаблокованих бджіл
+Break combo?|Розірвати комбінацію?
+This will break the following combos|Ця дія розірве такі комбінації
+Store in Inventory|Перенести в інвентар
+Multi|Вибір
+Box|Рамка
+Required bees|Потрібні бджоли
+Drag to swap. Shift adds bees. Hold a combo member to move the combo.|Перетягніть для обміну. Shift додає бджіл. Утримуйте для перенесення комбінації.
+Copy a bee and its stats to Brush.|Копіювати бджолу та її характеристики в пензель.
 All rarities|Усі рідкісності
 Settings|Налаштування
 General|Загальні
@@ -5770,6 +5726,8 @@ Settings could not be saved|Не вдалося зберегти налашту�
       const v = structuredClone(base10);
       for (const [k, , type] of settingsFields) {
         if (!(k in o)) continue;
+        if (k === "defaultTool" && ["r", "m", "p", "s"].includes(o[k]))
+          continue;
         let x = o[k];
         if (
           !type
@@ -6515,6 +6473,11 @@ Settings could not be saved|Не вдалося зберегти налашту�
         )
           return;
         if (painting) {
+          if (e.key === "Escape") {
+            cancelPaint();
+            ignoreGroupClick = true;
+            draw();
+          }
           e.preventDefault();
           e.stopImmediatePropagation();
           return;
@@ -6547,8 +6510,10 @@ Settings could not be saved|Не вдалося зберегти налашту�
       else runAction(op);
     });
     function init6() {
-      for (const id of ["undo", "redo", "pick", "trace", "hide"]) {
-        const b = $(id);
+      for (const b of [
+        ...["undo", "redo", "pick", "trace", "hide"].map((id) => $(id)),
+        ...$("selectChips").querySelectorAll("button"),
+      ]) {
         let down = null,
           last = -1000;
         b.addEventListener("pointerdown", (e) => {
@@ -6756,17 +6721,9 @@ Settings could not be saved|Не вдалося зберегти налашту�
           e.preventDefault();
           endPan({ type: "pointercancel" });
           ignoreGroupClick = true;
-          if (painting?.n) {
-            restore(hist.pop());
-            if (painting.evicted) hist.unshift(painting.evicted);
-            later.splice(0, later.length, ...painting.redo);
-          }
-          const redraw = painting?.n || gesture || moving?.drag;
-          painting = null;
-          gesture = null;
-          $("marquee").hidden = true;
-          if (moving?.drag) moving = null;
-          if (moving) moving.pan = null;
+          const redraw = painting?.n || gesture;
+          cancelPaint();
+          clearGesture();
           if (redraw) draw();
           pair = {
             ...measurePair(fingers.values()),
@@ -6949,14 +6906,11 @@ Settings could not be saved|Не вдалося зберегти налашту�
     }
     function armCombo(r, origin = -1) {
       clear();
-      tool = origin < 0 ? "v" : "p";
+      tool = "v";
       renderStrip();
       back();
       view(false);
-      busy11 = new Set(
-        recipes.flatMap((x) => x.hits.flat().concat(x.need?.p || [])),
-      );
-      const plans = r.paths.map((path) => makePlan(r, path)).filter(Boolean);
+      const plans = comboPlans(r);
       if (!plans.length) {
         board("No valid placement. Check locked slots.");
         return;
@@ -6971,15 +6925,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
       if (!adding || adding.paused || adding.index === i) return;
       const { plans } = adding;
       adding.index = i;
-      const score = (o) =>
-        o.src.reduce((n, v, k) => n + Number(v === o.path[k]), 0);
-      adding.choice = plans
-        .filter((o) => o.path.includes(i))
-        .sort(
-          (a, b) =>
-            Number(b.path[0] === i) - Number(a.path[0] === i) ||
-            score(b) - score(a),
-        )[0];
+      adding.choice = bestPlan(plans, i);
       board();
     }
     function position9() {
@@ -7033,7 +6979,6 @@ Settings could not be saved|Не вдалося зберегти налашту�
       const { r, choice: o, index: i, paused, donors } = adding;
       controls9.hidden = !paused;
       $("cancel").hidden = true;
-      $("planGo").hidden = true;
       $("status").textContent =
         r.title +
         " · " +
@@ -7112,6 +7057,83 @@ Settings could not be saved|Не вдалося зберегти налашту�
         position9();
       }
     }
+    function comboPlans(r, drag = false) {
+      busy11 = new Set(recipes.flatMap((x) => x.hits.flat()));
+      return r.paths
+        .filter(
+          (path) =>
+            !drag || path.every((i) => !busy11.has(i) && !locked.has(i)),
+        )
+        .map((path) => makePlan(r, path))
+        .filter(Boolean);
+    }
+    function bestPlan(plans, i) {
+      const score = (o) =>
+        o.src.reduce((n, v, k) => n + Number(v === o.path[k]), 0);
+      return plans
+        .filter((o) => o.path.includes(i))
+        .sort(
+          (a, b) =>
+            Number(b.path[0] === i) - Number(a.path[0] === i) ||
+            score(b) - score(a),
+        )[0];
+    }
+    function donorsFor(plan) {
+      // Reserve empty spaces before replacing any bees. Only occupied target cells may be consumed.
+      const { path, src, missing, pool } = plan;
+      const local = path.filter((j) => !src.includes(j));
+      const rank = (j) =>
+        hive[j] === "-"
+          ? 0
+          : busy11.has(j)
+            ? 3
+            : traits[j].gifted ||
+                traits[j].mutation ||
+                groups.Event.includes(hive[j])
+              ? 2
+              : 1;
+      const free = pool.filter((j) => hive[j] === "-" && !path.includes(j));
+      const chosen = [
+        ...local.filter((j) => !rank(j)),
+        ...free,
+        ...local.filter((j) => rank(j)).sort((a, b) => rank(a) - rank(b)),
+      ].slice(0, missing.length);
+      const spare = chosen.filter((j) => !missing.some((k) => path[k] === j));
+      return missing.map((k) =>
+        chosen.includes(path[k]) ? path[k] : spare.shift(),
+      );
+    }
+    function plannedFrame(o, donors) {
+      const { r, path, missing, src } = o;
+      const frame = snapshot();
+      const raw = traits.slice(),
+        from = src.slice(),
+        input = hive.slice();
+      missing.forEach((k, n) => {
+        const j = donors[n];
+        from[k] = j;
+        input[j] = r.cells[k][0];
+        raw[j] = fresh();
+      });
+      const configured = relocate(raw, from, path);
+      path.forEach((j, k) => {
+        configured[j] = comboTraits(r, k, configured[j]);
+      });
+      for (const i of donors) {
+        if (hive[i] === "-") continue;
+        const { beequip, ...t } = traits[i];
+        frame.inventory = [
+          ...withoutGear(frame.inventory, { beequip }),
+          { kind: "bees", code: hive[i], ...t },
+        ];
+      }
+      return {
+        ...frame,
+        h: relocate(input, from, path),
+        traits: configured,
+        preferred: { r, p: path },
+      };
+    }
     function commitAdd(i) {
       if (!adding) return;
       if (adding.paused) return;
@@ -7121,29 +7143,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
       const applyChoice = (plan) => {
         adding.choice = plan;
         adding.paused = true;
-        // Reserve empty spaces before replacing any bees. Only occupied target cells may be consumed.
-        const { path, src, missing, pool } = plan;
-        const local = path.filter((j) => !src.includes(j));
-        const rank = (j) =>
-          hive[j] === "-"
-            ? 0
-            : busy11.has(j)
-              ? 3
-              : traits[j].gifted ||
-                  traits[j].mutation ||
-                  groups.Event.includes(hive[j])
-                ? 2
-                : 1;
-        const free = pool.filter((j) => hive[j] === "-" && !path.includes(j));
-        const chosen = [
-          ...local.filter((j) => !rank(j)),
-          ...free,
-          ...local.filter((j) => rank(j)).sort((a, b) => rank(a) - rank(b)),
-        ].slice(0, missing.length);
-        const spare = chosen.filter((j) => !missing.some((k) => path[k] === j));
-        adding.donors = missing.map((k) =>
-          chosen.includes(path[k]) ? path[k] : spare.shift(),
-        );
+        adding.donors = donorsFor(plan);
         current = i;
         board();
       };
@@ -7210,29 +7210,10 @@ Settings could not be saved|Не вдалося зберегти налашту�
     }
     $("accept9").onclick = () => {
       if (!adding?.paused) return;
-      const { choice: o, donors, index } = adding,
-        { r, path, missing, src } = o;
-      if (donors.length !== missing.length) return;
-      const raw = traits.slice(),
-        from = src.slice(),
-        input = hive.slice();
-      missing.forEach((k, n) => {
-        const j = donors[n];
-        from[k] = j;
-        input[j] = r.cells[k][0];
-        raw[j] = fresh();
-      });
-      const configured = relocate(raw, from, path);
-      path.forEach((j, k) => {
-        configured[j] = comboTraits(r, k, configured[j]);
-      });
-      finishEdit(
-        relocate(input, from, path),
-        index,
-        "Placed " + r.title,
-        configured,
-        { r, p: path },
-      );
+      const { choice, donors, index } = adding;
+      if (donors.length !== choice.missing.length) return;
+      current = index;
+      commitInventory(plannedFrame(choice, donors), "Placed " + choice.r.title);
     };
     $("move9").onclick = () => {
       if (!adding) return;
@@ -8583,7 +8564,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
             return;
           }
           if (dlg.open || $("dialog").open || painting) return;
-          if (e.key === "Escape" && (adding || plan)) {
+          if (e.key === "Escape" && adding) {
             e.stopImmediatePropagation();
             e.preventDefault();
             clear();

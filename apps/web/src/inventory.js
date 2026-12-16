@@ -132,6 +132,19 @@ export function deposit(frame, choice, fresh, newId) {
   const { item, slots } = choice;
   const h = frame.h.slice(),
     traits = frame.traits.slice();
+  if (slots.some((i) => frame.l.includes(i))) throw Error("Locked slot.");
+  const inventory = frame.inventory.slice();
+  function detach(bee) {
+    const { beequip, ...rest } = bee;
+    if (beequip) inventory.push(beequip);
+    return rest;
+  }
+  const stored =
+    item.kind === "combos"
+      ? { ...item, id: newId(), members: item.members.map(detach) }
+      : item.kind === "bees"
+        ? detach(item)
+        : item;
   for (const i of slots) {
     if (item.kind === "beequips")
       traits[i] = { ...traits[i], beequip: undefined };
@@ -144,7 +157,7 @@ export function deposit(frame, choice, fresh, newId) {
     ...frame,
     h,
     traits,
-    inventory: [...frame.inventory, { ...item, id: item.id ?? newId() }],
+    inventory: [...inventory, stored],
   };
 }
 

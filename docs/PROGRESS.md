@@ -36,6 +36,14 @@ File saves a version 3 `.bssc` with stable recipe and member IDs. Versions 1 and
 
 Run `corepack pnpm build` then `corepack pnpm exec playwright test smoke/slice2.spec.ts` for targeted coverage of inline and bulk delete, Undo and Redo, identity, tab isolation, equipment, combo members, older inputs, malformed snapshots and emulated phone gestures. Verify the [preview](https://ui-overhaul.bsscomb.pages.dev/) with real phone downloads and existing saves before the next slice.
 
+## Alpha 0.2.0 Slice 3 in review
+
+[Draft PR #20](https://github.com/Stempyx3D/bsscomb/pull/20) continues on `ui-overhaul` from approved Slice 2 (`f88faec`). The owner's Slice 3 request explicitly includes the canvas interactions in section 3 and the Combos catalog in section 2.4 alongside the tools in section 4. Full Beequip game data, restrictions, graphics and analytics remain deferred. The version 3 file format is unchanged.
+
+Select handles Shift, Alt and marquee gestures. On a phone use Multi, Box and Clear. Tap a bee to edit, tap an active outline for combo details or use the combo link inside a bee profile. Move immediately to drag one bee, or hold a member for 350 ms to move its whole combo. Release over the marked canvas margin to store it. All storage paths now separate attached Beequips. Undo restores the assignment together with the original hive. An occupied Catalog drop stores the displaced bee. Brush defaults to skipping occupied slots. Its override replaces unlocked bees and returns equipment to storage. Advanced can preserve the target's stats. Eyedropper copies only the species and editable stats into Advanced, using project defaults for Catalog entries.
+
+Run `corepack pnpm build` and `corepack pnpm test:smoke` for regression coverage. [Slice 3 interaction tests](../smoke/slice3.spec.ts) cover properties, brush modes, locked targets, selection, warning choices, identity and equipment, combo holds and emulated phone gestures. The visual comparison dismisses the new popup before checking selected hive art. Earlier swap tests use a drag and check the same IDs and Undo history. Check the [preview](https://ui-overhaul.bsscomb.pages.dev/) on a physical phone and desktop before proceeding.
+
 ## Next action
 
 Review the fix and verify repeated reloads, offline reopen and saved edits on a Pages preview before approving promotion to main. Check an affected browser again after deployment. Keep the [release checklist](milestones/alpha-0.1.0.md#before-public-deployment) open for any outstanding checks.

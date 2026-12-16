@@ -171,10 +171,10 @@ export function App() {
                 Clear filters
               </button>
             </div>
-            <div className="results" id="list"></div>
+            <div className="results grid" id="list"></div>
             <div className="note">
-              Use the magnifier to highlight a match or preview a shape. Bonuses
-              are unverified.
+              Drag a combo onto the hive or tap it for details. Bonuses are
+              unverified.
             </div>
           </div>
         </aside>
@@ -257,13 +257,17 @@ export function App() {
             </div>
           </div>
           <div id="stage">
+            <div id="holdRing" aria-hidden="true" hidden></div>
+            <div id="stashZone" hidden>
+              <span>Store in Inventory</span>
+            </div>
             <div id="brushStrip" hidden></div>
             <div id="delta" hidden role="status"></div>
             <div id="belt" role="toolbar" aria-label="Hive tools"></div>
             <div
               id="canvas"
               tabIndex={-1}
-              aria-label="Hive. Arrow keys move, Enter selects, R to replace."
+              aria-label="Hive. Arrow keys move, Enter selects, Shift adds bees, Alt removes them."
             >
               <svg
                 id="board"
@@ -274,11 +278,14 @@ export function App() {
             </div>
           </div>
           <footer>
+            <div id="selectChips" hidden>
+              <button data-select="multi">Multi</button>
+              <button data-select="box">Box</button>
+              <button id="clearSelection">Clear</button>
+            </div>
             <span id="modeName"></span>
             <span role="status" id="status" aria-live="polite"></span>
-            <button id="planGo" hidden>
-              Review
-            </button>
+
             <button id="cancel" hidden>
               Cancel
             </button>

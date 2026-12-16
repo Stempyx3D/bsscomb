@@ -57,8 +57,8 @@ test("reset restores only A1–E1 and undo recovers edits and locks", async ({
       (c) => c + "1 Basic · Level 17 · Gifted · Ability rate +1%",
     ),
   );
-  await p.click(a);
-  await p.click('[data-cell="40"]');
+  await p.dragAndDrop(a, '[data-cell="40"]');
+  await p.click("#breakCombo");
   await p.click("[data-tool=l]");
   await p.click(b);
   const edited = await labels();
@@ -84,8 +84,7 @@ test("stable IDs follow identical bees when swapped and undone", async ({
     (await project(p)).traits.slice(45).map((v: { id: string }) => v.id);
   const old = await ids();
   expect(new Set(old).size).toBe(5);
-  await p.click(a);
-  await p.click(b);
+  await p.dragAndDrop(a, b);
   await saved(p);
   expect(await ids()).toEqual([old[1], old[0], ...old.slice(2)]);
   await p.click("#undo");

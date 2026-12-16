@@ -75,7 +75,7 @@ test("Catalog tabs, filters, favorites and details keep Brush and hive independe
   await p.click("[data-bee=V]");
   await expect(p.locator("#bee11")).toContainText("Bomber");
 });
-test("both catalog layouts drop onto empty cells with undo and no accidental replacement", async ({
+test("both catalog layouts drop onto empty cells and store displaced bees with one-step undo", async ({
   page: p,
 }) => {
   await open(p);
@@ -91,6 +91,10 @@ test("both catalog layouts drop onto empty cells with undo and no accidental rep
     await p.click("#grid");
   }
   await p.dragAndDrop("[data-bee=V]", cell(0));
+  await expect(p.locator(cell(0))).toHaveAccessibleName(/Bomber/);
+  await expect(p.locator("#stored .bees .arm")).toHaveAccessibleName(/Basic/);
+  await p.click("#undo");
+  await expect(p.locator("#stored .bees")).toHaveCount(0);
   await expect(p.locator(cell(0))).toHaveAccessibleName(/Basic/);
   await p.click("#undo");
   await expect(p.locator(cell(1))).toHaveAccessibleName(/Empty/);
