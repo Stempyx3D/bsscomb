@@ -104,8 +104,8 @@ export function mount(store, png) {
         .replaceAll('"', "&quot;");
   const colors = {
       Mythic: "#cfadff",
-      Event: "#b2ff73",
-      Legendary: "#91dbff",
+      Event: "#adff71",
+      Legendary: "#54fffe",
       Epic: "#ffcf51",
       Rare: "#f3f5ff",
       Common: "#ce8e51",
