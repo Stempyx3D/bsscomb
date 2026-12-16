@@ -838,7 +838,8 @@ footer button {
 .group.fold:hover {
   background: #222f41;
 }
-.grid#catalog {
+.grid#catalog,
+.grid#equipList {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
@@ -5185,18 +5186,18 @@ body[data-skin="Light"] .panelTitle .viewSwitch[aria-pressed] {
   max-height: 28%;
   overflow: auto;
 }
-:is(#catalog, #stored).grid {
+:is(#catalog, #stored, #equipList).grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-rows: max-content;
   gap: 7px;
   align-items: start;
 }
-:is(#catalog, #stored) .species {
+:is(#catalog, #stored, #equipList) .species {
   align-items: center;
   position: relative;
   min-width: 0;
 }
-:is(#catalog, #stored) .species .arm {
+:is(#catalog, #stored, #equipList) .species .arm {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -5204,20 +5205,20 @@ body[data-skin="Light"] .panelTitle .viewSwitch[aria-pressed] {
   cursor: grab;
   min-width: 0;
 }
-:is(#catalog, #stored) .arm:active {
+:is(#catalog, #stored, #equipList) .arm:active {
   cursor: grabbing;
 }
-:is(#catalog, #stored) .arm svg {
+:is(#catalog, #stored, #equipList) .arm svg {
   pointer-events: none;
 }
-:is(#catalog, #stored) .arm div {
+:is(#catalog, #stored, #equipList) .arm div {
   overflow-wrap: anywhere;
 }
-:is(#catalog, #stored) .arm span {
+:is(#catalog, #stored, #equipList) .arm span {
   margin-top: 3px;
   line-height: 1.35;
 }
-:is(#catalog, #stored).grid .species {
+:is(#catalog, #stored, #equipList).grid .species {
   aspect-ratio: 1;
   width: 100%;
   min-height: 0;
@@ -5225,7 +5226,7 @@ body[data-skin="Light"] .panelTitle .viewSwitch[aria-pressed] {
   padding: 0;
   display: block;
 }
-:is(#catalog, #stored).grid .arm {
+:is(#catalog, #stored, #equipList).grid .arm {
   width: 100%;
   height: 100%;
   padding: 0;
@@ -5233,15 +5234,15 @@ body[data-skin="Light"] .panelTitle .viewSwitch[aria-pressed] {
   justify-content: center;
   align-items: center;
 }
-:is(#catalog, #stored).grid .arm svg {
+:is(#catalog, #stored, #equipList).grid .arm svg {
   width: 69%;
   height: 69%;
   margin: 7% 0 0;
 }
-:is(#catalog, #stored).grid .arm div {
+:is(#catalog, #stored, #equipList).grid .arm div {
   display: none;
 }
-:is(#catalog, #stored).grid .species .star {
+:is(#catalog, #stored, #equipList).grid .species .star {
   position: absolute;
   top: 0;
   right: 0;
@@ -5254,14 +5255,14 @@ body[data-skin="Light"] .panelTitle .viewSwitch[aria-pressed] {
   font-size: 19px;
   text-shadow: 0 1px 3px #000;
 }
-#catalog .species .star[aria-pressed="true"] {
+:is(#catalog, #equipList) .species .star[aria-pressed="true"] {
   color: var(--gold);
   background: transparent;
 }
-:is(#catalog, #stored) .species:hover {
+:is(#catalog, #stored, #equipList) .species:hover {
   border-color: #899ab2;
 }
-:is(#catalog, #stored) .species:focus-within {
+:is(#catalog, #stored, #equipList) .species:focus-within {
   border-color: var(--gold);
 }
 .emptyPane {
@@ -5493,7 +5494,7 @@ body[data-skin="Light"]
     flex: 1 0 115px;
     min-height: 115px;
   }
-  #catalog.grid .species .star {
+  :is(#catalog, #equipList).grid .species .star {
     width: 34px;
     height: 34px;
   }
@@ -6319,4 +6320,60 @@ body[data-skin="Light"]
   #list.grid {
     grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
   }
+}
+
+#equipPane select {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+}
+#equipPane .sub {
+  padding-block: 5px;
+}
+#equipPane #equipList .species .arm {
+  cursor: pointer;
+}
+#equipList .star {
+  z-index: 1;
+}
+.gearSprite {
+  object-fit: contain;
+  pointer-events: none;
+  width: 43px;
+  aspect-ratio: 1;
+}
+#equipList.grid .gearSprite {
+  width: 69%;
+  height: 69%;
+  margin-top: 7%;
+}
+#stored.grid .gearSprite {
+  width: 43%;
+  height: 60%;
+}
+.profileHead .gearSprite {
+  width: 90%;
+  justify-self: center;
+}
+.gearStats {
+  margin-top: 12px;
+  font-size: 13px;
+}
+.gearStats b {
+  color: var(--gold);
+}
+.gearStats div {
+  padding: 6px 0;
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid var(--line);
+}
+.gearStats small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+  font-size: 12px;
+}
+
+.gearStats span {
+  font-weight: 600;
 }

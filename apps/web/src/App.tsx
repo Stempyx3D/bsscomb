@@ -112,9 +112,36 @@ export function App() {
             </div>
             <div className="results grid" id="catalog"></div>
           </div>
-          <div id="equipPane" className="emptyPane" hidden>
-            <h3>Beequips</h3>
-            <p>Beequips are coming in a later update.</p>
+          <div id="equipPane" className="catalogPane" hidden>
+            <div className="row searchRow">
+              <input
+                type="search"
+                id="gearQuery"
+                placeholder="Search Beequip, bee or stat"
+                aria-label="Search Beequips"
+              />
+            </div>
+            <div className="row">
+              <select id="gearCategory" aria-label="Beequip category">
+                <option value="">All Beequips</option>
+                <option>Favorites</option>
+                <option>Standard</option>
+                <option>Beesmas</option>
+              </select>
+              <select id="gearColor" aria-label="Beequip color">
+                <option value="">All colors</option>
+                <option value="Any">Unrestricted</option>
+                <option>Red</option>
+                <option>Blue</option>
+              </select>
+            </div>
+            <div className="sub">
+              <span id="gearCount" role="status"></span>
+              <button className="plain" id="gearReset">
+                Clear filters
+              </button>
+            </div>
+            <div className="results grid" id="equipList"></div>
           </div>
           <div className="catalogPane" id="comboPane" hidden>
             <div className="row comboTools">

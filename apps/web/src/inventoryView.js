@@ -1,3 +1,5 @@
+import { templateFor } from "./beequipTemplates";
+import { beequipIcons } from "./beequipIcons";
 import { storeChoices, deposit } from "./inventory";
 import { mutations } from "./rules";
 
@@ -37,7 +39,7 @@ export function inventoryView({
       ? svgFace(item.code)
       : item.members
         ? recipe(item).icon
-        : icon(gear);
+        : (beequipIcons.get(templateFor(item)?.id)?.html ?? icon(gear));
   const summary = (item) =>
     item.kind === "bees"
       ? [

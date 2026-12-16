@@ -1,3 +1,4 @@
+import { beequipCatalog } from "./beequipCatalog";
 import {
   deposit,
   storeChoices,
@@ -2776,8 +2777,9 @@ export function mount(store, png) {
           $(tab.dataset.category).hidden = tab !== button;
         }
         const combos = button.dataset.category === "comboPane";
-        $("grid").hidden = button.dataset.category === "equipPane";
-        const list = combos ? $("list") : $("catalog");
+        const gear = button.dataset.category === "equipPane";
+        const list = combos ? $("list") : gear ? $("equipList") : $("catalog");
+        if (gear) gearCatalog.render();
         $("grid").setAttribute("aria-controls", list.id);
         bindView($("grid"), list);
       };
@@ -3715,6 +3717,18 @@ export function mount(store, png) {
       hint.hidden = true;
     });
 
+    const gearCatalog = beequipCatalog({
+      $,
+      esc,
+      hint,
+      beeDetail,
+      dock,
+      openProfile,
+      closeBee,
+      closePicker,
+      closeStat,
+      storeAll,
+    });
     const stock = inventoryView({
       $,
       esc,
@@ -4268,6 +4282,7 @@ export function mount(store, png) {
         doc().redo = later.slice(-30).map(pack);
       }
       ws.favs = [...fav];
+      ws.gearFavorites = [...gearCatalog.favorites];
       ws.saved = [...saved];
       ws.prefs = prefs;
       ws.brush = brush;
@@ -6833,6 +6848,8 @@ Settings could not be saved|Не вдалося зберегти налашту�
         for (const snap of data.snaps) unpack(snap.state);
         ws = data;
         ws.favs.forEach((v) => fav.add(v));
+        if (Array.isArray(ws.gearFavorites))
+          gearCatalog.restore(ws.gearFavorites);
         ws.saved.forEach((i) => saved.add(i));
         Object.assign(prefs, ws.prefs);
         Object.assign(brush, ws.brush);
