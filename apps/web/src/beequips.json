@@ -1,0 +1,4120 @@
+[
+  {
+    "id": "bandage",
+    "name": "Bandage",
+    "category": "Standard",
+    "color": "Any",
+    "minLevel": 3,
+    "hiveLimit": 3,
+    "requirements": {
+      "bees": [],
+      "rarities": [],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Gather Amount",
+        "chance": "100%",
+        "base": "+3 – +6",
+        "range": "+3 – +16",
+        "wax": { "weight": "0.5", "increment": "+1", "limit": 10 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Energy%",
+        "chance": "100%",
+        "base": "+5% – +10%",
+        "range": "+5% – +20%",
+        "wax": { "weight": "0.5", "increment": "+1%", "limit": 10 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Bee Attack%",
+        "chance": "100%",
+        "base": "+1% – +3%",
+        "range": "+1% – +3%",
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Bee Attack",
+        "range": "0 – +1",
+        "wax": {
+          "weight": "0.01 – 0.1",
+          "power": 2,
+          "increment": "+1",
+          "limit": 1,
+          "causticOnly": true
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "xBee Attack",
+        "range": "x1 – x1.01",
+        "wax": {
+          "weight": "0.001 – 0.01",
+          "increment": "+0.01",
+          "limit": 1,
+          "causticOnly": true
+        }
+      }
+    ],
+    "generation": "standard"
+  },
+  {
+    "id": "elf-cap",
+    "name": "Elf Cap",
+    "category": "Beesmas",
+    "color": "Any",
+    "minLevel": 3,
+    "hiveLimit": 2,
+    "requirements": {
+      "bees": [],
+      "rarities": [],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Convert Amount",
+        "chance": "100%",
+        "base": "+25 – +50",
+        "range": "+25 – +110",
+        "wax": {
+          "weight": "1",
+          "increment": "+2 – +3",
+          "limit": 20,
+          "step": 1,
+          "bias": "3:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Convert Rate At Hive%",
+        "chance": "100%",
+        "base": "+10% – +20%",
+        "range": "+10% – +60%",
+        "wax": {
+          "weight": "1",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Convert Rate At Hive%",
+        "chance": "100%",
+        "base": "+1% – +3%",
+        "range": "+1% – +13%",
+        "wax": {
+          "weight": "0.1 – 0.2",
+          "increment": "+1% – +2%",
+          "limit": 5,
+          "step": 1,
+          "bias": "4:1"
+        },
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Honey At Hive%",
+        "range": "0% – +20%",
+        "wax": {
+          "weight": "0.01 – 0.1",
+          "increment": "+1% – +2%",
+          "limit": 10,
+          "step": 1,
+          "bias": "3:1"
+        }
+      }
+    ],
+    "generation": "legacy"
+  },
+  {
+    "id": "thimble",
+    "name": "Thimble",
+    "category": "Standard",
+    "color": "Any",
+    "minLevel": 3,
+    "hiveLimit": 3,
+    "requirements": {
+      "bees": [],
+      "rarities": [],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Convert Amount",
+        "chance": "100%",
+        "base": "+20 – +40",
+        "range": "+20 – +80",
+        "wax": {
+          "weight": "0.75",
+          "increment": "+1 – +2",
+          "limit": 20,
+          "step": 1,
+          "bias": "3:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Convert Amount%",
+        "chance": "100%",
+        "base": "+1% – +5%",
+        "range": "+1% – +10%",
+        "wax": { "weight": "0.5", "increment": "+1%", "limit": 5 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Convert Rate%",
+        "chance": "10% – 100%",
+        "base": "+1%",
+        "range": "0% – +10%",
+        "wax": { "weight": "0.1 – 0.25", "increment": "+1%", "limit": 9 },
+        "chancePower": 2
+      },
+      {
+        "scope": "hive",
+        "name": "xConvert Rate",
+        "range": "x1 – x1.01",
+        "wax": {
+          "weight": "0.001 – 0.01",
+          "increment": "+0.01",
+          "limit": 1,
+          "causticOnly": true
+        }
+      }
+    ],
+    "generation": "standard"
+  },
+  {
+    "id": "beesmas-top",
+    "name": "Beesmas Top",
+    "category": "Beesmas",
+    "color": "Any",
+    "minLevel": 4,
+    "hiveLimit": 3,
+    "requirements": {
+      "bees": [],
+      "rarities": ["Common", "Rare"],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Critical Chance%",
+        "chance": "100%",
+        "base": "+5% – +10%",
+        "range": "+5% – +20%",
+        "wax": { "weight": "0.3 – 1", "increment": "+1%", "limit": 10 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Ability Rate%",
+        "chance": "100%",
+        "base": "+5% – +10%",
+        "range": "+5% – +20%",
+        "wax": { "weight": "0.3 – 1", "increment": "+1%", "limit": 10 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "Energy%",
+        "chance": "100%",
+        "base": "-25% – -15%",
+        "range": "-25% – +135%",
+        "wax": {
+          "weight": "1",
+          "increment": "+5% – +10%",
+          "limit": 15,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Bee Attack",
+        "chance": "10%",
+        "base": "+1",
+        "range": "0 – +1",
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Critical Power%",
+        "chance": "100%",
+        "base": "+2% – +5%",
+        "range": "+2% – +15%",
+        "wax": { "weight": "0.01 – 0.1", "increment": "+1%", "limit": 10 },
+        "step": 1,
+        "bias": "linear"
+      }
+    ],
+    "generation": "legacy"
+  },
+  {
+    "id": "bottle-cap",
+    "name": "Bottle Cap",
+    "category": "Standard",
+    "color": "Any",
+    "minLevel": 4,
+    "hiveLimit": 3,
+    "requirements": {
+      "bees": [],
+      "rarities": ["Common", "Rare"],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Convert Amount",
+        "chance": "100%",
+        "base": "+10 – +20",
+        "range": "+10 – +95",
+        "wax": {
+          "weight": "0.5",
+          "increment": "+3 – +5",
+          "limit": 15,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Critical Chance%",
+        "chance": "100%",
+        "base": "+1% – +2%",
+        "range": "+1% – +12%",
+        "wax": {
+          "weight": "0.05 – 0.2",
+          "power": 1,
+          "increment": "+1% – +2%",
+          "limit": 5,
+          "step": 1,
+          "bias": "10:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Critical Power%",
+        "chance": "1%",
+        "base": "+5% – +10%",
+        "range": "0% – +60%",
+        "wax": {
+          "weight": "0.3",
+          "increment": "+2% – +5%",
+          "limit": 10,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "ability",
+        "name": "Buzz Bomb",
+        "wax": {
+          "weight": "0.001 – 0.01",
+          "power": 1.5,
+          "limit": 1,
+          "causticOnly": true
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Critical Power%",
+        "range": "0% – +15%",
+        "wax": {
+          "weight": "0.001 – 0.01",
+          "power": 1.5,
+          "increment": "+2% – +3%",
+          "limit": 5,
+          "step": 1,
+          "bias": "3:1"
+        }
+      }
+    ],
+    "generation": "standard"
+  },
+  {
+    "id": "sweatband",
+    "name": "Sweatband",
+    "category": "Standard",
+    "color": "Any",
+    "minLevel": 5,
+    "hiveLimit": 3,
+    "requirements": {
+      "bees": [],
+      "rarities": [],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Energy%",
+        "chance": "100%",
+        "base": "+15% – +20%",
+        "range": "+15% – +80%",
+        "wax": {
+          "weight": "0.5",
+          "increment": "+1% – +3%",
+          "limit": 20,
+          "bias": "linear"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Red Gather Amount%",
+        "chance": "40% – 60%",
+        "base": "+15% – +20%",
+        "range": "0% – +60%",
+        "wax": {
+          "weight": "0.15",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "bias": "linear"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+White Gather Amount%",
+        "chance": "40% – 60%",
+        "base": "+15% – +20%",
+        "range": "0% – +60%",
+        "wax": {
+          "weight": "0.15",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "bias": "linear"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Blue Gather Amount%",
+        "chance": "40% – 60%",
+        "base": "+15% – +20%",
+        "range": "0% – +60%",
+        "wax": {
+          "weight": "0.15",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "bias": "linear"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Red Pollen%",
+        "chance": "5% – 25%",
+        "base": "+1%",
+        "range": "0% – +2%",
+        "wax": {
+          "weight": "0.0002 – 0.01",
+          "power": 1.5,
+          "increment": "+1%",
+          "limit": 1
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+White Pollen%",
+        "chance": "5% – 25%",
+        "base": "+1%",
+        "range": "0% – +2%",
+        "wax": {
+          "weight": "0.0001 – 0.01",
+          "power": 1.5,
+          "increment": "+1%",
+          "limit": 1
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Blue Pollen%",
+        "chance": "5% – 25%",
+        "base": "+1%",
+        "range": "0% – +2%",
+        "wax": {
+          "weight": "0.0001 – 0.01",
+          "power": 1.5,
+          "increment": "+1%",
+          "limit": 1
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Max Bee Energy%",
+        "range": "0% – +5%",
+        "wax": { "weight": "0.0001 – 0.02", "increment": "+1%", "limit": 5 }
+      },
+      {
+        "scope": "hive",
+        "name": "+Pollen%",
+        "range": "0% – +1%",
+        "wax": {
+          "weight": "0.0001 – 0.001",
+          "power": 1.5,
+          "increment": "+1%",
+          "limit": 1,
+          "causticOnly": true
+        }
+      }
+    ],
+    "generation": "standard"
+  },
+  {
+    "id": "warm-scarf",
+    "name": "Warm Scarf",
+    "category": "Beesmas",
+    "color": "Any",
+    "minLevel": 5,
+    "hiveLimit": 3,
+    "requirements": {
+      "bees": [
+        "Basic Bee",
+        "Rad Bee",
+        "Exhausted Bee",
+        "Frosty Bee",
+        "Shy Bee"
+      ],
+      "rarities": [],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Convert Amount%",
+        "chance": "100%",
+        "base": "+25% – +35%",
+        "range": "+25% – +35%",
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Energy%",
+        "chance": "100%",
+        "base": "+25% – +35%",
+        "range": "+25% – +35%",
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Convert Amount%",
+        "range": "0% – +40%",
+        "wax": {
+          "weight": "1",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "step": 1,
+          "bias": "4:1"
+        }
+      },
+      {
+        "scope": "bee",
+        "name": "+Energy%",
+        "range": "0% – +40%",
+        "wax": {
+          "weight": "1",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "step": 1,
+          "bias": "4:1"
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Red Field Capacity%",
+        "chance": "100%",
+        "base": "+1% – +3%",
+        "range": "+1% – +13%",
+        "wax": { "weight": "0.02 – 0.1", "increment": "+1%", "limit": 10 },
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+White Field Capacity%",
+        "chance": "100%",
+        "base": "+1% – +3%",
+        "range": "+1% – +13%",
+        "wax": { "weight": "0.02 – 0.1", "increment": "+1%", "limit": 10 },
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Capacity%",
+        "range": "0% – +10%",
+        "wax": { "weight": "0.001 – 0.01", "increment": "+1%", "limit": 10 }
+      }
+    ],
+    "generation": "legacy"
+  },
+  {
+    "id": "electric-candle",
+    "name": "Electric Candle",
+    "category": "Beesmas",
+    "color": "Red",
+    "minLevel": 6,
+    "hiveLimit": 3,
+    "requirements": {
+      "bees": [],
+      "rarities": [],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Red Gather Amount%",
+        "chance": "100%",
+        "base": "+5% – +10%",
+        "range": "+5% – +50%",
+        "wax": {
+          "weight": "1",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "step": 1,
+          "bias": "3:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Flame Pollen%",
+        "chance": "100%",
+        "base": "+5% – +10%",
+        "range": "+5% – +50%",
+        "wax": {
+          "weight": "1",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "step": 1,
+          "bias": "3:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Gathering Flames Chance%",
+        "chance": "100%",
+        "base": "+1% – +5%",
+        "range": "+1% – +25%",
+        "wax": { "weight": "0.1 – 0.5", "increment": "+1%", "limit": 20 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Energy%",
+        "chance": "100%",
+        "base": "+5% – +10%",
+        "range": "+5% – +10%",
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Flame Pollen%",
+        "chance": "1% – 5%",
+        "base": "+1%",
+        "range": "0% – +11%",
+        "wax": { "weight": "0.01 – 0.05", "increment": "+1%", "limit": 10 },
+        "step": 1,
+        "bias": "linear"
+      }
+    ],
+    "generation": "legacy"
+  },
+  {
+    "id": "poinsettia",
+    "name": "Poinsettia",
+    "category": "Beesmas",
+    "color": "Any",
+    "minLevel": 6,
+    "hiveLimit": 2,
+    "requirements": {
+      "bees": [],
+      "rarities": [],
+      "gifted": false,
+      "mutation": null,
+      "ability": "Boost"
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Red Gather Amount%",
+        "chance": "100%",
+        "base": "+10% – +20%",
+        "range": "+10% – +60%",
+        "wax": {
+          "weight": "1",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "step": 1,
+          "bias": "3:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Gather Pollination Chance%",
+        "chance": "100%",
+        "base": "+10% – +20%",
+        "range": "+10% – +40%",
+        "wax": { "weight": "0.25 – 0.75", "increment": "+1%", "limit": 20 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Bee Gather Pollen%",
+        "chance": "20% – 50%",
+        "base": "+1%",
+        "range": "0% – +31%",
+        "wax": {
+          "weight": "0.1 – 0.35",
+          "increment": "+1% – +3%",
+          "limit": 10,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Red Pollen%",
+        "range": "0% – +25%",
+        "wax": {
+          "weight": "0.01 – 0.1",
+          "increment": "+2% – +5%",
+          "limit": 5,
+          "step": 1,
+          "bias": "linear"
+        }
+      }
+    ],
+    "generation": "legacy"
+  },
+  {
+    "id": "single-mitten",
+    "name": "Single Mitten",
+    "category": "Beesmas",
+    "color": "Any",
+    "minLevel": 6,
+    "hiveLimit": 3,
+    "requirements": {
+      "bees": [],
+      "rarities": ["Rare", "Epic", "Legendary"],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Gather Amount",
+        "chance": "100%",
+        "base": "+5 – +10",
+        "range": "+5 – +10",
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Bomb Pollen%",
+        "chance": "100%",
+        "base": "+10% – +15%",
+        "range": "+10% – +15%",
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Gather Amount",
+        "range": "0 – +40",
+        "wax": {
+          "weight": "1",
+          "increment": "+1 – +2",
+          "limit": 20,
+          "step": 1,
+          "bias": "5:1"
+        }
+      },
+      {
+        "scope": "bee",
+        "name": "+Bomb Pollen%",
+        "range": "0% – +60%",
+        "wax": {
+          "weight": "1",
+          "increment": "+1% – +3%",
+          "limit": 20,
+          "step": 1,
+          "bias": "5:1"
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Capacity",
+        "chance": "100%",
+        "base": "+7,500 – +10,000",
+        "range": "+7,500 – +15,000",
+        "wax": {
+          "weight": "0.25 – 1",
+          "increment": "+100 – +500",
+          "limit": 10,
+          "step": 50,
+          "bias": "3:1"
+        },
+        "step": 500,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Red Pollen%",
+        "range": "0% – +9%",
+        "wax": {
+          "weight": "0.01 – 0.1",
+          "increment": "+1% – +3%",
+          "limit": 3,
+          "step": 1,
+          "bias": "3:1"
+        }
+      }
+    ],
+    "generation": "legacy"
+  },
+  {
+    "id": "thumbtack",
+    "name": "Thumbtack",
+    "category": "Standard",
+    "color": "Red",
+    "minLevel": 6,
+    "hiveLimit": 2,
+    "requirements": {
+      "bees": [],
+      "rarities": [],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Gather Amount",
+        "chance": "100%",
+        "base": "+1 – +3",
+        "range": "+1 – +33",
+        "wax": {
+          "weight": "0.2",
+          "increment": "+1 – +2",
+          "limit": 15,
+          "step": 1,
+          "bias": "4:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Critical Power%",
+        "chance": "100%",
+        "base": "+5% – +10%",
+        "range": "+5% – +40%",
+        "wax": {
+          "weight": "0.4",
+          "increment": "+1% – +2%",
+          "limit": 15,
+          "step": 1,
+          "bias": "5:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Bee Attack%",
+        "chance": "100%",
+        "base": "+2% – +5%",
+        "range": "+2% – +35%",
+        "wax": {
+          "weight": "0.4",
+          "increment": "+1% – +2%",
+          "limit": 15,
+          "step": 1,
+          "bias": "5:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Bee Attack",
+        "chance": "0.2% – 10%",
+        "base": "+1",
+        "range": "0 – +2",
+        "wax": {
+          "weight": "0.001 – 0.01",
+          "power": 2,
+          "increment": "+1",
+          "limit": 1
+        },
+        "chancePower": 3
+      },
+      {
+        "scope": "hive",
+        "name": "+Red Bee Attack%",
+        "chance": "1% – 10%",
+        "base": "+1% – +3%",
+        "range": "0% – +6%",
+        "wax": {
+          "weight": "0.0004 – 0.01",
+          "power": 2,
+          "increment": "+1%",
+          "limit": 3
+        },
+        "chancePower": 2,
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Bee Attack%",
+        "range": "0% – +3%",
+        "wax": {
+          "weight": "0.0004 – 0.01",
+          "power": 2,
+          "increment": "+1%",
+          "limit": 3,
+          "causticOnly": true
+        }
+      }
+    ],
+    "generation": "standard"
+  },
+  {
+    "id": "paperclip",
+    "name": "Paperclip",
+    "category": "Standard",
+    "color": "Any",
+    "minLevel": 7,
+    "hiveLimit": 2,
+    "requirements": {
+      "bees": [],
+      "rarities": ["Rare", "Epic"],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Ability Rate%",
+        "chance": "100%",
+        "base": "+1% – +3%",
+        "range": "+1% – +6%",
+        "wax": { "weight": "0.01 – 0.1", "increment": "+1%", "limit": 3 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Ability Pollen%",
+        "chance": "100%",
+        "base": "+5% – +15%",
+        "range": "+5% – +55%",
+        "wax": {
+          "weight": "0.05 – 0.25",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "bias": "linear"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Convert Rate At Hive%",
+        "range": "0% – +60%",
+        "wax": {
+          "weight": "1",
+          "increment": "+2% – +3%",
+          "limit": 20,
+          "bias": "linear"
+        }
+      },
+      {
+        "scope": "ability",
+        "name": "Token Link",
+        "wax": {
+          "weight": "0.00066666666666667 – 0.0066666666666667",
+          "limit": 1,
+          "causticOnly": true
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Ability Token Lifespan%",
+        "chance": "100%",
+        "base": "+1% – +3%",
+        "range": "+1% – +9%",
+        "wax": {
+          "weight": "0.002 – 0.01",
+          "power": 1.5,
+          "increment": "+1% – +2%",
+          "limit": 3,
+          "step": 1,
+          "bias": "3:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Bee Ability Pollen%",
+        "range": "0% – +3%",
+        "wax": { "weight": "0.004 – 0.02", "increment": "+1%", "limit": 3 }
+      }
+    ],
+    "generation": "standard"
+  },
+  {
+    "id": "peppermint-antennas",
+    "name": "Peppermint Antennas",
+    "category": "Beesmas",
+    "color": "Any",
+    "minLevel": 7,
+    "hiveLimit": 3,
+    "requirements": {
+      "bees": [],
+      "rarities": [],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Convert Amount%",
+        "chance": "100%",
+        "base": "+2% – +4%",
+        "range": "+2% – +44%",
+        "wax": {
+          "weight": "1",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "step": 1,
+          "bias": "4:1"
+        },
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Gather Amount%",
+        "chance": "100%",
+        "base": "+2% – +4%",
+        "range": "+2% – +44%",
+        "wax": {
+          "weight": "1",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "step": 1,
+          "bias": "4:1"
+        },
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Movespeed%",
+        "chance": "100%",
+        "base": "+1%",
+        "range": "+1% – +1%"
+      },
+      {
+        "scope": "bee",
+        "name": "+Ability Pollen%",
+        "chance": "20% – 60%",
+        "base": "+1%",
+        "range": "0% – +6%",
+        "wax": { "weight": "0.01 – 0.1", "increment": "+1%", "limit": 5 }
+      },
+      {
+        "scope": "bee",
+        "name": "+Ability Rate%",
+        "chance": "20% – 60%",
+        "base": "+1%",
+        "range": "0% – +6%",
+        "wax": { "weight": "0.01 – 0.1", "increment": "+1%", "limit": 5 }
+      },
+      {
+        "scope": "hive",
+        "name": "+Bee Ability Rate%",
+        "range": "0% – +1%",
+        "wax": { "weight": "0.001 – 0.01", "increment": "+1%", "limit": 1 }
+      }
+    ],
+    "generation": "legacy"
+  },
+  {
+    "id": "smiley-sticker",
+    "name": "Smiley Sticker",
+    "category": "Standard",
+    "color": "Any",
+    "minLevel": 7,
+    "hiveLimit": 2,
+    "requirements": {
+      "bees": [],
+      "rarities": [],
+      "gifted": true,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Energy%",
+        "chance": "100%",
+        "base": "+15% – +25%",
+        "range": "+15% – +85%",
+        "wax": {
+          "weight": "0.33",
+          "increment": "+1% – +3%",
+          "limit": 20,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Bomb Pollen%",
+        "chance": "100%",
+        "base": "+10% – +20%",
+        "range": "+10% – +60%",
+        "wax": {
+          "weight": "0.33",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Mark Duration%",
+        "chance": "100%",
+        "base": "+5% – +10%",
+        "range": "+5% – +30%",
+        "wax": { "weight": "0.33", "increment": "+1%", "limit": 20 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "ability",
+        "name": "Blue Bomb",
+        "wax": {
+          "weight": "0.0002 – 0.002",
+          "power": 0.5,
+          "limit": 1,
+          "causticOnly": true
+        }
+      },
+      {
+        "scope": "ability",
+        "name": "Honey Mark",
+        "wax": {
+          "weight": "0.0002 – 0.002",
+          "power": 0.5,
+          "limit": 1,
+          "causticOnly": true
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Mark Duration%",
+        "chance": "2.5% – 10%",
+        "base": "+1%",
+        "range": "0% – +2%",
+        "wax": {
+          "weight": "0.001 – 0.01",
+          "power": 1.5,
+          "increment": "+1%",
+          "limit": 1
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Max Bee Energy%",
+        "range": "0% – +3%",
+        "wax": { "weight": "0.01 – 0.05", "increment": "+1%", "limit": 3 }
+      }
+    ],
+    "generation": "standard"
+  },
+  {
+    "id": "snowglobe",
+    "name": "Snowglobe",
+    "category": "Beesmas",
+    "color": "Any",
+    "minLevel": 7,
+    "hiveLimit": 2,
+    "requirements": {
+      "bees": [
+        "Basic Bee",
+        "Bumble Bee",
+        "Cool Bee",
+        "Bucko Bee",
+        "Frosty Bee",
+        "Windy Bee"
+      ],
+      "rarities": [],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Bomb Pollen%",
+        "chance": "100%",
+        "base": "+30% – +50%",
+        "range": "+30% – +90%",
+        "wax": {
+          "weight": "1",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "step": 1,
+          "bias": "linear"
+        },
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Ability Rate%",
+        "range": "0% – +1%",
+        "wax": { "weight": "0.01 – 0.1", "increment": "+1%", "limit": 1 }
+      },
+      { "scope": "ability", "name": "Snowglobe Shake", "chance": "100%" },
+      {
+        "scope": "hive",
+        "name": "+Bomb Pollen%",
+        "range": "0% – +5%",
+        "wax": { "weight": "0.01 – 0.1", "increment": "+1%", "limit": 5 }
+      }
+    ],
+    "generation": "legacy"
+  },
+  {
+    "id": "toy-drum",
+    "name": "Toy Drum",
+    "category": "Beesmas",
+    "color": "Any",
+    "minLevel": 7,
+    "hiveLimit": 2,
+    "requirements": {
+      "bees": ["Brave Bee", "Demo Bee", "Bucko Bee", "Riley Bee"],
+      "rarities": [],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Gather Amount",
+        "chance": "100%",
+        "base": "+10 – +20",
+        "range": "+10 – +60",
+        "wax": {
+          "weight": "1",
+          "increment": "+1 – +2",
+          "limit": 20,
+          "step": 1,
+          "bias": "4:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Bee Attack%",
+        "chance": "100%",
+        "base": "+1% – +5%",
+        "range": "+1% – +25%",
+        "wax": {
+          "weight": "0.5 – 0.75",
+          "increment": "+1% – +2%",
+          "limit": 10,
+          "step": 1,
+          "bias": "4:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "-Energy%",
+        "chance": "100%",
+        "base": "-20% – -10%",
+        "range": "-20% – -10%",
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Critical Chance%",
+        "chance": "5% – 90%",
+        "base": "+1%",
+        "range": "0% – +1%",
+        "bias": "linear"
+      },
+      { "scope": "ability", "name": "Haste", "chance": "100%" },
+      {
+        "scope": "hive",
+        "name": "+Bee Ability Pollen%",
+        "range": "0% – +10%",
+        "wax": {
+          "weight": "0.01 – 0.1",
+          "increment": "+1% – +2%",
+          "limit": 5,
+          "step": 1,
+          "bias": "4:1"
+        }
+      }
+    ],
+    "generation": "legacy"
+  },
+  {
+    "id": "bubble-light",
+    "name": "Bubble Light",
+    "category": "Beesmas",
+    "color": "Any",
+    "minLevel": 8,
+    "hiveLimit": 3,
+    "requirements": {
+      "bees": [],
+      "rarities": [],
+      "gifted": false,
+      "mutation": "Energy",
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Convert Amount",
+        "chance": "100%",
+        "base": "+30 – +50",
+        "range": "+30 – +170",
+        "wax": {
+          "weight": "1",
+          "increment": "+2 – +6",
+          "limit": 20,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Movespeed",
+        "chance": "100%",
+        "base": "+3 – +5",
+        "range": "+3 – +10",
+        "wax": { "weight": "0.05 – 0.1", "increment": "+1", "limit": 5 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Bubble Pollen%",
+        "chance": "100%",
+        "base": "+15% – +30%",
+        "range": "+15% – +60%",
+        "wax": {
+          "weight": "0.1 – 0.25",
+          "increment": "+1% – +3%",
+          "limit": 10,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Mark Duration%",
+        "chance": "100%",
+        "base": "+5% – +15%",
+        "range": "+5% – +25%",
+        "wax": { "weight": "0.1 – 0.25", "increment": "+1%", "limit": 10 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Bubble Pollen%",
+        "chance": "1% – 10%",
+        "base": "+1%",
+        "range": "0% – +11%",
+        "wax": { "weight": "0.01 – 0.1", "increment": "+1%", "limit": 10 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Bee Movespeed%",
+        "range": "0% – +1%",
+        "wax": { "weight": "0.001 – 0.01", "increment": "+1%", "limit": 1 }
+      }
+    ],
+    "generation": "legacy"
+  },
+  {
+    "id": "camo-bandana",
+    "name": "Camo Bandana",
+    "category": "Standard",
+    "color": "Any",
+    "minLevel": 8,
+    "hiveLimit": 3,
+    "requirements": {
+      "bees": [],
+      "rarities": [],
+      "gifted": false,
+      "mutation": null,
+      "ability": "Bomb"
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Gather Amount%",
+        "chance": "100%",
+        "base": "+10% – +15%",
+        "range": "+10% – +95%",
+        "wax": {
+          "weight": "0.33",
+          "increment": "+2% – +4%",
+          "limit": 20,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Buzz Bomb Pollen%",
+        "chance": "100%",
+        "base": "+15% – +25%",
+        "range": "+15% – +105%",
+        "wax": {
+          "weight": "0.33",
+          "increment": "+2% – +4%",
+          "limit": 20,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Bee Attack",
+        "chance": "5% – 50%",
+        "base": "+1",
+        "range": "0 – +1",
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Critical Power%",
+        "range": "0% – +80%",
+        "wax": {
+          "weight": "0.33",
+          "increment": "+2% – +4%",
+          "limit": 20,
+          "step": 1,
+          "bias": "2:1"
+        }
+      },
+      {
+        "scope": "bee",
+        "name": "+Super-Crit Power%",
+        "range": "0% – +300%",
+        "wax": {
+          "weight": "0.33",
+          "increment": "+10% – +15%",
+          "limit": 20,
+          "causticOnly": true,
+          "step": 1,
+          "bias": "2:1"
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Buzz Bomb Pollen%",
+        "chance": "100%",
+        "base": "+2% – +5%",
+        "range": "+2% – +15%",
+        "wax": {
+          "weight": "0.05 – 0.33",
+          "power": 1.5,
+          "increment": "+1% – +2%",
+          "limit": 5,
+          "step": 1,
+          "bias": "linear"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Pumpkin Patch Capacity%",
+        "chance": "10% – 25%",
+        "base": "+4% – +8%",
+        "range": "0% – +13%",
+        "wax": { "weight": "0.05 – 0.1", "increment": "+1%", "limit": 5 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Coconut Field Capacity%",
+        "chance": "10% – 25%",
+        "base": "+4% – +8%",
+        "range": "0% – +13%",
+        "wax": { "weight": "0.05 – 0.1", "increment": "+1%", "limit": 5 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Super-Crit Power%",
+        "range": "0% – +5%",
+        "wax": {
+          "weight": "0.05 – 0.1",
+          "increment": "+1%",
+          "limit": 5,
+          "causticOnly": true
+        }
+      }
+    ],
+    "generation": "standard"
+  },
+  {
+    "id": "paper-angel",
+    "name": "Paper Angel",
+    "category": "Beesmas",
+    "color": "Any",
+    "minLevel": 8,
+    "hiveLimit": 2,
+    "requirements": {
+      "bees": ["Bomber Bee", "Rascal Bee", "Shy Bee", "Photon Bee"],
+      "rarities": [],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+White Gather Amount%",
+        "chance": "100%",
+        "base": "+10% – +20%",
+        "range": "+10% – +60%",
+        "wax": {
+          "weight": "1",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "step": 1,
+          "bias": "4:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Ability Pollen%",
+        "chance": "100%",
+        "base": "+1% – +3%",
+        "range": "+1% – +23%",
+        "wax": { "weight": "0.05 – 0.2", "increment": "+1%", "limit": 20 },
+        "step": 1,
+        "bias": "linear"
+      },
+      { "scope": "ability", "name": "Token Link", "chance": "100%" },
+      {
+        "scope": "hive",
+        "name": "+Ability Token Lifespan%",
+        "range": "0% – +5%",
+        "wax": { "weight": "0.01 – 0.05", "increment": "+1%", "limit": 5 }
+      },
+      {
+        "scope": "hive",
+        "name": "+Bee Ability Pollen%",
+        "range": "0% – +3%",
+        "wax": { "weight": "0.005 – 0.05", "increment": "+1%", "limit": 3 }
+      }
+    ],
+    "generation": "legacy"
+  },
+  {
+    "id": "reindeer-antlers",
+    "name": "Reindeer Antlers",
+    "category": "Beesmas",
+    "color": "Any",
+    "minLevel": 8,
+    "hiveLimit": 1,
+    "requirements": {
+      "bees": ["Puppy Bee"],
+      "rarities": [],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Convert Amount%",
+        "chance": "100%",
+        "base": "+10% – +15%",
+        "range": "+10% – +95%",
+        "wax": {
+          "weight": "1",
+          "increment": "+2% – +4%",
+          "limit": 20,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Ability Pollen%",
+        "chance": "100%",
+        "base": "+10% – +15%",
+        "range": "+10% – +95%",
+        "wax": {
+          "weight": "1",
+          "increment": "+2% – +4%",
+          "limit": 20,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      { "scope": "ability", "name": "Focus", "chance": "100%" },
+      { "scope": "ability", "name": "Reindeer Fetch", "chance": "100%" },
+      {
+        "scope": "ability",
+        "name": "Baby Love",
+        "wax": {
+          "weight": "0.00016666666666667 – 0.0005",
+          "limit": 1,
+          "causticOnly": true
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Capacity%",
+        "range": "0% – +20%",
+        "wax": {
+          "weight": "0.05 – 0.1",
+          "increment": "+1% – +2%",
+          "limit": 10,
+          "step": 1,
+          "bias": "2:1"
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Bond From Treats%",
+        "range": "0% – +3%",
+        "wax": { "weight": "0.0001 – 0.0005", "increment": "+1%", "limit": 3 }
+      }
+    ],
+    "generation": "legacy"
+  },
+  {
+    "id": "whistle",
+    "name": "Whistle",
+    "category": "Standard",
+    "color": "Any",
+    "minLevel": 8,
+    "hiveLimit": 1,
+    "requirements": {
+      "bees": [
+        "Brave Bee",
+        "Commander Bee",
+        "Rascal Bee",
+        "Demo Bee",
+        "Cool Bee",
+        "Rage Bee"
+      ],
+      "rarities": [],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Movespeed%",
+        "chance": "100%",
+        "base": "+5% – +10%",
+        "range": "+5% – +40%",
+        "wax": {
+          "weight": "0.33",
+          "increment": "+1% – +2%",
+          "limit": 15,
+          "bias": "linear"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Critical Power%",
+        "chance": "100%",
+        "base": "+15% – +25%",
+        "range": "+15% – +85%",
+        "wax": {
+          "weight": "0.66",
+          "increment": "+2% – +3%",
+          "limit": 20,
+          "step": 1,
+          "bias": "linear"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "-Energy%",
+        "chance": "100%",
+        "base": "-55% – -45%",
+        "range": "-55% – -45%",
+        "step": 1,
+        "bias": "linear"
+      },
+      { "scope": "ability", "name": "Haste", "chance": "100%" },
+      {
+        "scope": "ability",
+        "name": "Melody",
+        "wax": {
+          "weight": "0.0001 – 0.001",
+          "power": 2,
+          "limit": 1,
+          "causticOnly": true
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "xPlayer Movespeed",
+        "range": "x1 – x1.01",
+        "wax": { "weight": "0.001 – 0.004", "increment": "+0.01", "limit": 1 }
+      },
+      {
+        "scope": "hive",
+        "name": "+Bee Movespeed%",
+        "range": "0% – +1%",
+        "wax": {
+          "weight": "0.002 – 0.01",
+          "increment": "+1%",
+          "limit": 1,
+          "causticOnly": true
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Super-Crit Power%",
+        "range": "0% – +20%",
+        "wax": {
+          "weight": "0.01 – 0.1",
+          "increment": "+1% – +2%",
+          "limit": 10,
+          "causticOnly": true,
+          "step": 1,
+          "bias": "linear"
+        }
+      }
+    ],
+    "generation": "standard"
+  },
+  {
+    "id": "bead-lizard",
+    "name": "Bead Lizard",
+    "category": "Standard",
+    "color": "Any",
+    "minLevel": 9,
+    "hiveLimit": 1,
+    "requirements": {
+      "bees": [],
+      "rarities": ["Common", "Rare"],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Convert Amount%",
+        "chance": "100%",
+        "base": "+20% – +30%",
+        "range": "+20% – +110%",
+        "wax": {
+          "weight": "0.33",
+          "increment": "+2% – +4%",
+          "limit": 20,
+          "bias": "3:1"
+        },
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Gathering Flames Chance%",
+        "chance": "100%",
+        "base": "+8% – +12%",
+        "range": "+8% – +52%",
+        "wax": {
+          "weight": "0.33",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "bias": "3:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Gathering Bubbles Chance%",
+        "chance": "100%",
+        "base": "+8% – +12%",
+        "range": "+8% – +52%",
+        "wax": {
+          "weight": "0.33",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "bias": "3:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "ability",
+        "name": "Token Link",
+        "wax": { "weight": "0.05 – 0.33", "limit": 1, "causticOnly": true }
+      },
+      {
+        "scope": "hive",
+        "name": "+Bubble Pollen%",
+        "range": "0% – +10%",
+        "wax": { "weight": "0.01 – 0.1", "increment": "+1%", "limit": 10 }
+      },
+      {
+        "scope": "hive",
+        "name": "+Flame Pollen%",
+        "range": "0% – +10%",
+        "wax": { "weight": "0.01 – 0.1", "increment": "+1%", "limit": 10 }
+      },
+      {
+        "scope": "hive",
+        "name": "+Bee Ability Pollen%",
+        "range": "0% – +5%",
+        "wax": {
+          "weight": "0.001 – 0.05",
+          "power": 1.5,
+          "increment": "+1%",
+          "limit": 5,
+          "causticOnly": true
+        }
+      }
+    ],
+    "generation": "standard"
+  },
+  {
+    "id": "kazoo",
+    "name": "Kazoo",
+    "category": "Standard",
+    "color": "Any",
+    "minLevel": 9,
+    "hiveLimit": 1,
+    "requirements": {
+      "bees": [
+        "Brave Bee",
+        "Bumble Bee",
+        "Bubble Bee",
+        "Riley Bee",
+        "Shocked Bee",
+        "Buoyant Bee"
+      ],
+      "rarities": [],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Convert Amount%",
+        "chance": "100%",
+        "base": "+20% – +30%",
+        "range": "+20% – +90%",
+        "wax": {
+          "weight": "0.5",
+          "increment": "+1% – +3%",
+          "limit": 20,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Critical Power%",
+        "chance": "100%",
+        "base": "+20% – +30%",
+        "range": "+20% – +90%",
+        "wax": {
+          "weight": "0.5",
+          "increment": "+1% – +3%",
+          "limit": 20,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "-Energy%",
+        "chance": "100%",
+        "base": "-55% – -45%",
+        "range": "-55% – -45%",
+        "step": 1,
+        "bias": "linear"
+      },
+      { "scope": "ability", "name": "Melody", "chance": "100%" },
+      {
+        "scope": "hive",
+        "name": "+Critical Power%",
+        "chance": "5% – 25%",
+        "base": "+2% – +5%",
+        "range": "0% – +10%",
+        "wax": {
+          "weight": "0.01 – 0.05",
+          "power": 1.5,
+          "increment": "+1%",
+          "limit": 5
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Super-Crit Power%",
+        "range": "0% – +5%",
+        "wax": {
+          "weight": "0.02 – 0.08",
+          "power": 1.5,
+          "increment": "+1%",
+          "limit": 5,
+          "causticOnly": true
+        }
+      }
+    ],
+    "generation": "standard"
+  },
+  {
+    "id": "pinecone",
+    "name": "Pinecone",
+    "category": "Beesmas",
+    "color": "Any",
+    "minLevel": 9,
+    "hiveLimit": 2,
+    "requirements": {
+      "bees": [
+        "Bumble Bee",
+        "Stubborn Bee",
+        "Bucko Bee",
+        "Frosty Bee",
+        "Carpenter Bee",
+        "Bear Bee"
+      ],
+      "rarities": [],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Convert Amount%",
+        "chance": "100%",
+        "base": "+20% – +30%",
+        "range": "+20% – +70%",
+        "wax": {
+          "weight": "1",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "step": 1,
+          "bias": "linear"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Ability Rate%",
+        "chance": "10% – 25%",
+        "base": "+1%",
+        "range": "0% – +2%",
+        "wax": { "weight": "0.01 – 0.1", "increment": "+1%", "limit": 1 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Pine Tree Forest Capacity%",
+        "chance": "100%",
+        "base": "+8% – +15%",
+        "range": "+8% – +25%",
+        "wax": { "weight": "0.05 – 0.2", "increment": "+1%", "limit": 10 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Pine Tree Forest Pollen%",
+        "chance": "100%",
+        "base": "+5% – +10%",
+        "range": "+5% – +20%",
+        "wax": { "weight": "0.03 – 0.1", "increment": "+1%", "limit": 10 },
+        "step": 1,
+        "bias": "linear"
+      }
+    ],
+    "generation": "legacy"
+  },
+  {
+    "id": "toy-horn",
+    "name": "Toy Horn",
+    "category": "Beesmas",
+    "color": "Any",
+    "minLevel": 9,
+    "hiveLimit": 2,
+    "requirements": {
+      "bees": [
+        "Brave Bee",
+        "Rage Bee",
+        "Lion Bee",
+        "Cobalt Bee",
+        "Crimson Bee"
+      ],
+      "rarities": [],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Convert Amount",
+        "chance": "100%",
+        "base": "+30 – +60",
+        "range": "+30 – +180",
+        "wax": {
+          "weight": "1",
+          "increment": "+3 – +6",
+          "limit": 20,
+          "step": 1,
+          "bias": "3:1"
+        },
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Ability Pollen%",
+        "chance": "100%",
+        "base": "+1% – +5%",
+        "range": "+1% – +25%",
+        "wax": { "weight": "0.05 – 0.25", "increment": "+1%", "limit": 20 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "-Energy%",
+        "chance": "100%",
+        "base": "-20% – -10%",
+        "range": "-20% – -10%",
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Ability Rate%",
+        "chance": "5% – 90%",
+        "base": "+1%",
+        "range": "0% – +4%",
+        "wax": { "weight": "0.01 – 0.1", "increment": "+1%", "limit": 3 },
+        "bias": "linear"
+      },
+      { "scope": "ability", "name": "Melody", "chance": "100%" },
+      {
+        "scope": "hive",
+        "name": "+Convert Rate%",
+        "range": "0% – +20%",
+        "wax": { "weight": "0.05 – 0.1", "increment": "+1%", "limit": 20 }
+      },
+      {
+        "scope": "hive",
+        "name": "+Bee Ability Pollen%",
+        "range": "0% – +5%",
+        "wax": { "weight": "0.02 – 0.05", "increment": "+1%", "limit": 5 }
+      }
+    ],
+    "generation": "legacy"
+  },
+  {
+    "id": "bang-snap",
+    "name": "Bang Snap",
+    "category": "Standard",
+    "color": "Any",
+    "minLevel": 10,
+    "hiveLimit": 1,
+    "requirements": {
+      "bees": [],
+      "rarities": ["Common", "Rare", "Epic"],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Bomb Pollen%",
+        "chance": "100%",
+        "base": "+10% – +15%",
+        "range": "+10% – +95%",
+        "wax": {
+          "weight": "0.5",
+          "increment": "+2% – +4%",
+          "limit": 20,
+          "step": 1,
+          "bias": "linear"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Critical Chance%",
+        "chance": "100%",
+        "base": "+1% – +3%",
+        "range": "+1% – +23%",
+        "wax": {
+          "weight": "0.5",
+          "increment": "+1% – +2%",
+          "limit": 10,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      { "scope": "ability", "name": "Bomb", "chance": "100%" },
+      {
+        "scope": "ability",
+        "name": "Bomb+",
+        "wax": {
+          "weight": "0.001 – 0.01",
+          "power": 0.5,
+          "limit": 1,
+          "causticOnly": true
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Bomb Pollen%",
+        "range": "0% – +10%",
+        "wax": {
+          "weight": "0.005 – 0.05",
+          "power": 1.5,
+          "increment": "+1% – +2%",
+          "limit": 5,
+          "step": 1,
+          "bias": "3:1"
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Instant Bomb Conversion%",
+        "range": "0% – +1%",
+        "wax": {
+          "weight": "0.01 – 0.05",
+          "power": 1.5,
+          "increment": "+1%",
+          "limit": 1,
+          "causticOnly": true
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Instant Buzz Bomb Conversion%",
+        "range": "0% – +1%",
+        "wax": {
+          "weight": "0.01 – 0.1",
+          "power": 1.5,
+          "increment": "+1%",
+          "limit": 1,
+          "causticOnly": true
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Instant Blue Bomb Conversion%",
+        "range": "0% – +1%",
+        "wax": {
+          "weight": "0.01 – 0.1",
+          "power": 1.5,
+          "increment": "+1%",
+          "limit": 1,
+          "causticOnly": true
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Instant Red Bomb Conversion%",
+        "range": "0% – +1%",
+        "wax": {
+          "weight": "0.01 – 0.1",
+          "power": 1.5,
+          "increment": "+1%",
+          "limit": 1,
+          "causticOnly": true
+        }
+      }
+    ],
+    "generation": "standard"
+  },
+  {
+    "id": "beesmas-tree-hat",
+    "name": "Beesmas Tree Hat",
+    "category": "Beesmas",
+    "color": "Any",
+    "minLevel": 10,
+    "hiveLimit": 3,
+    "requirements": {
+      "bees": [],
+      "rarities": [],
+      "gifted": false,
+      "mutation": "Any",
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Convert Amount%",
+        "chance": "100%",
+        "base": "+10% – +20%",
+        "range": "+10% – +60%",
+        "wax": {
+          "weight": "1",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "step": 1,
+          "bias": "3:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Critical Chance%",
+        "chance": "100%",
+        "base": "+2% – +5%",
+        "range": "+2% – +10%",
+        "wax": { "weight": "0.2 – 0.5", "increment": "+1%", "limit": 5 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Ability Pollen%",
+        "chance": "100%",
+        "base": "+2% – +5%",
+        "range": "+2% – +10%",
+        "wax": { "weight": "0.2 – 0.5", "increment": "+1%", "limit": 5 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Ability Rate%",
+        "chance": "5% – 50%",
+        "base": "+1%",
+        "range": "0% – +2%",
+        "wax": { "weight": "0.01 – 0.1", "increment": "+1%", "limit": 1 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Capacity",
+        "chance": "100%",
+        "base": "+10,000 – +25,000",
+        "range": "+10,000 – +35,000",
+        "wax": {
+          "weight": "0.05 – 0.1",
+          "increment": "+250 – +1,000",
+          "limit": 10,
+          "step": 250,
+          "bias": "2:1"
+        },
+        "step": 5000,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Convert Rate At Hive%",
+        "chance": "100%",
+        "base": "+3% – +5%",
+        "range": "+3% – +15%",
+        "wax": { "weight": "0.05 – 0.1", "increment": "+1%", "limit": 10 },
+        "bias": "linear"
+      }
+    ],
+    "generation": "legacy"
+  },
+  {
+    "id": "festive-wreath",
+    "name": "Festive Wreath",
+    "category": "Beesmas",
+    "color": "Red",
+    "minLevel": 10,
+    "hiveLimit": 1,
+    "requirements": {
+      "bees": ["Festive Bee"],
+      "rarities": [],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Gather Amount",
+        "chance": "100%",
+        "base": "+5 – +15",
+        "range": "+5 – +55",
+        "wax": {
+          "weight": "1",
+          "increment": "+1 – +2",
+          "limit": 20,
+          "step": 1,
+          "bias": "3:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Convert Amount",
+        "chance": "100%",
+        "base": "+15 – +30",
+        "range": "+15 – +110",
+        "wax": {
+          "weight": "1",
+          "increment": "+2 – +4",
+          "limit": 20,
+          "step": 1,
+          "bias": "3:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Red Bomb Pollen%",
+        "chance": "100%",
+        "base": "+20% – +40%",
+        "range": "+20% – +40%",
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Mark Duration%",
+        "chance": "100%",
+        "base": "+2% – +8%",
+        "range": "+2% – +13%",
+        "wax": { "weight": "0.01 – 0.1", "increment": "+1%", "limit": 5 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Ability Rate%",
+        "chance": "10%",
+        "base": "+1%",
+        "range": "0% – +1%",
+        "step": 1,
+        "bias": "linear"
+      },
+      { "scope": "ability", "name": "Festive Mark", "chance": "100%" },
+      {
+        "scope": "hive",
+        "name": "+Capacity",
+        "chance": "100%",
+        "base": "+10,000 – +15,000",
+        "range": "+10,000 – +115,000",
+        "wax": {
+          "weight": "0.01 – 0.1",
+          "increment": "+1,000 – +5,000",
+          "limit": 20,
+          "step": 500,
+          "bias": "2:1"
+        },
+        "step": 1000,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Ticket Chance%",
+        "range": "0% – +5%",
+        "wax": { "weight": "0.0001 – 0.0005", "increment": "+1%", "limit": 5 }
+      },
+      {
+        "scope": "hive",
+        "name": "+Red Convert Rate%",
+        "range": "0% – +10%",
+        "wax": {
+          "weight": "0.04 – 0.15",
+          "increment": "+2%",
+          "limit": 5,
+          "causticOnly": true
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Honey At Hive%",
+        "range": "0% – +10%",
+        "wax": {
+          "weight": "0.08 – 0.3",
+          "increment": "+1%",
+          "limit": 10,
+          "causticOnly": true
+        }
+      }
+    ],
+    "generation": "legacy"
+  },
+  {
+    "id": "icicles",
+    "name": "Icicles",
+    "category": "Beesmas",
+    "color": "Blue",
+    "minLevel": 10,
+    "hiveLimit": 2,
+    "requirements": {
+      "bees": [],
+      "rarities": [],
+      "gifted": false,
+      "mutation": null,
+      "ability": "Blue Bomb"
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Bee Attack%",
+        "chance": "100%",
+        "base": "+3% – +5%",
+        "range": "+3% – +45%",
+        "wax": {
+          "weight": "1",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "step": 1,
+          "bias": "5:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Blue Bomb Pollen%",
+        "chance": "100%",
+        "base": "+20% – +30%",
+        "range": "+20% – +110%",
+        "wax": {
+          "weight": "1",
+          "increment": "+2% – +4%",
+          "limit": 20,
+          "step": 1,
+          "bias": "3:1"
+        },
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Cactus Field Pollen%",
+        "chance": "100%",
+        "base": "+5% – +10%",
+        "range": "+5% – +20%",
+        "wax": { "weight": "0.02 – 0.1", "increment": "+1%", "limit": 10 },
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Blue Bomb Pollen%",
+        "chance": "100%",
+        "base": "+3% – +5%",
+        "range": "+3% – +15%",
+        "wax": { "weight": "0.02 – 0.1", "increment": "+1%", "limit": 10 },
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "-Monster Respawn Time%",
+        "range": "0% – -5%",
+        "wax": { "weight": "0.001 – 0.01", "increment": "-1%", "limit": 5 }
+      }
+    ],
+    "generation": "legacy"
+  },
+  {
+    "id": "pink-shades",
+    "name": "Pink Shades",
+    "category": "Standard",
+    "color": "Any",
+    "minLevel": 10,
+    "hiveLimit": 1,
+    "requirements": {
+      "bees": [
+        "Basic Bee",
+        "Rad Bee",
+        "Bomber Bee",
+        "Demo Bee",
+        "Honey Bee",
+        "Shy Bee"
+      ],
+      "rarities": [],
+      "gifted": true,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Ability Pollen%",
+        "chance": "100%",
+        "base": "+15% – +25%",
+        "range": "+15% – +65%",
+        "wax": {
+          "weight": "0.15",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "step": 1,
+          "bias": "linear"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Critical Power%",
+        "chance": "100%",
+        "base": "+25% – +50%",
+        "range": "+25% – +50%",
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Critical Chance%",
+        "chance": "100%",
+        "base": "+20% – +30%",
+        "range": "+20% – +68%",
+        "wax": {
+          "weight": "0.55",
+          "increment": "+1% – +2%",
+          "limit": 19,
+          "step": 1,
+          "bias": "linear"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Super-Crit Chance%",
+        "chance": "25% – 75%",
+        "base": "+10% – +15%",
+        "range": "0% – +55%",
+        "wax": {
+          "weight": "0.3",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "step": 1,
+          "bias": "linear"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "ability",
+        "name": "Focus",
+        "wax": { "weight": "0.05 – 0.25", "limit": 1, "causticOnly": true }
+      },
+      {
+        "scope": "hive",
+        "name": "+Super-Crit Power%",
+        "range": "0% – +30%",
+        "wax": {
+          "weight": "0.025 – 0.1",
+          "increment": "+2% – +3%",
+          "limit": 10,
+          "step": 1,
+          "bias": "linear"
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Super-Crit Chance%",
+        "range": "0% – +1%",
+        "wax": {
+          "weight": "0.025 – 0.1",
+          "increment": "+1%",
+          "limit": 1,
+          "causticOnly": true
+        }
+      }
+    ],
+    "generation": "standard"
+  },
+  {
+    "id": "beret",
+    "name": "Beret",
+    "category": "Standard",
+    "color": "Blue",
+    "minLevel": 11,
+    "hiveLimit": 2,
+    "requirements": {
+      "bees": [],
+      "rarities": [],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Convert Amount",
+        "chance": "100%",
+        "base": "+10 – +20",
+        "range": "+10 – +60",
+        "wax": {
+          "weight": "0.5",
+          "increment": "+1 – +2",
+          "limit": 20,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Convert Amount%",
+        "chance": "100%",
+        "base": "+5% – +10%",
+        "range": "+5% – +50%",
+        "wax": {
+          "weight": "0.5",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "step": 1,
+          "bias": "3:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Ability Pollen%",
+        "chance": "10% – 50%",
+        "base": "+1% – +5%",
+        "range": "0% – +5%",
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "ability",
+        "name": "Blue Boost",
+        "wax": {
+          "weight": "0.0002 – 0.002",
+          "power": 0.5,
+          "limit": 1,
+          "causticOnly": true
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Capacity",
+        "chance": "100%",
+        "base": "+10,000 – +20,000",
+        "range": "+10,000 – +35,000",
+        "wax": {
+          "weight": "0.25 – 0.5",
+          "increment": "+2,000 – +3,000",
+          "limit": 5,
+          "step": 500,
+          "bias": "2:1"
+        },
+        "step": 1000,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Blue Field Capacity%",
+        "range": "0% – +5%",
+        "wax": { "weight": "0.02 – 0.1", "increment": "+1%", "limit": 5 }
+      },
+      {
+        "scope": "hive",
+        "name": "+Capacity%",
+        "range": "0% – +5%",
+        "wax": {
+          "weight": "0.001 – 0.05",
+          "increment": "+1%",
+          "limit": 5,
+          "causticOnly": true
+        }
+      }
+    ],
+    "generation": "standard"
+  },
+  {
+    "id": "camphor-lip-balm",
+    "name": "Camphor Lip Balm",
+    "category": "Standard",
+    "color": "Any",
+    "minLevel": 12,
+    "hiveLimit": 1,
+    "requirements": {
+      "bees": [
+        "Cool Bee",
+        "Stubborn Bee",
+        "Commander Bee",
+        "Bubble Bee",
+        "Crimson Bee"
+      ],
+      "rarities": [],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Gather Amount",
+        "chance": "100%",
+        "base": "+20 – +30",
+        "range": "+20 – +75",
+        "wax": {
+          "weight": "0.5",
+          "increment": "+2 – +3",
+          "limit": 15,
+          "step": 1,
+          "bias": "3:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Critical Power%",
+        "chance": "100%",
+        "base": "+50% – +70%",
+        "range": "+50% – +145%",
+        "wax": {
+          "weight": "0.5",
+          "increment": "+3% – +5%",
+          "limit": 15,
+          "step": 1,
+          "bias": "3:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "xPepper Patch Pollen",
+        "chance": "100%",
+        "base": "x1.03 – x1.05",
+        "range": "x1.03 – x1.08",
+        "wax": {
+          "weight": "0.02 – 0.08",
+          "power": 1.5,
+          "increment": "+0.01",
+          "limit": 3
+        },
+        "step": 0.01,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Bubble Pollen%",
+        "chance": "100%",
+        "base": "+10% – +15%",
+        "range": "+10% – +25%",
+        "wax": {
+          "weight": "0.1 – 0.25",
+          "power": 1.5,
+          "increment": "+1%",
+          "limit": 10
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Gold Bubble Pollen%",
+        "range": "0% – +12%",
+        "wax": {
+          "weight": "0.01 – 0.1",
+          "power": 1.5,
+          "increment": "+2% – +3%",
+          "limit": 4,
+          "causticOnly": true,
+          "step": 1,
+          "bias": "3:1"
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Honey From Instant Conversion%",
+        "range": "0% – +1%",
+        "wax": {
+          "weight": "0.001 – 0.01",
+          "power": 1.5,
+          "increment": "+1%",
+          "limit": 1,
+          "causticOnly": true
+        }
+      }
+    ],
+    "generation": "standard"
+  },
+  {
+    "id": "charm-bracelet",
+    "name": "Charm Bracelet",
+    "category": "Standard",
+    "color": "Any",
+    "minLevel": 12,
+    "hiveLimit": 1,
+    "requirements": {
+      "bees": [],
+      "rarities": ["Legendary"],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Convert Amount%",
+        "chance": "100%",
+        "base": "+15% – +20%",
+        "range": "+15% – +20%",
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Critical Chance%",
+        "chance": "100%",
+        "base": "+10% – +15%",
+        "range": "+10% – +15%",
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Mark Duration%",
+        "chance": "100%",
+        "base": "+4% – +8%",
+        "range": "+4% – +8%",
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Ability Rate%",
+        "chance": "100%",
+        "base": "+3% – +6%",
+        "range": "+3% – +6%",
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "ability",
+        "name": "Melody",
+        "wax": {
+          "weight": "0.001 – 0.02",
+          "power": 2,
+          "limit": 1,
+          "causticOnly": true
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Loot Luck%",
+        "chance": "100%",
+        "base": "+1%",
+        "range": "+1% – +1%"
+      },
+      {
+        "scope": "hive",
+        "name": "+Honey At Hive%",
+        "chance": "10% – 20%",
+        "base": "+1%",
+        "range": "0% – +1%"
+      },
+      {
+        "scope": "hive",
+        "name": "+Honey From Tokens%",
+        "chance": "10% – 20%",
+        "base": "+1%",
+        "range": "0% – +1%"
+      },
+      {
+        "scope": "hive",
+        "name": "+Convert Rate At Hive%",
+        "chance": "10% – 20%",
+        "base": "+1%",
+        "range": "0% – +1%"
+      },
+      {
+        "scope": "hive",
+        "name": "+Mushroom Field Pollen%",
+        "chance": "10% – 20%",
+        "base": "+1%",
+        "range": "0% – +41%",
+        "wax": {
+          "weight": "0.25",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "step": 1,
+          "bias": "2:1"
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Blue Flower Field Pollen%",
+        "chance": "10% – 20%",
+        "base": "+1%",
+        "range": "0% – +41%",
+        "wax": {
+          "weight": "0.25",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "step": 1,
+          "bias": "2:1"
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Sunflower Field Pollen%",
+        "chance": "10% – 20%",
+        "base": "+1%",
+        "range": "0% – +41%",
+        "wax": {
+          "weight": "0.25",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "step": 1,
+          "bias": "2:1"
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Dandelion Field Pollen%",
+        "chance": "10% – 20%",
+        "base": "+1%",
+        "range": "0% – +41%",
+        "wax": {
+          "weight": "0.25",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "step": 1,
+          "bias": "2:1"
+        }
+      }
+    ],
+    "generation": "standard"
+  },
+  {
+    "id": "pink-eraser",
+    "name": "Pink Eraser",
+    "category": "Standard",
+    "color": "Any",
+    "minLevel": 12,
+    "hiveLimit": 1,
+    "requirements": {
+      "bees": [],
+      "rarities": [],
+      "gifted": false,
+      "mutation": "Convert Amount",
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Convert Amount",
+        "chance": "100%",
+        "base": "+20 – +40",
+        "range": "+20 – +100",
+        "wax": { "weight": "0.5", "increment": "+2 – +3", "limit": 20 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Instant Conversion%",
+        "chance": "100%",
+        "base": "+15% – +20%",
+        "range": "+15% – +30%",
+        "wax": { "weight": "0.5", "increment": "+1%", "limit": 10 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "-Mark Duration%",
+        "chance": "100%",
+        "base": "-90%",
+        "range": "-90% – -90%"
+      },
+      {
+        "scope": "hive",
+        "name": "+Instant Red Bomb Conversion%",
+        "chance": "100%",
+        "base": "+7% – +10%",
+        "range": "+7% – +15%",
+        "wax": { "weight": "0.05 – 0.2", "increment": "+1%", "limit": 5 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Instant Bee Gather Conversion%",
+        "chance": "100%",
+        "base": "+3% – +5%",
+        "range": "+3% – +8%",
+        "wax": { "weight": "0.05 – 0.2", "increment": "+1%", "limit": 3 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Honey From Instant Conversion%",
+        "chance": "10% – 50%",
+        "base": "+0.5% – +1%",
+        "range": "0% – +4%",
+        "wax": {
+          "weight": "0.0002 – 0.002",
+          "increment": "+0.5%",
+          "limit": 6,
+          "causticOnly": true
+        },
+        "step": 0.1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Unique Instant Conversion%",
+        "range": "0% – +5%",
+        "wax": {
+          "weight": "0.0002 – 0.001",
+          "increment": "+1% – +5%",
+          "limit": 1,
+          "causticOnly": true,
+          "step": 1
+        }
+      }
+    ],
+    "generation": "standard"
+  },
+  {
+    "id": "snow-tiara",
+    "name": "Snow Tiara",
+    "category": "Beesmas",
+    "color": "Any",
+    "minLevel": 12,
+    "hiveLimit": 1,
+    "requirements": {
+      "bees": [
+        "Cool Bee",
+        "Stubborn Bee",
+        "Shocked Bee",
+        "Frosty Bee",
+        "Diamond Bee",
+        "Windy Bee"
+      ],
+      "rarities": [],
+      "gifted": true,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Convert Amount%",
+        "chance": "100%",
+        "base": "+10% – +25%",
+        "range": "+10% – +65%",
+        "wax": {
+          "weight": "0.3 – 0.6",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "step": 1,
+          "bias": "linear"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Convert Rate At Hive%",
+        "chance": "100%",
+        "base": "+10% – +25%",
+        "range": "+10% – +65%",
+        "wax": {
+          "weight": "1",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Blue Gather Amount%",
+        "chance": "100%",
+        "base": "+10% – +25%",
+        "range": "+10% – +65%",
+        "wax": {
+          "weight": "1",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+White Gather Amount%",
+        "chance": "100%",
+        "base": "+10% – +25%",
+        "range": "+10% – +65%",
+        "wax": {
+          "weight": "1",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Critical Chance%",
+        "chance": "100%",
+        "base": "+1%",
+        "range": "+1% – +1%"
+      },
+      {
+        "scope": "hive",
+        "name": "+Blue Field Capacity%",
+        "chance": "100%",
+        "base": "+2% – +5%",
+        "range": "+2% – +15%",
+        "wax": { "weight": "0.01 – 0.1", "increment": "+1%", "limit": 10 },
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+White Field Capacity%",
+        "chance": "100%",
+        "base": "+2% – +5%",
+        "range": "+2% – +15%",
+        "wax": { "weight": "0.01 – 0.1", "increment": "+1%", "limit": 10 },
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Honey From Tokens%",
+        "chance": "100%",
+        "base": "+2% – +5%",
+        "range": "+2% – +5%",
+        "bias": "linear"
+      }
+    ],
+    "generation": "legacy"
+  },
+  {
+    "id": "demon-talisman",
+    "name": "Demon Talisman",
+    "category": "Standard",
+    "color": "Red",
+    "minLevel": 13,
+    "hiveLimit": 1,
+    "requirements": {
+      "bees": ["Demon Bee"],
+      "rarities": [],
+      "gifted": false,
+      "mutation": "Any",
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Bee Attack%",
+        "chance": "100%",
+        "base": "+50% – +70%",
+        "range": "+50% – +95%",
+        "wax": {
+          "weight": "0.33",
+          "increment": "+3% – +5%",
+          "limit": 5,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Gather Amount%",
+        "chance": "100%",
+        "base": "+50% – +70%",
+        "range": "+50% – +160%",
+        "wax": {
+          "weight": "0.166",
+          "increment": "+4% – +6%",
+          "limit": 15,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Ability Pollen%",
+        "chance": "100%",
+        "base": "+50% – +70%",
+        "range": "+50% – +160%",
+        "wax": {
+          "weight": "0.166",
+          "increment": "+4% – +6%",
+          "limit": 15,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Gathering Flames Chance%",
+        "chance": "10% – 50%",
+        "base": "+10% – +15%",
+        "range": "0% – +21%",
+        "wax": {
+          "weight": "0.23",
+          "increment": "+1% – +2%",
+          "limit": 3,
+          "step": 1,
+          "bias": "3:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Super-Crit Chance%",
+        "chance": "10% – 50%",
+        "base": "+5% – +10%",
+        "range": "0% – +30%",
+        "wax": { "weight": "0.1", "increment": "+2%", "limit": 10 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "-Movespeed%",
+        "chance": "100%",
+        "base": "-40% – -30%",
+        "range": "-40% – -30%",
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "-Energy%",
+        "chance": "100%",
+        "base": "-80% – -70%",
+        "range": "-80% – -70%",
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "ability",
+        "name": "Inferno",
+        "wax": {
+          "weight": "0.000125 – 0.001",
+          "power": 0.5,
+          "limit": 1,
+          "causticOnly": true
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Red Bomb Pollen%",
+        "chance": "100%",
+        "base": "+7% – +13%",
+        "range": "+7% – +35%",
+        "wax": {
+          "weight": "0.4 – 0.6",
+          "increment": "+1% – +2%",
+          "limit": 11,
+          "step": 1,
+          "bias": "3:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Flame Pollen%",
+        "chance": "100%",
+        "base": "+7% – +13%",
+        "range": "+7% – +35%",
+        "wax": {
+          "weight": "0.4 – 0.6",
+          "increment": "+1% – +2%",
+          "limit": 11,
+          "step": 1,
+          "bias": "3:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Instant Red Bomb Conversion%",
+        "chance": "100%",
+        "base": "+6% – +9%",
+        "range": "+6% – +14%",
+        "wax": { "weight": "0.1 – 0.25", "increment": "+1%", "limit": 5 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Instant Flame Conversion%",
+        "chance": "100%",
+        "base": "+6% – +9%",
+        "range": "+6% – +14%",
+        "wax": { "weight": "0.1 – 0.25", "increment": "+1%", "limit": 5 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Instant Demon Bee Conversion%",
+        "chance": "100%",
+        "base": "+10%",
+        "range": "+10% – +10%"
+      },
+      {
+        "scope": "hive",
+        "name": "-Max Bee Energy%",
+        "chance": "100%",
+        "base": "-25% – -20%",
+        "range": "-25% – -20%",
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "-Player Movespeed",
+        "chance": "100%",
+        "base": "-5",
+        "range": "-5 – -5"
+      },
+      {
+        "scope": "hive",
+        "name": "xBlue Pollen",
+        "chance": "100%",
+        "base": "x0.5",
+        "range": "x0.5 – x0.5"
+      },
+      {
+        "scope": "hive",
+        "name": "+Super-Crit Power%",
+        "range": "0% – +10%",
+        "wax": {
+          "weight": "0.05 – 0.2",
+          "power": 2,
+          "increment": "+2%",
+          "limit": 5,
+          "causticOnly": true
+        }
+      }
+    ],
+    "generation": "standard"
+  },
+  {
+    "id": "lump-of-coal",
+    "name": "Lump Of Coal",
+    "category": "Beesmas",
+    "color": "Any",
+    "minLevel": 13,
+    "hiveLimit": 3,
+    "requirements": {
+      "bees": [],
+      "rarities": [],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "-Energy%",
+        "chance": "100%",
+        "base": "-80% – -70%",
+        "range": "-80% – -70%",
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "-Movespeed%",
+        "chance": "100%",
+        "base": "-50% – -40%",
+        "range": "-50% – -40%",
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Bomb Pollen%",
+        "range": "0% – +40%",
+        "wax": {
+          "weight": "1",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "step": 1,
+          "bias": "2:1"
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Pollen%",
+        "chance": "5%",
+        "base": "+1%",
+        "range": "0% – +1%",
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+White Pollen%",
+        "chance": "10%",
+        "base": "+1% – +2%",
+        "range": "0% – +2%",
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Red Pollen%",
+        "chance": "10%",
+        "base": "+1% – +2%",
+        "range": "0% – +2%",
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Blue Pollen%",
+        "chance": "10%",
+        "base": "+1% – +2%",
+        "range": "0% – +2%",
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Bomb Pollen%",
+        "chance": "100%",
+        "base": "+1% – +3%",
+        "range": "+1% – +13%",
+        "wax": { "weight": "0.05 – 0.2", "increment": "+1%", "limit": 10 },
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Buzz Bomb Pollen%",
+        "chance": "15%",
+        "base": "+1% – +3%",
+        "range": "0% – +13%",
+        "wax": { "weight": "0.05 – 0.2", "increment": "+1%", "limit": 10 },
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Red Bomb Pollen%",
+        "chance": "15%",
+        "base": "+1% – +3%",
+        "range": "0% – +13%",
+        "wax": { "weight": "0.05 – 0.2", "increment": "+1%", "limit": 10 },
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Blue Bomb Pollen%",
+        "chance": "15%",
+        "base": "+1% – +3%",
+        "range": "0% – +13%",
+        "wax": { "weight": "0.05 – 0.2", "increment": "+1%", "limit": 10 },
+        "bias": "linear"
+      }
+    ],
+    "generation": "legacy"
+  },
+  {
+    "id": "rose-headband",
+    "name": "Rose Headband",
+    "category": "Standard",
+    "color": "Any",
+    "minLevel": 13,
+    "hiveLimit": 1,
+    "requirements": {
+      "bees": [
+        "Basic Bee",
+        "Rascal Bee",
+        "Riley Bee",
+        "Diamond Bee",
+        "Windy Bee",
+        "Vicious Bee"
+      ],
+      "rarities": [],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Bee Attack",
+        "chance": "100%",
+        "base": "+2 – +4",
+        "range": "+2 – +7",
+        "wax": { "weight": "0.15 – 0.25", "increment": "+1", "limit": 3 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Convert Amount%",
+        "chance": "100%",
+        "base": "+40% – +60%",
+        "range": "+40% – +140%",
+        "wax": {
+          "weight": "0.5",
+          "increment": "+2% – +4%",
+          "limit": 20,
+          "step": 1,
+          "bias": "linear"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Gather Pollination Chance%",
+        "chance": "100%",
+        "base": "+10% – +15%",
+        "range": "+10% – +20%",
+        "wax": { "weight": "0.15 – 0.25", "increment": "+1%", "limit": 5 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Ability Rate%",
+        "chance": "100%",
+        "base": "+1% – +2%",
+        "range": "+1% – +2%",
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Critical Chance%",
+        "chance": "10% – 25%",
+        "base": "+5% – +10%",
+        "range": "0% – +20%",
+        "wax": { "weight": "0.15 – 0.25", "increment": "+2%", "limit": 5 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Capacity",
+        "chance": "100%",
+        "base": "+20,000 – +30,000",
+        "range": "+20,000 – +55,000",
+        "wax": {
+          "weight": "0.1 – 0.3",
+          "increment": "+2,500 – +5,000",
+          "limit": 5,
+          "step": 500,
+          "bias": "2:1"
+        },
+        "step": 1000,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Rose Field Pollen%",
+        "chance": "100%",
+        "base": "+14% – +20%",
+        "range": "+14% – +40%",
+        "wax": {
+          "weight": "0.1 – 0.3",
+          "increment": "+1% – +2%",
+          "limit": 10,
+          "step": 1,
+          "bias": "10:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Red Field Capacity%",
+        "chance": "100%",
+        "base": "+6% – +10%",
+        "range": "+6% – +20%",
+        "wax": { "weight": "0.06 – 0.3", "increment": "+1%", "limit": 10 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Instant Conversion%",
+        "range": "0% – +6%",
+        "wax": {
+          "weight": "0.01 – 0.08",
+          "increment": "+2%",
+          "limit": 3,
+          "causticOnly": true
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Bee Attack%",
+        "range": "0% – +9%",
+        "wax": {
+          "weight": "0.001 – 0.01",
+          "increment": "+2% – +3%",
+          "limit": 3,
+          "causticOnly": true,
+          "step": 1,
+          "bias": "4:1"
+        }
+      }
+    ],
+    "generation": "standard"
+  },
+  {
+    "id": "candy-ring",
+    "name": "Candy Ring",
+    "category": "Standard",
+    "color": "Any",
+    "minLevel": 14,
+    "hiveLimit": 1,
+    "requirements": {
+      "bees": [
+        "Stubborn Bee",
+        "Bumble Bee",
+        "Honey Bee",
+        "Diamond Bee",
+        "Festive Bee",
+        "Gummy Bee"
+      ],
+      "rarities": [],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Energy",
+        "chance": "100%",
+        "base": "+60 – +80",
+        "range": "+60 – +240",
+        "wax": {
+          "weight": "0.5",
+          "increment": "+6 – +8",
+          "limit": 20,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 0.01,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Convert Amount%",
+        "chance": "100%",
+        "base": "+20% – +30%",
+        "range": "+20% – +30%",
+        "wax": {
+          "weight": "0.5",
+          "increment": "0% / (+3% – +50%)",
+          "limit": 10,
+          "step": 100,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Ability Rate%",
+        "chance": "100%",
+        "base": "+1% – +2%",
+        "range": "+1% – +5%",
+        "wax": {
+          "weight": "0.1 – 0.2",
+          "power": 1.5,
+          "increment": "+1%",
+          "limit": 3,
+          "causticOnly": true
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Honey At Hive%",
+        "chance": "100%",
+        "base": "+2% – +5%",
+        "range": "+2% – +25%",
+        "wax": {
+          "weight": "0.01 – 0.1",
+          "power": 1.5,
+          "increment": "+1% – +2%",
+          "limit": 10,
+          "step": 1,
+          "bias": "3:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Honey Per Goo%",
+        "chance": "100%",
+        "base": "+1%",
+        "range": "+1% – +7%",
+        "wax": {
+          "weight": "0.005 – 0.05",
+          "power": 1.5,
+          "increment": "+1%",
+          "limit": 6
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "xHoney From Tokens",
+        "range": "x1 – x1.01",
+        "wax": {
+          "weight": "5e-05 – 0.0002",
+          "power": 1.5,
+          "increment": "+0.01",
+          "limit": 1,
+          "causticOnly": true
+        }
+      }
+    ],
+    "generation": "standard"
+  },
+  {
+    "id": "lei",
+    "name": "Lei",
+    "category": "Standard",
+    "color": "Any",
+    "minLevel": 14,
+    "hiveLimit": 1,
+    "requirements": {
+      "bees": [
+        "Basic Bee",
+        "Looker Bee",
+        "Stubborn Bee",
+        "Hasty Bee",
+        "Exhausted Bee"
+      ],
+      "rarities": [],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Gather Amount",
+        "chance": "100%",
+        "base": "+10 – +20",
+        "range": "+10 – +60",
+        "wax": {
+          "weight": "0.33",
+          "increment": "+1 – +2",
+          "limit": 20,
+          "step": 1,
+          "bias": "3:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Gather Amount%",
+        "chance": "100%",
+        "base": "+10% – +20%",
+        "range": "+10% – +60%",
+        "wax": {
+          "weight": "0.33",
+          "increment": "+1% – +2%",
+          "limit": 20,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Gather Pollination Chance%",
+        "chance": "100%",
+        "base": "+20% – +30%",
+        "range": "+20% – +50%",
+        "wax": { "weight": "0.33", "increment": "+1%", "limit": 20 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Ability Rate%",
+        "chance": "10% – 50%",
+        "base": "+1%",
+        "range": "0% – +1%"
+      },
+      {
+        "scope": "ability",
+        "name": "Boost (no White Boost)",
+        "wax": {
+          "weight": "0.001 – 0.01",
+          "power": 0.5,
+          "limit": 1,
+          "causticOnly": true
+        }
+      },
+      {
+        "scope": "hive",
+        "name": "+Sunflower Field Pollen%",
+        "chance": "10% – 25%",
+        "base": "+3% – +5%",
+        "range": "0% – +25%",
+        "wax": {
+          "weight": "0.02 – 0.1",
+          "increment": "+2% / (+1% – +2%)",
+          "limit": 10,
+          "step": 2,
+          "bias": "linear"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Blue Flower Field Pollen%",
+        "chance": "10% – 25%",
+        "base": "+3% – +5%",
+        "range": "0% – +25%",
+        "wax": {
+          "weight": "0.02 – 0.1",
+          "increment": "+2% / (+1% – +2%)",
+          "limit": 10,
+          "step": 2,
+          "bias": "linear"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Rose Field Pollen%",
+        "chance": "10% – 25%",
+        "base": "+3% – +5%",
+        "range": "0% – +25%",
+        "wax": {
+          "weight": "0.02 – 0.1",
+          "increment": "+2% / (+1% – +2%)",
+          "limit": 10,
+          "step": 2,
+          "bias": "linear"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Coconut Field Pollen%",
+        "chance": "5% – 10%",
+        "base": "+3% – +5%",
+        "range": "0% – +25%",
+        "wax": {
+          "weight": "0.02 – 0.1",
+          "increment": "+2% / (+1% – +2%)",
+          "limit": 10,
+          "step": 2,
+          "bias": "linear"
+        },
+        "step": 1,
+        "bias": "linear"
+      }
+    ],
+    "generation": "standard"
+  },
+  {
+    "id": "autumn-sunhat",
+    "name": "Autumn Sunhat",
+    "category": "Standard",
+    "color": "Any",
+    "minLevel": 16,
+    "hiveLimit": 1,
+    "requirements": {
+      "bees": [
+        "Hasty Bee",
+        "Bumble Bee",
+        "Looker Bee",
+        "Exhausted Bee",
+        "Diamond Bee",
+        "Puppy Bee"
+      ],
+      "rarities": [],
+      "gifted": false,
+      "mutation": null,
+      "ability": null
+    },
+    "stats": [
+      {
+        "scope": "bee",
+        "name": "+Convert Amount",
+        "chance": "100%",
+        "base": "+60 – +80",
+        "range": "+60 – +200",
+        "wax": {
+          "weight": "0.33",
+          "increment": "+4 – +6",
+          "limit": 20,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Convert Amount%",
+        "chance": "100%",
+        "base": "+15% – +20%",
+        "range": "+15% – +20%",
+        "wax": {
+          "weight": "0.33",
+          "increment": "0% / (+2% – +4%)",
+          "limit": 10,
+          "step": 100,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+White Gather Amount%",
+        "chance": "100%",
+        "base": "+40% – +60%",
+        "range": "+40% – +60%",
+        "wax": {
+          "weight": "0.33",
+          "increment": "0% / (+3% – +5%)",
+          "limit": 10,
+          "step": 100,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "bee",
+        "name": "+Ability Rate%",
+        "chance": "10% – 100%",
+        "base": "+8% – +15%",
+        "range": "0% – +25%",
+        "wax": { "weight": "0.1", "increment": "+1%", "limit": 10 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Capacity",
+        "chance": "100%",
+        "base": "+40,000 – +60,000",
+        "range": "+40,000 – +100,000",
+        "wax": {
+          "weight": "0.2 – 0.333",
+          "increment": "+4,000 – +8,000",
+          "limit": 5,
+          "step": 500,
+          "bias": "2:1"
+        },
+        "step": 1000,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Sunflower Field Pollen%",
+        "chance": "100%",
+        "base": "+18% – +24%",
+        "range": "+18% – +44%",
+        "wax": {
+          "weight": "0.2 – 0.333",
+          "increment": "+1% – +2%",
+          "limit": 10,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+Pumpkin Patch Pollen%",
+        "chance": "100%",
+        "base": "+18% – +24%",
+        "range": "+18% – +44%",
+        "wax": {
+          "weight": "0.2 – 0.333",
+          "increment": "+1% – +2%",
+          "limit": 10,
+          "step": 1,
+          "bias": "2:1"
+        },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+White Field Capacity%",
+        "chance": "100%",
+        "base": "+6% – +10%",
+        "range": "+6% – +22%",
+        "wax": { "weight": "0.15 – 0.25", "increment": "+1%", "limit": 12 },
+        "step": 1,
+        "bias": "linear"
+      },
+      {
+        "scope": "hive",
+        "name": "+White Pollen%",
+        "range": "0% – +30%",
+        "wax": {
+          "weight": "0.05 – 0.1",
+          "increment": "+1% – +3%",
+          "limit": 10,
+          "causticOnly": true,
+          "step": 1,
+          "bias": "3:1"
+        }
+      }
+    ],
+    "generation": "standard"
+  }
+]

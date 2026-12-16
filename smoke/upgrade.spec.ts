@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { extname } from "node:path";
 test("a complete update reloads independently offline without interrupting another tab", async ({
   page: p,
@@ -15,7 +15,15 @@ test("a complete update reloads independently offline without interrupting anoth
     .split("Content-Security-Policy: ")[1]!
     .split("\n")[0]!
     .trim();
-  const server = createServer(async (req, res) => {
+  const files = new Map<string, Buffer>();
+  for (const dir of ["", "assets/"]) {
+    for (const entry of await readdir(root + dir, { withFileTypes: true })) {
+      if (!entry.isFile()) continue;
+      const name = dir + entry.name;
+      files.set(name, await readFile(root + name));
+    }
+  }
+  const server = createServer((req, res) => {
     // Pages redirects explicit index documents to their directory URL.
     if (req.url === "/index.html") {
       res.writeHead(308, { Location: "/" });
@@ -24,8 +32,17 @@ test("a complete update reloads independently offline without interrupting anoth
     }
     const file = req.url === "/" ? "index.html" : req.url!.slice(1);
     try {
-      if (!/^(assets\/)?[\w.-]+$/.test(file)) throw Error();
-      let data = await readFile(root + file, "utf8");
+      const bytes = files.get(file);
+      if (!bytes) throw Error();
+      if (file.endsWith(".png") || file.endsWith(".webp")) {
+        res.writeHead(200, {
+          "Content-Type": "image/" + extname(file).slice(1),
+          "Cache-Control": "no-store",
+        });
+        res.end(bytes);
+        return;
+      }
+      let data = bytes.toString("utf8");
       if (broken && file === "sw.js")
         data = data.replace(
           'const key=prefix+"',
@@ -37,7 +54,7 @@ test("a complete update reloads independently offline without interrupting anoth
           "Content-Type": "text/html",
           "Cache-Control": "no-store",
         });
-        res.end(await readFile(root + "index.html", "utf8"));
+        res.end(files.get("index.html")!);
         return;
       }
       if (next && file === "sw.js")

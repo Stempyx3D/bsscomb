@@ -57,8 +57,8 @@ test("reset restores only A1–E1 and undo recovers edits and locks", async ({
       (c) => c + "1 Basic · Level 17 · Gifted · Ability rate +1%",
     ),
   );
-  await p.click(a);
-  await p.click('[data-cell="40"]');
+  await p.dragAndDrop(a, '[data-cell="40"]');
+  await p.click("#breakCombo");
   await p.click("[data-tool=l]");
   await p.click(b);
   const edited = await labels();
@@ -84,8 +84,7 @@ test("stable IDs follow identical bees when swapped and undone", async ({
     (await project(p)).traits.slice(45).map((v: { id: string }) => v.id);
   const old = await ids();
   expect(new Set(old).size).toBe(5);
-  await p.click(a);
-  await p.click(b);
+  await p.dragAndDrop(a, b);
   await saved(p);
   expect(await ids()).toEqual([old[1], old[0], ...old.slice(2)]);
   await p.click("#undo");
@@ -226,7 +225,8 @@ test("Alpha release appears once after a 0.13 upgrade and has Ukrainian tool lab
       localStorage.setItem("bsscomb.changelog.read", "0.13");
   });
   await p.goto("/");
-  await expect(p.locator("#news17")).toContainText("Alpha 0.1.0");
+  await expect(p.locator("#news17")).toContainText("Alpha 0.2.0 · 16 Dec 2026");
+  await expect(p.locator("#news17")).toContainText("Alpha 0.1.0 · 13 Dec 2026");
   await expect(p.locator("#news17")).toContainText("Drag with two fingers");
   await p.click("#go17");
   await p.click("#openPrefs10");
@@ -241,6 +241,16 @@ test("Alpha release appears once after a 0.13 upgrade and has Ukrainian tool lab
   );
   await p.keyboard.press("Escape");
   await p.click("#change17");
+  await expect(p.locator("#detail17")).toContainText(
+    "Alpha 0.2.0 · 16 груд. 2026",
+  );
+  await p.fill("#search17", "спорядження");
+  await p.selectOption("#filter17", "0");
+  await expect(p.locator("#detail17")).toContainText("41 предмета");
+  await expect(p.locator("#detail17 .tag2")).toHaveCount(0);
+  await p.selectOption("#filter17", "-1");
+  await p.fill("#search17", "0.1.0");
+  await p.getByRole("button", { name: "Alpha 0.1.0", exact: true }).click();
   await expect(p.locator("#detail17")).toContainText("двома пальцями");
   await expect(p.locator("#detail17")).toContainText(
     "Локальний редактор вуликів",
@@ -251,7 +261,9 @@ test("combo preview, cancellation, automatic configuration and one-step undo", a
 }) => {
   await start(p);
   async function plan() {
+    await p.click("[data-category=comboPane]");
     await p.fill("#cq", "The Furious");
+    await p.locator("#list .comboOpen").first().hover();
     await p.getByRole("button", { name: "Place The Furious on hive" }).click();
     await p.click('[data-cell="22"]');
     await expect(p.locator("#placing8 .giftStroke")).toHaveCount(3);
@@ -294,7 +306,9 @@ test("reusing a bee keeps its level, identity and compatible mutation", async ({
     buffer: Buffer.from(JSON.stringify({ version: 1, name: "Reuse", state })),
   });
   await expect(p.locator('[data-cell="0"]')).toHaveAccessibleName(/Precise/);
+  await p.click("[data-category=comboPane]");
   await p.fill("#cq", "The Furious");
+  await p.locator("#list .comboOpen").first().hover();
   await p.getByRole("button", { name: "Place The Furious on hive" }).click();
   await p.click('[data-cell="22"]');
   await p.click("#old11");
@@ -328,7 +342,11 @@ test("placement never reconfigures a locked bee", async ({ page: p }) => {
     buffer: Buffer.from(JSON.stringify({ version: 1, name: "Locked", state })),
   });
   await expect(p.locator('[data-cell="22"]')).toHaveAccessibleName(/locked/);
+  await expect(p.locator("#board [data-lock-icon]")).toBeVisible();
+  await expect(p.locator("#board [data-lock-icon] + text")).toHaveText("C6");
+  await p.click("[data-category=comboPane]");
   await p.fill("#cq", "The Furious");
+  await p.locator("#list .comboOpen").first().hover();
   await p.getByRole("button", { name: "Place The Furious on hive" }).click();
   await p.click('[data-cell="22"]');
   await expect(p.locator("#accept9")).toBeHidden();

@@ -1,6 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { resolve } from "node:path";
-import { alphaVersion, releaseEntry } from "../apps/web/src/version";
+import {
+  alphaVersion,
+  releaseEntry,
+  release010,
+} from "../apps/web/src/version";
 import { readFile } from "node:fs/promises";
 const alpha = resolve(
   "materials/designs/alpha design 0.13/bsscomb-alpha-design-0.13.html",
@@ -33,11 +37,24 @@ for (const [width, height] of [
       // Feed the archived renderer the current release copy only. Preserve the
       // archive, all CSS, the older notes and the original pixel thresholds.
       const fixture = (await readFile(alpha, "utf8"))
+        .replace("13 Dec 2026", releaseEntry[4][0])
         .replaceAll("Alpha 0.13", "Alpha " + alphaVersion)
+        .replace(
+          "Pick a bee from the catalog or use Brush to fill empty slots.",
+          "Drag a bee from Catalog to an empty slot or use Brush.",
+        )
+        .replace(
+          "Build a hive with a bee catalog, editing tools and a combo library.",
+          "Build a hive with bees and combos from Catalog.",
+        )
         .replace("r[0]==='0.13'", "r[0]==='" + alphaVersion + "'")
         .replace(
           "const releases17=[",
-          "const releases17=[" + JSON.stringify(releaseEntry) + ",",
+          "const releases17=[" +
+            JSON.stringify(releaseEntry) +
+            "," +
+            JSON.stringify(release010) +
+            ",",
         );
       const preview = "http://127.0.0.1:4173/reference.html";
       await ref.route(preview, (route) =>
@@ -62,9 +79,29 @@ for (const [width, height] of [
                 ),
               );
             });
-            return (await p.screenshot({ animations: "disabled" })).toString(
-              "base64",
-            );
+            // Slice 1 intentionally replaces the sidebars and the mobile shell.
+            // Compare the untouched regions against the frozen design.
+            const target =
+              label === "editor" || label === "selection"
+                ? "#board"
+                : label === "header"
+                  ? "header"
+                  : label === "image export"
+                    ? "#export13"
+                    : label === "openPrefs10"
+                      ? "#settings10"
+                      : "#news17";
+            // Both shells center their board inside different available space.
+            // Render the unchanged vectors at the same pixel size and origin.
+            const style =
+              target === "#board"
+                ? "#board { position:fixed!important; left:60px!important;top:100px!important; width:257px!important;height:553px!important;z-index:1000;background:#0c1018; }"
+                : "dialog::backdrop {background:#0c1018!important;}";
+            return (
+              await p
+                .locator(target)
+                .screenshot({ animations: "disabled", style })
+            ).toString("base64");
           }),
         );
         if (shots[0] === shots[1]) return;
@@ -103,8 +140,29 @@ for (const [width, height] of [
       await both((p) =>
         expect(p.locator("#saveState")).toContainText("Saved locally"),
       );
+      // Apply the approved brand, menu spacing and retired counter to the reference only.
+      await ref.locator("header strong").evaluate((el) => {
+        el.setAttribute("class", "brand");
+        el.innerHTML = '<img src="./mark.svg" alt="">bss<span>comb</span>';
+      });
+      await ref.addStyleTag({
+        content: `header #score { display: none !important; }
+          header strong.brand { display:inline-flex; align-items:center; white-space:nowrap; font-size:19px; font-weight:750; gap:0; letter-spacing:-0.5px; }
+          header strong.brand::before { content:none; }
+          .brand img { width:24px; height:24px; margin-right:7px; }
+          .brand span { color:var(--gold); }
+          @media (min-width: 961px) {
+            body header { justify-content:flex-start; column-gap:0; }
+            body header #menus8 { margin-left:80px; }
+            body header nav { margin-left:auto; }
+          }`,
+      });
+      await expect(page.locator("header #score")).toHaveCount(0);
+      await check("header");
       await check("editor");
       await both((p) => p.click('[data-cell="45"]'));
+      await expect(page.locator("#editStats")).toBeVisible();
+      await expect(page.locator("#beeDetail")).toBeHidden();
       await check("selection");
       if (width > 960) {
         for (const id of ["change17", "openPrefs10"]) {
@@ -113,12 +171,14 @@ for (const [width, height] of [
           await both((p) => p.keyboard.press("Escape"));
         }
         await both(image);
+        // Include the new optional layer in the comparison without editing the archive.
+        await ref.locator("#imgids").evaluate((ids) => {
+          ids.parentElement!.insertAdjacentHTML(
+            "afterend",
+            '<label><input type="checkbox">Equipped Beequips</label>',
+          );
+        });
         await check("image export");
-      } else {
-        await both((p) => p.click("#pick"));
-        await check("bee catalog");
-        await both((p) => p.click("#trace"));
-        await check("combo library");
       }
     } finally {
       await ref.close();
@@ -155,7 +215,10 @@ test("desktop scale defaults to the enlarged baseline, saves locally and leaves 
       }),
     );
   await expect(page.locator("body")).toHaveCSS("font-size", "18px");
+  const compact = await page.locator("#zoomMenu").isVisible();
+  if (compact) await page.click("#zoomMenu");
   await page.click("#plus");
+  if (compact) await page.click("#zoomMenu");
   const zoom = await page.locator("#scale").textContent();
   await open();
   await expect(field).toHaveValue("100%");
@@ -187,7 +250,7 @@ test("desktop scale defaults to the enlarged baseline, saves locally and leaves 
             .getBoundingClientRect();
           return (
             menu.right <= pane.left &&
-            ["#catalog", "#list"].every(
+            ["#catalog", "#stored"].every(
               (id) => document.querySelector(id)!.clientHeight >= 120,
             )
           );
@@ -299,6 +362,8 @@ test("open the editor's own JSON and project downloads with their traits and loc
     ["export", "#read8"],
     ["save8", "#read8"],
     ["export", "#upload6"],
+    ["save8", "#localFile"],
+    ["export", "#localFile"],
   ] as const) {
     await page.click("[data-menu8=File]");
     const pending = page.waitForEvent("download");

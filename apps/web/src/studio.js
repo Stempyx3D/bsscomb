@@ -1,9 +1,30 @@
-import { alphaVersion, releaseLabel, releaseEntry } from "./version";
-/* global structuredClone,document,matchMedia,window,innerWidth,innerHeight,requestAnimationFrame,DOMPoint,clearTimeout,setTimeout,performance,MouseEvent,ResizeObserver,MutationObserver,crypto,FormData,Blob,URL,navigator,File,confirm,Image,ClipboardItem */
+import { equipmentView } from "./equipmentView";
+import { equip as equipItem, gearTarget, restriction } from "./equipment";
+import { templateFor } from "./beequipTemplates";
+import { beequipCatalog } from "./beequipCatalog";
+import {
+  deposit,
+  storeChoices,
+  projectFrame,
+  workspaceFrame,
+  readRoster,
+  placement,
+  withdraw,
+} from "./inventory";
+import { inventoryView } from "./inventoryView";
+import {
+  alphaVersion,
+  releaseLabel,
+  releaseEntry,
+  release010,
+} from "./version";
+/* global Event,queueMicrotask,structuredClone,document,matchMedia,window,innerWidth,innerHeight,requestAnimationFrame,DOMPoint,clearTimeout,setTimeout,performance,MouseEvent,ResizeObserver,MutationObserver,crypto,FormData,Blob,URL,navigator,File,confirm,Image,ClipboardItem */
 import ukExtra from "./uk.json";
 import { bonuses, catalog10, mutations, mut10, mutationColors } from "./rules";
 import { catalog } from "../../../packages/game-data/src";
 import { translateFile } from "./persistence";
+const favoriteIcon =
+  '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 3.1 6.5 7.1 1-5.1 5 .98 7.1L12 18.2l-6.08 3.4 1-7.1-5.12-5 7.1-1Z"/></svg>';
 const species = catalog.species;
 export function mount(store, png) {
   const recipes = catalog.variants.map(
@@ -82,14 +103,15 @@ export function mount(store, png) {
       blue.includes(b) ? "Blue" : red.includes(b) ? "Red" : "Colorless",
     esc = (s) =>
       String(s)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
   const colors = {
       Mythic: "#cfadff",
-      Event: "#76eace",
-      Legendary: "#91dbff",
+      Event: "#acf279",
+      Legendary: "#60f2f1",
       Epic: "#ffcf51",
       Rare: "#f3f5ff",
       Common: "#ce8e51",
@@ -294,7 +316,7 @@ export function mount(store, png) {
     const fav = new Set(),
       saved = new Set(),
       recent = [];
-    const rarities = ["Mythic", "Event", "Legendary", "Epic", "Rare", "Common"];
+    const rarities = ["Common", "Rare", "Epic", "Legendary", "Mythic", "Event"];
     function options(id, all, arr) {
       $(id).innerHTML =
         `<option value="">${all}</option>` +
@@ -330,7 +352,6 @@ export function mount(store, png) {
     const later = [],
       locked = new Set(),
       fold = new Set();
-    let moving = null;
     // A slot holds a species and a corresponding immutable set of editable traits.
     const newBeeId = () =>
       crypto.randomUUID?.() ??
@@ -344,22 +365,22 @@ export function mount(store, png) {
       mutation: cfg.mut,
       amount: cfg.mut ? cfg.amount : 0,
     });
-    let traits = hive.map(fresh),
+    let inventory = [],
+      traits = hive.map(fresh),
       preferred = null,
       kept = [];
-    const swapped = (a, b) => {
-      const copy = traits.slice();
-      [copy[a], copy[b]] = [copy[b], copy[a]];
-      return copy;
-    };
     function commitRoster(next, data, priority = preferred) {
       if (
         next.some((v, j) => v !== hive[j] || data[j] !== traits[j]) ||
         priority !== preferred
       ) {
         remember();
+        // A removed bee can leave its equipment behind (keyboard delete).
+        const retained = new Set(data.map((v) => v.beequip?.id));
+        for (const { beequip } of traits)
+          if (beequip && !retained.has(beequip.id)) returnGear(beequip);
+        traits = checkRoster(next, data, returnGear);
         hive = next;
-        traits = data;
         preferred = priority;
       }
     }
@@ -439,7 +460,6 @@ export function mount(store, png) {
         !d ||
         r.hits.length ||
         !cfg.dashes ||
-        moving ||
         adding ||
         candidate ||
         lit >= 0 ||
@@ -595,16 +615,6 @@ export function mount(store, png) {
         );
       };
     }
-    function count10(n) {
-      const planned = recipes.filter((r) => r.need && !r.hits.length).length;
-      return (
-        n +
-        " " +
-        tr10("active") +
-        (cfg.mode === "Planning" ? " · " + planned + " " + tr10("planned") : "")
-      );
-    }
-
     // Remove common edges and offset the closed boundary inwards.
     function contour(path, inset = 10.8) {
       const edges = new Map();
@@ -650,7 +660,9 @@ export function mount(store, png) {
     function outline(r, p) {
       const d = contour(p);
       return (
-        '<g class="comboContour" data-pattern-name="' +
+        '<g class="comboContour" data-active-combo="' +
+        r.i +
+        '" data-pattern-name="' +
         esc(r.title) +
         '" pointer-events="none" fill="none" stroke-linejoin="round"><path fill-rule="evenodd" fill="#293950" d="' +
         contour(p, 5.0) +
@@ -661,7 +673,9 @@ export function mount(store, png) {
         d +
         '" stroke="' +
         r.tint +
-        '" stroke-width="4.4"/></g>'
+        '" stroke-width="4.4"/><path stroke="transparent" stroke-width="13" d="' +
+        d +
+        '"/></g>'
       );
     }
 
@@ -703,7 +717,7 @@ export function mount(store, png) {
         '<text class="levelTag" x="-35" y="23" font-size="18" font-family="Segoe UI, sans-serif" font-weight="900" stroke="#231e1a" stroke-width="3.3" stroke-linejoin="round" paint-order="stroke" fill="' +
         ((enabled && mutationColors[t.mutation]) || "#ffffff") +
         '">' +
-        t.level +
+        esc(t.level) +
         "</text>"
       );
     }
@@ -811,46 +825,6 @@ export function mount(store, png) {
     }
     $("canvas").addEventListener("scroll", positionActions);
     window.addEventListener("resize", positionActions);
-    function beginMove(r, source, grab) {
-      if (moving?.r === r) {
-        clear();
-        board();
-        return;
-      }
-      const start = (src) => {
-        clear();
-        back();
-        if (src.some((i) => locked.has(i))) {
-          board(
-            "Unlock " +
-              src
-                .filter((i) => locked.has(i))
-                .map(label)
-                .join(", ") +
-              " to move this combo.",
-          );
-          return;
-        }
-        const paths = r.paths.filter(
-          (p) => p !== src && p.every((i) => !locked.has(i)),
-        );
-        if (!paths.length) {
-          board("No unlocked destination fits this combo.");
-          return;
-        }
-        moving = { r, src, paths, anchor: Math.max(0, src.indexOf(grab)) };
-        board();
-        goCell(src[moving.anchor]);
-      };
-      if (source) start(source);
-      else if (r.hits.length === 1) start(r.hits[0]);
-      else
-        promptBox(
-          "Move " + r.title,
-          "Choose the group to move.",
-          r.hits.map((p) => [p.map(label).join(" · "), () => start(p)]),
-        );
-    }
     function relocate(values, src, to) {
       const next = values.slice();
       // Follow each chain of overlapping slots back to its vacated end.
@@ -863,163 +837,21 @@ export function mount(store, png) {
       });
       return next;
     }
-    function paintMove(i = -1) {
-      const { src, paths, anchor, r } = moving;
-      const to = paths.find((p) => p[anchor] === i);
-      const next = to && relocate(hive, src, to);
-      const projected = to && relocate(traits, src, to);
-      const ring = (j, color, dash = "") =>
-        '<polygon transform="translate(' +
-        point(j) +
-        ')" points="48,0 24,41 -24,41 -48,0 -24,-41 24,-41" fill="none" stroke="' +
-        color +
-        '" stroke-width="5" stroke-dasharray="' +
-        dash +
-        '"/>';
-      let html = "";
-      if (to) {
-        for (const j of new Set([...src, ...to])) {
-          html +=
-            '<g transform="translate(' +
-            point(j) +
-            ')">' +
-            (next[j] === "-"
-              ? '<polygon fill="#354462" points="46,0 23,39 -23,39 -46,0 -23,-39 23,-39"/>'
-              : face(next[j]) + statArt(projected[j])) +
-            "</g>" +
-            ring(j, to.includes(j) ? "#ffcf66" : "#80ebdc", "7 4");
-        }
-      } else {
-        for (const p of paths)
-          html +=
-            '<circle cx="' +
-            point(p[anchor])[0] +
-            '" cy="' +
-            (point(p[anchor])[1] - 25) +
-            '" r="6" fill="#ffcf66" stroke="#151c29" stroke-width="2"/>';
-        src.forEach(
-          (j, k) => (html += ring(j, k === anchor ? "#ffcf66" : "white")),
-        );
-      }
-      $("ghost").innerHTML = html;
-      levelLayer(next || hive, projected || traits);
-      if (!moving.drag?.started)
-        $("status").textContent = to
-          ? r.title +
-            " → " +
-            to.map(label).join(" · ") +
-            "  /  " +
-            impact(next, { r, p: to }, projected)
-          : "Drag " +
-            r.title +
-            " or tap a gold dot for " +
-            nameOf(hive[src[anchor]]) +
-            " (" +
-            label(src[anchor]) +
-            ").";
-    }
-    function dropMove(i) {
-      const { src, paths, anchor, r } = moving;
-      const to = paths.find((p) => p[anchor] === i);
-      if (to) {
-        finishEdit(
-          relocate(hive, src, to),
-          i,
-          "Moved " + r.title,
-          relocate(traits, src, to),
-          { r, p: to },
-        );
-        return;
-      }
-      paintMove();
-      if (i !== src[anchor])
-        $("status").textContent =
-          "Choose a gold dot. The whole combo must fit in unlocked slots.";
-    }
     const svg = $("board");
     const targetAt = (e) =>
       Number(
         document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-cell]")
           ?.dataset.cell,
       );
-    svg.addEventListener("pointerdown", (e) => {
-      if (!moving || !e.isPrimary || e.button !== 0) return;
-      const k = moving.src.indexOf(targetAt(e));
-      if (k < 0) {
-        if (e.pointerType === "touch")
-          moving.pan = {
-            x: e.clientX,
-            y: e.clientY,
-            left: $("canvas").scrollLeft,
-            top: $("canvas").scrollTop,
-          };
-        return;
-      }
-      moving.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, k };
-      svg.setPointerCapture(e.pointerId);
-    });
-    svg.addEventListener("pointermove", (e) => {
-      if (!moving || !e.isPrimary) return;
-      const pan = moving.pan;
-      if (pan) {
-        if (
-          Math.hypot(e.clientX - pan.x, e.clientY - pan.y) > 6 ||
-          pan.active
-        ) {
-          pan.active = true;
-          svg.setPointerCapture(e.pointerId);
-          $("canvas").scrollTo(
-            pan.left + pan.x - e.clientX,
-            pan.top + pan.y - e.clientY,
-          );
-        }
-        return;
-      }
-      const d = moving.drag;
-      if (d) {
-        if (!d.started && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 5)
-          return;
-        d.started = true;
-        moving.anchor = d.k;
-      }
-      if (d) previewDrop(snap(e));
-      else if (!pan) previewDrop(snap(e));
-    });
-    svg.addEventListener("pointerup", (e) => {
-      if (stopGroup(e)) return;
-      if (moving && e.isPrimary) moving.pan = null;
-      const d = moving?.drag;
-      if (d?.id !== e.pointerId) return;
-      moving.drag = null;
-      const i = snap(e);
-      clearFeedback();
-      ignoreGroupClick = true;
-      if (d.started || moving.paths.some((p) => p[moving.anchor] === i))
-        dropMove(i);
-      else paintMove();
-    });
-    svg.addEventListener("pointercancel", (e) => {
-      clearFeedback();
-      if (stopGroup(e)) return;
-      if (moving) {
-        moving.pan = null;
-        moving.drag = null;
-        paintMove();
-      }
-    });
-    svg.addEventListener("pointerleave", () => {
-      if (moving && !moving.multi && !moving.drag) {
-        clearFeedback();
-        paintMove();
-      }
-    });
-
     let tool = "v",
       target = -1,
       group = new Set(),
       pan = null,
       space = false;
     let brush = {
+        advanced: false,
+        preserve: false,
+        config: { level: 17, gifted: false, mutation: "", amount: 0 },
         code: "B",
         level: 17,
         mutation: "Attack",
@@ -1030,6 +862,8 @@ export function mount(store, png) {
     const panelEl = $("statPanel"),
       strip = $("brushStrip");
     const isBrush = (k) => ["g", "b", "u"].includes(k);
+    const gear =
+      "M10 2h4l.6 2.5 1.7.8 2.3-1.2 2.8 3-1.3 2.2.7 1.6 2.2.5v3.6l-2.6.6-.8 1.5 1.1 2.1-2.9 2.6-2.2-1.3-1.6.5-.6 2h-3.5l-.6-2-1.6-.8-2.2 1.1-2.7-2.8 1.3-2.2-.7-1.6L1 14v-4l2.5-.6.7-1.6L3 5.6 6 3l2.2 1.3 1.3-.5zM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0";
     const statTools = [
       [
         "g",
@@ -1039,7 +873,7 @@ export function mount(store, png) {
       ],
       [
         "b",
-        "Level",
+        "Levels",
         "M4 19h16M5 14l7-6 7 6M5 9l7-6 7 6",
         "Choose a level above, then tap bees to set it.",
       ],
@@ -1053,7 +887,7 @@ export function mount(store, png) {
     function levelInput(t) {
       return (
         '<label>Level<input aria-label="Bee level" data-field="level" type="number" min="1" max="25" step="1" value="' +
-        t.level +
+        esc(t.level) +
         '"></label>'
       );
     }
@@ -1081,10 +915,69 @@ export function mount(store, png) {
         ">" +
         (t.mutation.endsWith("%") ? "Boost %" : "Boost") +
         '<input aria-label="Mutation value" data-field="amount" type="number" min="0" step="any" value="' +
-        t.amount +
+        esc(t.amount) +
         '"></label>'
       );
     }
+
+    let override = false,
+      selectMode = "";
+    const statsOnly = ({ level, gifted, mutation, amount }) => ({
+      level,
+      gifted,
+      mutation,
+      amount: mutation ? amount : 0,
+    });
+    function sample(code, t) {
+      brush.code = code;
+      brush.config = statsOnly(t);
+      brush.advanced = true;
+      brush.preserve = false;
+      rememberPick(code);
+      back();
+      equip("q");
+      storeAll();
+    }
+    function paintBee(i) {
+      const prior = traits[i],
+        next = fresh();
+      if (brush.advanced)
+        Object.assign(
+          next,
+          statsOnly(brush.preserve && hive[i] !== "-" ? prior : brush.config),
+        );
+      return next;
+    }
+    function statFields(t) {
+      return (
+        '<label class="pair"><input type="checkbox" data-field="gifted" ' +
+        (t.gifted ? "checked" : "") +
+        ">" +
+        tr10("Gifted") +
+        "</label>" +
+        levelInput(t) +
+        mutInput(t)
+      );
+    }
+    function selectChips() {
+      $("selectChips").hidden = tool !== "v" || !!adding;
+      for (const b of $("selectChips").querySelectorAll("[data-select]"))
+        b.setAttribute("aria-pressed", selectMode === b.dataset.select);
+    }
+    $("selectChips").onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      closeBee();
+      clearGesture();
+      if (b.dataset.select)
+        selectMode = selectMode === b.dataset.select ? "" : b.dataset.select;
+      else {
+        selectMode = "";
+        clear();
+      }
+      board();
+    };
+
     function renderStrip() {
       strip.hidden = !["b", "u", "q"].includes(tool);
       if (strip.hidden) {
@@ -1104,16 +997,28 @@ export function mount(store, png) {
               ">Mutation</label>"
             : mutInput(brush)) +
         '<button id="tune" title="Tool settings" aria-label="Tool settings">' +
-        icon("M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zM13 15h4v4h-4z") +
-        "</button>";
-      $("tune").onclick = () => openStat(-1, $("tune"));
-      if (tool === "q") $("bee11").onclick = () => openStat(-1, $("bee11"));
+        icon(gear) +
+        "</button>" +
+        (tool === "q"
+          ? '<button id="overrideBrush" title="Override unlocked bees" aria-label="Override unlocked bees" aria-pressed="' +
+            override +
+            '">' +
+            icon("M4 8h16l-5-5M20 16H4l5 5") +
+            "</button>"
+          : "");
+      if (tool === "q")
+        $("overrideBrush").onclick = () => {
+          override = !override;
+          pressed("overrideBrush", override);
+        };
+      $("tune").onclick = () => openStat($("tune"));
+      if (tool === "q") $("bee11").onclick = () => openStat($("bee11"));
       if (tool === "b" && brush.paired)
         strip.querySelector(".pair").title = mutationName(brush);
     }
     function positionPanel() {
       if (!editor) return;
-      const el = editor.index >= 0 ? cell(editor.index) : editor.anchor;
+      const el = editor.anchor;
       const a = el?.isConnected
         ? el.getBoundingClientRect()
         : strip.getBoundingClientRect();
@@ -1135,27 +1040,46 @@ export function mount(store, png) {
       editor = null;
       panelEl.hidden = true;
     }
-    function openStat(index, anchor, e) {
-      if (index >= 0 && (locked.has(index) || hive[index] === "-")) return;
+    function openStat(anchor, e) {
       view(false);
       closePicker();
       $("tip").hidden = true;
-      editor = { index, anchor, x: e?.clientX, y: e?.clientY };
+      editor = { anchor, x: e?.clientX, y: e?.clientY };
       panelEl.hidden = false;
       renderEditor();
     }
     function renderEditor() {
       if (!editor) return;
-      const i = editor.index,
-        t = i < 0 ? brush : traits[i];
-      if (i < 0 && tool === "q") {
+      if (tool === "q") {
         $("statTitle").textContent = tr10("Brush settings");
         $("statForm").innerHTML =
           '<input type="search" id="filter11" placeholder="' +
           tr10("Search bees") +
           '" aria-label="' +
           tr10("Search bees") +
-          '"><div id="choices11"></div>';
+          '"><div id="choices11"></div><label class="pair"><input type="checkbox" id="advancedBrush" ' +
+          (brush.advanced ? "checked" : "") +
+          ">" +
+          tr10("Advanced") +
+          '</label><div id="advancedFields" ' +
+          (brush.advanced ? "" : "hidden") +
+          ">" +
+          statFields(brush.config) +
+          '<label class="pair"><input type="checkbox" id="keepStats" ' +
+          (brush.preserve ? "checked" : "") +
+          ">" +
+          tr10("Preserve existing stats") +
+          "</label></div>";
+        $("advancedBrush").onchange = (e) => {
+          brush.advanced = e.target.checked;
+          $("advancedFields").hidden = !brush.advanced;
+          positionPanel();
+          storeAll();
+        };
+        $("keepStats").onchange = (e) => {
+          brush.preserve = e.target.checked;
+          storeAll();
+        };
         const field = $("filter11"),
           list = $("choices11");
         field.oninput = () => {
@@ -1203,26 +1127,58 @@ export function mount(store, png) {
         if (!mobile.matches) field.focus({ preventScroll: true });
         return;
       }
-      $("statTitle").textContent =
-        i >= 0
-          ? label(i) + " · " + nameOf(hive[i])
-          : tool === "b"
-            ? "Level settings"
-            : "Mutation settings";
+      $("statTitle").textContent = tr10(
+        tool === "b" ? "Level settings" : "Mutation settings",
+      );
       $("statForm").innerHTML =
-        (i >= 0
-          ? '<label class="pair"><input type="checkbox" data-field="gifted" ' +
-            (t.gifted ? "checked" : "") +
-            ">Gifted</label>"
-          : "") +
-        (i >= 0 || tool === "b" ? levelInput(t) : "") +
-        (i < 0 && tool === "b"
-          ? '<label class="pair"><input type="checkbox" data-field="paired" ' +
-            (t.paired ? "checked" : "") +
-            ">Also set mutation</label>"
-          : "") +
-        (i >= 0 || tool === "u" || t.paired ? mutInput(t) : "");
+        tool === "b"
+          ? levelInput(brush) +
+            '<label class="pair"><input type="checkbox" data-field="paired" ' +
+            (brush.paired ? "checked" : "") +
+            ">Also set mutation</label>" +
+            (brush.paired ? mutInput(brush) : "")
+          : mutInput(brush);
       positionPanel();
+    }
+    const describeBee = (code) => ({
+      name: nameOf(code),
+      color: tone(code),
+      rarity: rarity(code),
+    });
+    function returnGear(gear) {
+      if (!gear) return;
+      inventory = [...inventory, gear];
+      stock.reset();
+    }
+    // Only detach on a newly invalidating edit. Opening an older project or
+    // moving an existing bee must never silently rewrite its attachment.
+    function checkedTraits(code, old, value, storeGear) {
+      const gear = value.beequip;
+      if (!gear || gear !== old?.beequip || old === value) return value;
+      const t = templateFor(gear),
+        bee = describeBee(code);
+      const why = restriction(t, bee, value);
+      if (!why || (value.level >= old.level && restriction(t, bee, old)))
+        return value;
+      storeGear(gear);
+      notice8(gear.name + " moved to Inventory. " + why);
+      const next = { ...value };
+      delete next.beequip;
+      return next;
+    }
+    function applyTraits(i, value) {
+      traits[i] = checkedTraits(hive[i], traits[i], value, returnGear);
+    }
+    // Combo repair/placement can change a reused bee's mutation. Match on
+    // identity because its old slot may now hold a different bee.
+    function checkRoster(codes, data, storeGear) {
+      const previous = new Map(
+        traits.filter((v) => v.beequip).map((v) => [v.id, v]),
+      );
+      if (!previous.size) return data;
+      return data.map((v, i) =>
+        checkedTraits(codes[i], previous.get(v.id), v, storeGear),
+      );
     }
     function updateBee(i, patch) {
       if (hive[i] === "-" || locked.has(i)) return;
@@ -1231,7 +1187,7 @@ export function mount(store, png) {
       if (!v.mutation) v.amount = 0;
       if (Object.keys(v).every((k) => v[k] === old[k])) return;
       remember();
-      traits[i] = v;
+      applyTraits(i, v);
       if (advanced()) catalog();
       draw(label(i) + " · " + nameOf(hive[i]) + statText(v));
     }
@@ -1247,17 +1203,31 @@ export function mount(store, png) {
             : el.value;
       if (el.type === "number" && (!Number.isFinite(val) || !el.validity.valid))
         return;
-      const i = panelEl.contains(el) ? editor?.index : -1;
-      const patch = { [key]: val };
-      if (key === "mutation" && val && !(i >= 0 ? traits[i] : brush).amount)
-        patch.amount = 1;
-      if (i >= 0) updateBee(i, patch);
-      else Object.assign(brush, patch);
+      if (tool === "q" && panelEl.contains(el)) {
+        brush.config[key] = val;
+        if (key === "mutation") {
+          brush.config.amount = val ? brush.config.amount || 1 : 0;
+          const input = $("advancedFields").querySelector(
+            "[data-field=amount]",
+          );
+          input.value = brush.config.amount;
+          input.parentElement.hidden = !val;
+          input.parentElement.firstChild.textContent = tr10(
+            val.endsWith("%") ? "Boost %" : "Boost",
+          );
+          el.style.color = mutationColors[val] || "";
+          positionPanel();
+        }
+        storeAll();
+        return;
+      }
+      if (key === "mutation" && val && !brush.amount) brush.amount = 1;
+      brush[key] = val;
       if (key === "mutation" || key === "paired") {
         renderStrip();
         renderEditor();
-        if (key === "paired" && val && !editor) openStat(-1, $("tune"));
-      } else if (panelEl.contains(el) && i < 0) renderStrip();
+        if (key === "paired" && val && !editor) openStat($("tune"));
+      } else if (panelEl.contains(el)) renderStrip();
     }
     for (const root of [strip, panelEl]) {
       root.addEventListener("input", statInput);
@@ -1266,12 +1236,12 @@ export function mount(store, png) {
           e.target.type === "number" &&
           (!e.target.validity.valid || !e.target.value)
         )
-          e.target.value = (
-            root === strip || editor?.index < 0 ? brush : traits[editor.index]
-          )[e.target.dataset.field];
+          e.target.value = (tool === "q" ? brush.config : brush)[
+            e.target.dataset.field
+          ];
       });
     }
-    $("editStats").onclick = () => openStat(first);
+    $("editStats").onclick = () => showBee(hive[first], cell(first), first);
     $("closeStat").onclick = closeStat;
     $("canvas").addEventListener("scroll", positionPanel);
     window.addEventListener("resize", positionPanel);
@@ -1288,7 +1258,7 @@ export function mount(store, png) {
         return;
       e.preventDefault();
       if (k && k !== tool) equip(k);
-      openStat(-1, null, e);
+      openStat(null, e);
     });
     let dismissClick = false;
     document.addEventListener(
@@ -1297,7 +1267,7 @@ export function mount(store, png) {
         dismissClick = false;
         if (!editor || panelEl.contains(e.target)) return;
         closeStat();
-        if (e.target.closest("#canvas")) {
+        if (e.target.closest("#canvas") && !e.target.closest("[data-cell]")) {
           dismissClick = true;
           e.stopPropagation();
           e.preventDefault();
@@ -1342,37 +1312,13 @@ export function mount(store, png) {
         "v",
         "Select",
         "M5 3l15 10-8 1-4 7z",
-        "Drag a bee or select two slots to swap.",
-      ],
-      [
-        "r",
-        "Replace",
-        "M4 8h16l-4-4m4 12H4l4 4",
-        "Pick a slot and search for a replacement.",
-      ],
-      [
-        "m",
-        "Move combo",
-        "M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4",
-        "Drag a matched combo or tap a bee to choose its destination.",
-      ],
-      [
-        "p",
-        "Place combo",
-        "M9 3l6 3v7l-6 3-6-3V6zM17 12v10m-5-5h10",
-        "Tap a slot to search, then choose a location and confirm with ✓.",
-      ],
-      [
-        "s",
-        "Multi-select",
-        "M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4M9 9h6v6H9z",
-        "Drag a box or tap bees. Drag the group to move.",
+        "Drag to swap. Shift adds bees. Hold a combo member to move the combo.",
       ],
       [
         "i",
         "Eyedropper",
         "M14 6l4 4-10 10-5 1 1-5zM12 4l8 8M16 6l3-3a2 2 0 0 1 3 3l-3 3",
-        "Pick a species to switch to Brush.",
+        "Copy a bee and its stats to Brush.",
       ],
       [
         "q",
@@ -1402,9 +1348,7 @@ export function mount(store, png) {
     const icon = (d) =>
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
     tools.push(...statTools);
-    tools.sort(
-      (a, b) => "vsriqmpbguleh".indexOf(a[0]) - "vsriqmpbguleh".indexOf(b[0]),
-    );
+    tools.sort((a, b) => "viqbguleh".indexOf(a[0]) - "viqbguleh".indexOf(b[0]));
     $("belt").innerHTML =
       tools
         .map(
@@ -1438,9 +1382,11 @@ export function mount(store, png) {
       equip(b.dataset.tool);
     };
     function equip(k) {
+      closeBee();
       const focused =
         document.activeElement?.closest("[data-cell]")?.dataset.cell;
       clear();
+      selectMode = "";
       tool = k;
       space = false;
       closeStat();
@@ -1457,17 +1403,14 @@ export function mount(store, png) {
       for (const b of $("belt").querySelectorAll("[data-tool]"))
         b.setAttribute("aria-pressed", b.dataset.tool === tool);
       $("canvas").classList.toggle("pan", tool === "h" || space);
-      $("canvas").classList.toggle("moveMode", tool === "m" && showing() < 0);
-      $("canvas").classList.toggle("hasGroup", tool === "s" && group.size > 0);
-      $("planGo").hidden = !plan;
+      selectChips();
+      $("canvas").classList.toggle("hasGroup", group.size > 0);
       group.forEach((i) => cell(i).classList.add("multi"));
-      if (!msg && first < 0 && !bee && showing() < 0 && !moving)
+      if (!msg && first < 0 && !bee && showing() < 0)
         $("status").textContent = group.size
           ? group.size + " selected · Drag to move"
           : mobile.matches && tool === "q"
-            ? tr10(
-                "Drag across empty slots. Tap the bee above to change species.",
-              )
+            ? tr10("Drag to paint. Tap the bee to change species.")
             : tools.find((t) => t[0] === tool)[3];
       boxEl.dataset.mode = tool;
       $("modeName").textContent = tools.find((t) => t[0] === tool)[1];
@@ -1476,7 +1419,7 @@ export function mount(store, png) {
       $("viewOptions").hidden = !on;
       $("viewMenu").setAttribute("aria-expanded", on);
       $("viewMenu").innerHTML = icon(
-        on ? "M5 9l7 7 7-7" : "M3 5h18M3 12h18M3 19h18",
+        on ? "M5 9l7 7 7-7" : "M3 4h18M3 12h18M3 20h18",
       );
       const r = $("viewMenu").getBoundingClientRect();
       Object.assign($("viewOptions").style, {
@@ -1485,14 +1428,19 @@ export function mount(store, png) {
       });
     }
     view(false);
+    $("openLocal").onclick = () => $("localFile").click();
+    $("localFile").onchange = (e) => {
+      read8(e.target.files[0]);
+      e.target.value = "";
+    };
+    $("shareImage").onclick = () => imagePanel8();
     $("viewMenu").onclick = () => view($("viewOptions").hidden);
     function closePicker() {
       if (target >= 0) cell(target)?.classList.remove("target");
       target = -1;
       $("picker").hidden = true;
-      searchType = "";
-      $("findBee").placeholder = "Search bees";
-      $("findBee").setAttribute("aria-label", "Search replacement bees");
+      $("findBee").placeholder = tr10("Search bees");
+      $("findBee").setAttribute("aria-label", tr10("Search bees"));
     }
     function alignPicker() {
       if (target < 0) return;
@@ -1538,13 +1486,9 @@ export function mount(store, png) {
     }
     function results() {
       const q = query($("findBee").value);
-      if (searchType) {
-        placementResults(q);
-        return;
-      }
       $("results").innerHTML =
         species
-          .filter((b) => query(b.name).includes(q))
+          .filter((b) => query(b.name + " Bee").includes(q))
           .sort((a, b) => a.name.localeCompare(b.name))
           .map((b) => {
             const v = b.code,
@@ -1587,11 +1531,6 @@ export function mount(store, png) {
     };
     $("results").onclick = (e) => {
       const v = e.target.closest("button")?.dataset.replace;
-      const d = e.target.closest("button")?.dataset;
-      if (d?.pattern !== undefined) {
-        armCombo(recipes[+d.pattern], target);
-        return;
-      }
 
       if (v && target >= 0) {
         const i = target;
@@ -1627,52 +1566,8 @@ export function mount(store, png) {
           .map((p) => ({ r, p })),
       );
     }
-    function moveAt(i) {
-      const hits = matchesAt(i);
-      if (!hits.length) {
-        temporary = true;
-        tool = "v";
-        first = i;
-        board("Choose another slot · Move combo resumes after this edit.");
-        goCell(i);
-        return;
-      }
-      if (hits.length === 1) {
-        beginMove(hits[0].r, hits[0].p, i);
-        return;
-      }
-      picker(i, "Move which combo?", false);
-      $("results").innerHTML = "";
-      for (const { r, p } of hits) {
-        const b = document.createElement("button");
-        b.innerHTML =
-          r.icon +
-          "<span>" +
-          esc(r.title) +
-          "<br><small>" +
-          p.map(label).join(" · ") +
-          "</small></span>";
-        b.onclick = () => beginMove(r, p, i);
-        $("results").append(b);
-      }
-      alignPicker();
-      $("results").firstChild.focus({ preventScroll: true });
-    }
-    let temporary = false,
-      plan = null,
-      searchType = "",
-      ignoreGroupClick = false;
-    function searchPanel(i, title, type) {
-      picker(i, title, true);
-      searchType = type;
-      const hint =
-        type === "patterns" ? "Search combos or bees" : "Search bee or slot ID";
-      $("findBee").placeholder = hint;
-      $("findBee").setAttribute("aria-label", hint);
-      results();
-      $("findBee").focus({ preventScroll: true });
-    }
-    let busy11 = new Set();
+    let ignoreGroupClick = false,
+      busy11 = new Set();
     // Use the same one-unit default as the manual requirement repair.
     function comboTraits(r, k, t) {
       const gift = r.gift.includes(r.cells[k][0]) && !t.gifted;
@@ -1684,8 +1579,14 @@ export function mount(store, png) {
         ...(mutate ? { mutation: r.mut, amount: 1 } : {}),
       };
     }
-    function makePlan(r, path, reuse = true) {
-      const src = path.map((i, k) => (hive[i] === r.cells[k][0] ? i : -1));
+    function makePlan(r, path, reuse = true, drag = false) {
+      // A matching bee already under the drop is also an optional donor.
+      const src = path.map((i, k) =>
+        hive[i] === r.cells[k][0] &&
+        (reuse || !drag || groups.Event.includes(hive[i]))
+          ? i
+          : -1,
+      );
       if (
         path.some(
           (i, k) =>
@@ -1698,7 +1599,9 @@ export function mount(store, png) {
         .map((_, i) => i)
         .filter((i) => !locked.has(i) && !src.includes(i));
       const missing = [],
-        reuseSlots = [];
+        reuseSlots = drag
+          ? src.filter((i) => i >= 0 && !groups.Event.includes(hive[i]))
+          : [];
       for (let k = 0; k < src.length; k++) {
         if (src[k] >= 0) continue;
         const v = r.cells[k][0];
@@ -1720,134 +1623,6 @@ export function mount(store, png) {
       }
       if (pool.length < missing.length) return null;
       return { r, path, src, missing, pool, reuseSlots };
-    }
-
-    function placementResults(q) {
-      const root = $("results");
-      if (searchType === "patterns") {
-        const list = recipes
-          .filter((r) => query(r.search).includes(q))
-          .sort(
-            (a, b) =>
-              Number(saved.has(b.i)) - Number(saved.has(a.i)) ||
-              a.missing - b.missing ||
-              a.title.localeCompare(b.title),
-          );
-        root.innerHTML =
-          list
-            .map(
-              (r) =>
-                '<button data-pattern="' +
-                r.i +
-                '">' +
-                r.icon +
-                "<span>" +
-                esc(r.title) +
-                "<small>" +
-                esc(r.names) +
-                "</small></span><small>" +
-                (r.missing ? "Missing " + r.missing : "Ready") +
-                "</small></button>",
-            )
-            .join("") || "<p>No matching combos</p>";
-      } else {
-        const list = plan.pool
-          .filter(
-            (i) =>
-              !plan.choices.includes(i) &&
-              query(label(i) + " " + nameOf(hive[i])).includes(q),
-          )
-          .sort(
-            (a, b) =>
-              Number(hive[b] === "-") - Number(hive[a] === "-") || a - b,
-          );
-        root.innerHTML =
-          list
-            .map(
-              (i) =>
-                '<button data-donor="' +
-                i +
-                '">' +
-                (hive[i] === "-"
-                  ? "<span>＋</span>"
-                  : '<svg viewBox="-50 -45 100 90">' +
-                    face(hive[i]) +
-                    "</svg>") +
-                label(i) +
-                " · " +
-                esc(nameOf(hive[i])) +
-                "<small>" +
-                (matchesAt(i).length ? "In combo" : "") +
-                "</small></button>",
-            )
-            .join("") || "<p>No matching unlocked slots</p>";
-      }
-      root.scrollTop = 0;
-      alignPicker();
-    }
-
-    function dragGroup(i, e) {
-      const src = [...group],
-        [x, y] = point(src[0]);
-      const paths = hive
-        .map((_, j) => {
-          const [u, v] = point(j);
-          return src.map((k) => {
-            const [a, b] = point(k);
-            return byXY.get([a + u - x, b + v - y].join());
-          });
-        })
-        .filter(
-          (p) =>
-            p.every((j) => Number.isInteger(j) && !locked.has(j)) &&
-            p[0] !== src[0],
-        );
-      moving = {
-        r: { title: "Group" },
-        src,
-        paths,
-        anchor: src.indexOf(i),
-        multi: true,
-        drag: {
-          id: e.pointerId,
-          x: e.clientX,
-          y: e.clientY,
-          k: src.indexOf(i),
-        },
-      };
-      svg.insertAdjacentHTML(
-        "beforeend",
-        '<g id="ghost" pointer-events="none"></g>',
-      );
-      svg.setPointerCapture(e.pointerId);
-    }
-    function stopGroup(e) {
-      if (!moving?.multi || moving.drag.id !== e.pointerId) return false;
-      const { src, paths, anchor, drag } = moving;
-      const i = snap(e),
-        to = paths.find((p) => p[anchor] === i);
-      moving = null;
-      ignoreGroupClick = true;
-      if (e.type === "pointercancel") {
-        board();
-        return true;
-      }
-      if (!drag.started) {
-        group.delete(src[anchor]);
-        board();
-        return true;
-      }
-      if (!to) {
-        board("Group unchanged · Choose unlocked slots inside the hive.");
-        return true;
-      }
-      const next = relocate(hive, src, to);
-      commitRoster(next, relocate(traits, src, to));
-      group = new Set(to);
-      current = i;
-      draw();
-      goCell(i);
-      return true;
     }
 
     $("canvas").addEventListener(
@@ -1925,45 +1700,71 @@ export function mount(store, png) {
       }
     };
     titleMode(false);
-    function mountTitle() {
-      const slot = $("idleTitle"),
-        bar = document.querySelector(".boardHead .bar");
-      const parent =
-        $("canvas").closest("section").clientWidth <= 560 ? slot : bar;
-      if (nameBox.parentElement !== parent) parent.prepend(nameBox);
+    function syncZoom() {
+      const bar = nameBox.parentElement;
+      const compact = bar.clientWidth < uiPx(575);
+      if (compact === bar.classList.contains("compactZoom")) return;
+      bar.classList.toggle("compactZoom", compact);
+      const controls = $("zoomControls");
+      if (compact) controls.setAttribute("popover", "auto");
+      else controls.removeAttribute("popover");
+    }
+    for (const button of document.querySelectorAll("[popovertarget]")) {
+      const popup = $(button.getAttribute("popovertarget"));
+      popup.addEventListener("beforetoggle", (e) => {
+        if (e.newState !== "open") return;
+        const box = button.getBoundingClientRect();
+        popup.style.top = Math.min(box.bottom + 4, innerHeight * 0.65) + "px";
+        popup.style.left =
+          Math.max(6, Math.min(innerWidth - uiPx(240) - 8, box.left)) + "px";
+      });
+      popup.addEventListener("click", (e) => {
+        const action = e.target.closest("button");
+        if (action && popup.id !== "zoomControls" && action.id !== "multi")
+          popup.hidePopover();
+      });
     }
 
     function useTool(i) {
       if (tool === "v") return false;
       if (tool === "q") {
-        if (hive[i] === "-") place(brush.code, i);
+        if (
+          !locked.has(i) &&
+          (override || hive[i] === "-") &&
+          !(
+            groups.Event.includes(brush.code) &&
+            hive.includes(brush.code) &&
+            hive[i] !== brush.code
+          )
+        ) {
+          const next = hive.slice(),
+            data = traits.slice();
+          next[i] = brush.code;
+          data[i] = paintBee(i);
+          commitInventory(
+            {
+              ...snapshot(),
+              h: next,
+              traits: data,
+              inventory: withoutGear(inventory, traits[i]),
+            },
+            "Painted",
+          );
+        }
         return true;
       }
       if (isBrush(tool)) {
         applyBrush(i);
         return true;
       }
-      if (tool === "m") moveAt(i);
-      else if (tool === "p")
-        searchPanel(i, "Place combo · " + label(i), "patterns");
-      else if (tool === "l") {
+      if (tool === "l") {
         remember();
         toggle(locked, i);
         draw(label(i) + (locked.has(i) ? " locked" : " unlocked"));
       } else if (tool === "i") {
-        if (hive[i] !== "-") {
-          brush.code = hive[i];
-          equip("q");
-        }
+        if (hive[i] !== "-") sample(hive[i], traits[i]);
       } else if (locked.has(i)) board(label(i) + " is locked.");
-      else if (tool === "r") {
-        picker(i, "Replace · " + label(i) + " · " + nameOf(hive[i]), true);
-        results();
-        $("findBee").focus({ preventScroll: true });
-      } else if (tool === "s") {
-        toggle(group, i);
-        board();
-      } else if (tool === "e") removeAt(i);
+      else if (tool === "e") removeAt(i);
       return true;
     }
     const boxEl = $("canvas");
@@ -2028,61 +1829,51 @@ export function mount(store, png) {
           beginPan(e);
           return;
         }
-        // Only claim unused drag surfaces. Shift-drag still draws a marquee.
-        if (
-          e.button === 0 &&
-          !space &&
-          !(e.shiftKey && (tool === "s" || tool === "v"))
-        ) {
-          const slot = e.target.closest("[data-cell]");
-          const selecting =
-            !adding &&
-            !moving &&
-            !bee &&
-            showing() < 0 &&
-            (tool === "v" || tool === "s");
-          if (
-            !slot ||
-            (selecting && tool === "v" && hive[slot.dataset.cell] === "-")
-          ) {
-            beginPan(
-              e,
-              selecting ? (slot ? Number(slot.dataset.cell) : -1) : null,
-            );
-            e.stopImmediatePropagation();
-            return;
-          }
-        }
-        if (adding || e.button !== 0 || showing() >= 0) return;
+        if (e.button !== 0 || adding) return;
         if (space || tool === "h") {
           beginPan(e);
           e.stopPropagation();
           return;
         }
-        if (startPaint(e)) return;
-        if (!moving) startGesture(e);
-        if (tool === "s" && !moving && group.has(targetAt(e))) {
-          dragGroup(targetAt(e), e);
-          e.stopPropagation();
+        const slot = e.target.closest("[data-cell]");
+        const i = slot ? Number(slot.dataset.cell) : -1;
+        const selecting = tool === "v" && !bee && showing() < 0;
+        const mode = mobile.matches ? selectMode : "";
+        if (
+          e.target.closest("[data-equipped]") &&
+          !e.shiftKey &&
+          !e.altKey &&
+          !mode
+        ) {
+          e.stopImmediatePropagation();
+          const index = Number(
+            e.target.closest("[data-equipped]").dataset.equipped,
+          );
+          startGesture(e, index, "equipment");
           return;
         }
-        if (tool === "m" && !moving) {
-          const i = targetAt(e),
-            hits = matchesAt(i);
-          if (hits.length === 1 && !hits[0].p.some((j) => locked.has(j))) {
-            beginMove(hits[0].r, hits[0].p, i);
-            if (moving) {
-              moving.drag = {
-                id: e.pointerId,
-                x: e.clientX,
-                y: e.clientY,
-                k: moving.anchor,
-              };
-              svg.setPointerCapture(e.pointerId);
-            }
-            e.stopPropagation();
-          }
+        const combo = e.target.closest("[data-active-combo]");
+        if (selecting && combo && !e.shiftKey && mode !== "box") {
+          ignoreGroupClick = true;
+          e.stopPropagation();
+          clear();
+          board();
+          showCombo(recipes[+combo.dataset.activeCombo], cell(i >= 0 ? i : 0));
+          return;
         }
+        if (
+          selecting &&
+          (e.shiftKey || mode === "box" || (i >= 0 && hive[i] !== "-"))
+        ) {
+          startGesture(e, i, mode);
+          return;
+        }
+        if (!slot || selecting) {
+          beginPan(e, selecting ? i : null);
+          e.stopImmediatePropagation();
+          return;
+        }
+        if (showing() < 0) startPaint(e);
       },
       true,
     );
@@ -2107,19 +1898,6 @@ export function mount(store, png) {
     );
     for (const ev of ["pointercancel", "pointerup", "lostpointercapture"])
       boxEl.addEventListener(ev, endPan, true);
-    svg.addEventListener("pointerover", (e) => {
-      if (tool !== "m" || moving || showing() >= 0) return;
-      svg
-        .querySelectorAll(".hoverMatch")
-        .forEach((el) => el.classList.remove("hoverMatch"));
-      for (const { p } of matchesAt(targetAt(e)))
-        p.forEach((j) => cell(j).classList.add("hoverMatch"));
-    });
-    svg.addEventListener("pointerleave", () =>
-      svg
-        .querySelectorAll(".hoverMatch")
-        .forEach((el) => el.classList.remove("hoverMatch")),
-    );
     window.addEventListener("keyup", (e) => {
       if (e.code === "Space") {
         space = false;
@@ -2187,8 +1965,8 @@ export function mount(store, png) {
         next &&
         resolvePatterns(
           next,
-          moving && !moving.multi && moving.paths.includes(slots)
-            ? { r: moving.r, p: slots }
+          gesture?.combo && gesture.to === slots
+            ? { r: gesture.combo, p: slots }
             : preferred,
           data,
         );
@@ -2246,89 +2024,156 @@ export function mount(store, png) {
               : "No combo changes");
       info.hidden = false;
     }
-    function previewDrop(i) {
-      if (!moving) return;
-      const { src, paths, anchor } = moving;
-      const to = paths.find((p) => p[anchor] === i);
-      paintMove(i);
-      if (to)
-        feedback(relocate(hive, src, to), to, "", relocate(traits, src, to));
-      else if (i === src[anchor]) clearFeedback();
-      else
-        feedback(
-          null,
-          i >= 0 ? [i] : src,
-          locked.has(i)
-            ? "Locked slot"
-            : "No fit · Choose unlocked slots inside the hive",
-        );
+    function stopHold() {
+      clearTimeout(gesture?.timer);
+      $("holdRing").hidden = true;
     }
-    function startGesture(e) {
-      const i = snap(e);
-      if (moving || bee || showing() >= 0 || e.button !== 0 || !e.isPrimary)
-        return;
-      const select = tool === "v" && !e.shiftKey;
-      if (!select && tool !== "s" && !(tool === "v" && e.shiftKey)) return;
-      if (tool === "s" && group.has(i)) return;
-      gesture = {
+    function clearGesture() {
+      stopHold();
+      if (gesture?.gear) dragFace.hidden = true;
+      gesture = null;
+      $("marquee").hidden = $("stashZone").hidden = true;
+      $("singleGhost")?.remove();
+      clearFeedback();
+    }
+    function activeAt(i) {
+      return recipes.find((r) => r.hits.some((path) => path.includes(i)));
+    }
+    function startGesture(e, i, mode) {
+      clearGesture();
+      const box = e.shiftKey || mode === "box";
+      const d = (gesture = {
         id: e.pointerId,
         x: e.clientX,
         y: e.clientY,
         i,
-        select,
+        box,
         add: e.shiftKey,
+        remove: e.altKey,
+        toggle: mode === "multi",
         prior: new Set(group),
         started: false,
-      };
+        src: group.has(i) ? [...group] : [i],
+      });
       boxEl.setPointerCapture(e.pointerId);
       e.stopPropagation();
+      if (mode === "equipment") {
+        d.gear = traits[i].beequip;
+        d.src = [i];
+        return;
+      }
+      const r = activeAt(i);
+      if (box || e.altKey || locked.has(i) || d.src.length > 1 || !r) return;
+      const ring = $("holdRing");
+      ring.hidden = false;
+      ring.style.left = e.clientX + "px";
+      ring.style.top =
+        Math.max(21, e.clientY - (e.pointerType === "touch" ? 62 : 34)) + "px";
+      d.timer = setTimeout(() => {
+        if (gesture !== d || d.started) return;
+        stopHold();
+        d.combo = r;
+        d.src = r.hits.find((p) => p.includes(i));
+        d.started = true;
+        gestureMove(e);
+      }, 350);
+    }
+    function destination(d, j) {
+      if (j < 0 || d.src.some((i) => locked.has(i))) return;
+      if (d.combo)
+        return d.combo.paths.find(
+          (p) => p[d.src.indexOf(d.i)] === j && p.every((v) => !locked.has(v)),
+        );
+      const [x, y] = point(d.i),
+        [u, v] = point(j);
+      const path = d.src.map((i) => {
+        const [a, b] = point(i);
+        return byXY.get([a + u - x, b + v - y].join());
+      });
+      return path.every((i) => Number.isInteger(i) && !locked.has(i))
+        ? path
+        : null;
+    }
+    function ghost(h, data, slots) {
+      $("singleGhost")?.remove();
+      svg.insertAdjacentHTML(
+        "beforeend",
+        '<g id="singleGhost" pointer-events="none" aria-hidden="true" opacity=".74">' +
+          [...new Set(slots)]
+            .map(
+              (j) =>
+                '<g transform="translate(' +
+                point(j) +
+                ')">' +
+                (h[j] === "-"
+                  ? '<polygon points="46,0 23,39 -23,39 -46,0 -23,-39 23,-39" fill="#293950"/>'
+                  : face(h[j]) + statArt(data[j])) +
+                "</g>",
+            )
+            .join("") +
+          "</g>",
+      );
+      levelLayer(h, data);
     }
     function gestureMove(e) {
       const d = gesture;
-      if (!d || d.id !== e.pointerId) return;
-      if (!d.started && Math.hypot(d.x - e.clientX, d.y - e.clientY) < 6)
+      if (!d || e.pointerId !== d.id || d.remove) return;
+      if (!d.started && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6)
         return;
+      stopHold();
       d.started = true;
-      if (d.select) {
-        if (d.i < 0 || locked.has(d.i) || hive[d.i] === "-") return;
+      if (!d.box) {
+        if (d.src.some((i) => locked.has(i))) {
+          feedback(null, d.src, "Locked slot");
+          return;
+        }
+        const zone = $("stashZone");
+        zone.hidden = false;
         const j = snap(e);
-        d.to = j;
+        if (d.gear) {
+          if (dragFace.hidden) {
+            dragFace.innerHTML = stock.art(d.gear);
+            dragFace.classList.add("gearIcon");
+            dragFace.hidden = false;
+          }
+          dragFace.style.left = e.clientX + "px";
+          dragFace.style.top = e.clientY + "px";
+          d.store = j < 0;
+          zone.classList.toggle("over", d.store);
+          return;
+        }
+        const store =
+          j < 0 &&
+          (inside(boxEl.getBoundingClientRect(), e) ||
+            document
+              .elementFromPoint(e.clientX, e.clientY)
+              ?.closest("#links,#trace") != null);
+        if (d.hover === j && store === d.store) return;
+        d.hover = j;
+        d.store = store;
+        zone.classList.toggle("over", d.store);
+        d.to = destination(d, j);
         $("singleGhost")?.remove();
         levelLayer();
-        if (j === d.i) {
+        d.src.forEach((i) => cell(i).classList.toggle("leaving", d.store));
+        if (d.store || j === d.i) {
           clearFeedback();
           return;
         }
-        if (j < 0 || locked.has(j)) {
+
+        if (!d.to) {
           feedback(
             null,
             [j < 0 ? d.i : j],
-            j < 0 ? "Outside hive" : "Locked slot",
+            locked.has(j) ? "Locked slot" : "No fit here",
           );
           return;
         }
-        const next = hive.slice();
-        [next[d.i], next[j]] = [next[j], next[d.i]];
-        svg.insertAdjacentHTML(
-          "beforeend",
-          '<g id="singleGhost" pointer-events="none">' +
-            [j, d.i]
-              .map(
-                (k) =>
-                  '<g transform="translate(' +
-                  point(k) +
-                  ')">' +
-                  (next[k] === "-"
-                    ? '<polygon points="46,0 23,39 -23,39 -46,0 -23,-39 23,-39" fill="#293950"/>'
-                    : face(next[k]) + statArt(traits[k === j ? d.i : j])) +
-                  "</g>",
-              )
-              .join("") +
-            "</g>",
-        );
-        levelLayer(next, swapped(d.i, j));
-        feedback(next, [j], "", swapped(d.i, j));
-        cell(d.i).classList.add("inPlay");
+        const next = relocate(hive, d.src, d.to),
+          data = relocate(traits, d.src, d.to);
+        ghost(next, data, [...d.src, ...d.to]);
+        feedback(next, d.to, "", data);
+        d.src.forEach((i) => cell(i).classList.add("inPlay"));
       } else {
         const x = Math.min(d.x, e.clientX),
           y = Math.min(d.y, e.clientY),
@@ -2361,45 +2206,125 @@ export function mount(store, png) {
         $("status").textContent = d.set.size + " selected";
       }
     }
+    function confirmBreak(d, apply) {
+      const touched = new Set([...d.src, ...(d.to || [])]);
+      const moved = d.to ? relocate(traits, d.src, d.to) : null;
+      const movedCodes = d.to ? relocate(hive, d.src, d.to) : null;
+      const broken = recipes.filter(
+        (r) =>
+          r !== d.combo &&
+          r.hits.some((p) => {
+            if (!p.some((i) => touched.has(i))) return false;
+            if (!d.to) return true;
+            if (
+              d.prior.has(d.i) &&
+              p.some((i) => d.to.includes(i) && !d.src.includes(i))
+            )
+              return true;
+            // Swapping identical members inside their own combo keeps it intact.
+            const ids = new Set(p.map((i) => traits[i].id));
+            return !r.paths.some((path) =>
+              path.every(
+                (j, k) => ids.has(moved[j].id) && hive[p[k]] === movedCodes[j],
+              ),
+            );
+          }),
+      );
+      if (!broken.length) return apply();
+      const dlg = $("dialog");
+      dlg.innerHTML =
+        '<h2 id="dialogtitle">' +
+        tr10("Break combo?") +
+        "</h2><p>" +
+        tr10("This will break the following combos") +
+        " — " +
+        esc(broken.map((r) => r.title).join(", ")) +
+        '</p><button id="keepCombo">' +
+        tr10("No") +
+        '</button><button class="primary" id="breakCombo">' +
+        tr10("Yes") +
+        "</button>";
+      $("keepCombo").onclick = () => dlg.close();
+      $("breakCombo").onclick = () => {
+        dlg.close();
+        apply();
+      };
+      dlg.showModal();
+    }
+    function storeDrag(d) {
+      let frame = snapshot();
+      const choices = storeChoices(frame, recipes, label, nameOf);
+      for (const i of d.combo ? [d.i] : d.src) {
+        const choice = choices.find((c) =>
+          d.combo
+            ? c.item.recipe === d.combo.id
+            : c.item.kind === "bees" && c.slots[0] === i,
+        );
+        if (!choice) return;
+        frame = deposit(frame, choice, fresh, newBeeId);
+      }
+      commitInventory(frame, "Store from hive");
+    }
+    function bounce(i) {
+      cell(i)?.classList.add("bounce");
+      $("status").textContent = tr10("Move canceled");
+    }
     function endGesture(e) {
       const d = gesture;
       if (!d || d.id !== e.pointerId) return;
       if (e.type === "pointerup" && d.started) gestureMove(e);
-      gesture = null;
+      clearGesture();
       ignoreGroupClick = true;
-      $("marquee").hidden = true;
       if (e.type !== "pointerup") {
         board();
         return;
       }
-      if (!d.started) {
-        if (d.add && tool === "v") equip("s");
-        if (d.i >= 0) choose(d.i);
-        else {
-          clear();
-          board();
-        }
+      if (d.gear) {
+        if (!d.started) equipment.edit(d.i);
+        else if (d.store) equipment.store(d.i, d.gear);
+        else board();
         return;
       }
-      if (!d.select) {
+      if (!d.started) {
+        if (d.remove || d.box || d.toggle) {
+          first = -1;
+          if (d.remove) group.delete(d.i);
+          else if (d.i >= 0 && !locked.has(d.i) && hive[d.i] !== "-") {
+            if (d.toggle && !d.add) toggle(group, d.i);
+            else group.add(d.i);
+          }
+          board();
+        } else tapBee(d.i, e);
+        return;
+      }
+      if (d.box) {
         clear();
-        tool = "s";
         group = d.set;
         board();
         return;
       }
-      const j = d.to;
-      if (j >= 0 && j !== d.i && !locked.has(j)) {
-        const next = hive.slice();
-        [next[d.i], next[j]] = [next[j], next[d.i]];
-        finishEdit(
-          next,
-          j,
-          "Swapped " + label(d.i) + " and " + label(j),
-          swapped(d.i, j),
-        );
-      } else board("Move canceled");
+      board();
+      if (d.src.some((i) => locked.has(i))) return bounce(d.i);
+      if (d.store) return confirmBreak(d, () => storeDrag(d));
+      if (!d.to || d.to.every((v, k) => v === d.src[k])) return bounce(d.i);
+      confirmBreak(d, () => {
+        const next = relocate(hive, d.src, d.to),
+          data = relocate(traits, d.src, d.to);
+        const priority = d.combo ? { r: d.combo, p: d.to } : preferred;
+        commitRoster(next, data, priority);
+        clear();
+        if (!d.combo && d.prior.has(d.i)) group = new Set(d.to);
+        current = d.to[d.src.indexOf(d.i)];
+        draw();
+      });
     }
+    window.addEventListener("blur", () => {
+      if (gesture) {
+        clearGesture();
+        board();
+      }
+    });
+
     boxEl.addEventListener("pointermove", gestureMove);
     for (const ev of ["pointerup", "pointercancel", "lostpointercapture"])
       boxEl.addEventListener(ev, endGesture);
@@ -2422,15 +2347,7 @@ export function mount(store, png) {
     boxEl.addEventListener(
       "wheel",
       (e) => {
-        if (
-          pan ||
-          e.ctrlKey ||
-          e.metaKey ||
-          !e.deltaY ||
-          e.shiftKey ||
-          gesture ||
-          moving?.drag
-        )
+        if (pan || e.ctrlKey || e.metaKey || !e.deltaY || e.shiftKey || gesture)
           return;
         e.preventDefault();
         changeZoom(
@@ -2463,7 +2380,10 @@ export function mount(store, png) {
           ...tools.map(([k, n]) => [k.toUpperCase(), n]),
           ["Middle drag", "Pan with any tool"],
           ["Space", "Hold to pan"],
-          ["Shift + drag", "Add to selection"],
+          ["Shift + click", "Add to selection"],
+          ["Alt + click", "Deselect bee"],
+          ["Shift + drag", "Box selection"],
+          ["Hold 350 ms", "Move whole combo"],
           ["F", "Fit hive"],
           ["Ctrl Z / Y", "Undo / redo"],
           ["Esc", "Cancel"],
@@ -2493,7 +2413,7 @@ export function mount(store, png) {
           "</kbd><div>" +
           tr10(
             mobile.matches && k === "q"
-              ? "Drag across empty slots. Tap the bee above to change species."
+              ? "Drag to paint. Tap the bee to change species."
               : desc,
           ) +
           "</div>";
@@ -2605,24 +2525,19 @@ export function mount(store, png) {
         title = el.textContent;
       el.title = title;
       el.setAttribute("aria-label", title);
-      el.innerHTML =
-        `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>` +
-        (el.closest("header") ? `<span>${title}</span>` : "");
+      el.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>`;
+      if (el.closest("header")) {
+        const label = document.createElement("span");
+        label.textContent = title;
+        el.append(label);
+      }
     }
     function sizeBoard() {
       if (adding?.paused) requestAnimationFrame(position9);
-      mountTitle();
+      syncZoom();
       let box = $("canvas");
       if (!box.clientHeight) return;
-      const area = box.closest("section"),
-        width = box.clientWidth;
-      const fullHeight =
-        box.clientHeight + (area.classList.contains("tight") ? uiPx(46) : 0);
-      const tight =
-        area.clientWidth > 560 &&
-        width - (Math.max(uiPx(450), fullHeight) * 428) / 921 < uiPx(440);
-      if (tight !== area.classList.contains("tight"))
-        area.classList.toggle("tight", tight);
+      const width = box.clientWidth;
       const base = Math.max(
         1,
         Math.min(box.clientHeight, ((width - 12) * 921) / 428),
@@ -2680,10 +2595,9 @@ export function mount(store, png) {
       if (i < 0) return;
       remember();
       toggle(locked, i);
-      const resume = temporary;
       clear();
       current = i;
-      if (!resume) first = i;
+      first = i;
       draw();
       goCell(i);
     }
@@ -2712,6 +2626,7 @@ export function mount(store, png) {
     function snapshot() {
       return {
         h: hive.slice(),
+        inventory,
         traits: traits.slice(),
         preferred,
         kept,
@@ -2724,6 +2639,9 @@ export function mount(store, png) {
       later.length = 0;
     }
     function restore(x) {
+      cancelPickup();
+      inventory = x.inventory ?? [];
+      stock.reset();
       hive = x.h.slice();
       traits = x.traits.slice();
       preferred = x.preferred;
@@ -2785,12 +2703,12 @@ export function mount(store, png) {
       $("editStats").hidden =
         !active || tool !== "v" || locked.has(first) || hive[first] === "-";
       $("bin").title = active
-        ? "Remove " + nameOf(hive[first]) + " from " + label(first)
+        ? "Remove " + nameOf(hive[first]) + " from " + label(first) + " (Del)"
         : "Remove bee";
       if (active && !msg)
         $("status").textContent = isLocked
           ? label(first) + " is locked. Use the padlock to unlock."
-          : "Choose another slot to swap.";
+          : "Drag to move or swap.";
       if (candidate) {
         const { recipe: r, cells } = candidate;
         $("status").textContent =
@@ -2817,9 +2735,6 @@ export function mount(store, png) {
       pressed("outlines", overlays);
       paintTools(msg);
 
-      $("score").textContent = count10(
-        recipes.filter((r) => r.hits.length).length,
-      );
       let top = "";
       if (candidate)
         candidate.cells.forEach((i, k) => {
@@ -2851,8 +2766,10 @@ export function mount(store, png) {
           i === dest ||
           i === first
         ) {
-          const text = (locked.has(i) ? "L " : "") + label(i);
-          top += `<g transform="translate(${x} ${y - 23})"><rect x="-26" y="-11" width="52" height="22" rx="6" fill="${locked.has(i) ? "#812c45" : "#0a1426"}"/><text y="6" font-size="16" font-weight="700" text-anchor="middle" fill="white">${text}</text></g>`;
+          const lock = locked.has(i)
+            ? '<g data-lock-icon transform="translate(-15 0)" fill="white"><path d="M-4 -1v-3a4 4 0 0 1 8 0v3" fill="none" stroke="white" stroke-width="2"/><rect x="-6" y="-2" width="12" height="10" rx="2"/><circle cy="2" r="1.5" fill="#812c45"/></g>'
+            : "";
+          top += `<g transform="translate(${x} ${y - 23})"><rect x="-26" y="-11" width="52" height="22" rx="6" fill="${lock ? "#812c45" : "#0a1426"}"/>${lock}<text x="${lock ? 8 : 0}" y="6" font-size="16" font-weight="700" text-anchor="middle" fill="white">${label(i)}</text></g>`;
         }
       }
       $("board").insertAdjacentHTML(
@@ -2860,16 +2777,6 @@ export function mount(store, png) {
         '<g pointer-events="none" aria-hidden="true">' + top + "</g>",
       );
       positionActions();
-
-      if (moving) {
-        $("cancel").hidden = false;
-        moving.src.forEach((i) => cell(i).classList.add("movable"));
-        $("board").insertAdjacentHTML(
-          "beforeend",
-          '<g id="ghost" pointer-events="none" aria-hidden="true"></g>',
-        );
-        paintMove();
-      }
     }
     function focusRows() {
       for (const id of ["list", "catalog"]) {
@@ -2914,34 +2821,61 @@ export function mount(store, png) {
       };
     }
     function filters() {
-      for (const [id, keys] of [
-        ["bees", ["bt", "rar", "col", "bs"]],
-        ["links", ["ct", "need", "size", "kind", "cs"]],
-      ]) {
-        let n =
-          keys.filter((k) => $(k).selectedIndex > 0).length +
-          (id === "links" ? extra.size : 0);
-        const b = $(id).querySelector(".filtertoggle");
-        const open = !$(id).classList.contains("folded");
-        b.textContent = "Filters" + (n ? " · " + n : "") + (open ? " ▴" : " ▾");
-        b.setAttribute("aria-expanded", open);
+      for (const b of document.querySelectorAll("[data-favorites]")) {
+        const on = $(b.dataset.favorites).value === "Favorites";
+        b.setAttribute("aria-pressed", on);
+        b.innerHTML = favoriteIcon;
       }
     }
-    for (const id of ["bees", "links"]) {
-      const root = $(id);
-      root.classList.add("folded");
-      root.querySelector(".filtertoggle").onclick = () => {
-        root.classList.toggle("folded");
-        filters();
+    for (const b of document.querySelectorAll("[data-favorites]")) {
+      const field = $(b.dataset.favorites);
+      b.onclick = () => {
+        field.value =
+          field.value === "Favorites" ? field.options[0].value : "Favorites";
+        field.dispatchEvent(new Event("change"));
       };
+      field.addEventListener("change", filters);
     }
+    $("gearReset").addEventListener("click", () => queueMicrotask(filters));
     $("bs").onchange = () => {
       order = $("bs").value;
       catalog();
       $("catalog").scrollTop = 0;
     };
-    $("grid").onclick = () =>
-      pressed("grid", $("catalog").classList.toggle("grid"));
+    function bindView(button, list) {
+      function updateView() {
+        const grid = list.classList.contains("grid");
+        button.setAttribute("aria-pressed", grid);
+        button.innerHTML =
+          icon(
+            grid
+              ? "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"
+              : "M3 4h18v16H3zM7 9h3v6H7zM14 10h4m-4 4h4",
+          ) + (grid ? "grid" : "rows");
+      }
+      button.onclick = () => {
+        list.classList.toggle("grid");
+        updateView();
+      };
+      updateView();
+    }
+    bindView($("grid"), $("catalog"));
+    bindView($("inventoryGrid"), $("stored"));
+    const categories = document.querySelectorAll("[data-category]");
+    for (const button of categories)
+      button.onclick = () => {
+        closeBee();
+        for (const tab of categories) {
+          tab.setAttribute("aria-pressed", tab === button);
+          $(tab.dataset.category).hidden = tab !== button;
+        }
+        const combos = button.dataset.category === "comboPane";
+        const gear = button.dataset.category === "equipPane";
+        const list = combos ? $("list") : gear ? $("equipList") : $("catalog");
+        if (gear) gearCatalog.render();
+        $("grid").setAttribute("aria-controls", list.id);
+        bindView($("grid"), list);
+      };
     $("cs").onchange = () => {
       sort = $("cs").value;
       library();
@@ -2956,7 +2890,6 @@ export function mount(store, png) {
     }
     function untrace() {
       if (lit >= 0 || candidate) {
-        plan = null;
         candidate = null;
         lit = -1;
         board();
@@ -3019,7 +2952,8 @@ export function mount(store, png) {
       for (let id of ["links", "bees"])
         $(id).classList.toggle("show", id === p);
       document.body.classList.toggle("focus", focus);
-      document.body.classList.toggle("wide", wide);
+      $("comboPane").classList.toggle("expandedCatalog", wide);
+      closeBee();
       $("expand").textContent = wide ? "Back to hive ↙" : "Expand ↗";
       filters();
     }
@@ -3058,10 +2992,9 @@ export function mount(store, png) {
               : "#ffab95";
         if (r.hits.length) n++;
       }
-      $("score").textContent = n + " matches";
     }
     function star(k, title, on) {
-      return `<button class="star" data-star="${k}" aria-label="Favorite ${esc(title)}" aria-pressed="${on}">${on ? "★" : "☆"}</button>`;
+      return `<button class="star" data-star="${k}" aria-label="Favorite ${esc(title)}" aria-pressed="${on}">${favoriteIcon}</button>`;
     }
     function empty(name, msg) {
       return `<div class="empty">No ${name} found.<p>${msg}</p><button data-empty>Clear filters</button></div>`;
@@ -3110,15 +3043,19 @@ export function mount(store, png) {
                 : order === "rarity"
                   ? rarity
                   : "Bees";
+            const count =
+              title === rarity
+                ? list.filter((x) => x.rarity === rarity).length
+                : list.length;
             const heading =
               group === title
                 ? ""
-                : `<button class="group fold" data-fold="${title}" aria-expanded="${!fold.has(title)}">${title}</button>`;
+                : `<button class="group fold" data-count="${count}" style="--dot:${colors[title] || "transparent"}" data-fold="${title}" aria-expanded="${!fold.has(title)}">${title}</button>`;
             group = title;
             if (fold.has(title)) return heading;
             return (
               heading +
-              `<div class="card species ${bee === v ? "on" : ""}"><button class="arm" data-bee="${v}" aria-label="Place ${name}, ${counts[v] || 0} in hive" aria-pressed="${bee === v}">${svgFace(v)}<div>${name}<span>${color} · ${counts[v] || 0} in hive</span></div></button>${star(v, name, fav.has(v))}<button class="plus11" data-bee="${v}" title="Add bee" aria-label="Add ${name}"><svg aria-hidden="true" viewBox="0 0 18 18"><path d="M3 9H15 M9 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button></div>`
+              `<div class="card species" style="--tone:${colors[rarity]}"><button class="arm" data-bee="${v}" aria-haspopup="dialog" aria-label="${name} Bee · ${tr10(color)} · ${t10(bonuses[abc.indexOf(v)])}">${svgFace(v)}<div>${name} Bee<span>${color} · ${rarity}</span><span>${t10(bonuses[abc.indexOf(v)])}</span></div></button>${star(v, name, fav.has(v))}</div>`
             );
           })
           .join("") ||
@@ -3211,7 +3148,7 @@ export function mount(store, png) {
             : missing
               ? "Missing " + r.missing
               : "Rearrange";
-      return `<article class="card recipe" data-combo="${r.i}" style="--tone:${r.tint}"><div class="comboHead">${r.icon}<div><h3>${esc(r.title)}</h3><small>${esc(r.names)}</small></div><button class="add8" data-op="add8:${r.i}" title="Place on hive" aria-label="Place ${esc(r.title)} on hive"><svg aria-hidden="true" viewBox="0 0 18 18"><path d="M3 9H15 M9 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button><div class="pair8">${star(r.i, r.title, saved.has(r.i))}<button class="lens" data-${matched ? "view" : "shape"}="${r.i}" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button></div></div><p>${esc(r.effect)}</p><div class="summary"><span class="info">${info}</span><span class="badge" style="color:${matched ? "#87ebc9" : r.need ? ["", "", "", "#ffda62", "#cf9afa", "#ff995a"][r.state] : !missing ? "#90ceff" : missing === 1 ? "#ffd475" : missing === 2 ? "#ffb074" : "#ff988a"}">${status}</span></div>${reqCard10(r)}</article>`;
+      return `<article class="card recipe" data-combo="${r.i}" style="--tone:${r.tint}"><div class="comboHead"><button class="comboOpen" data-recipe="${r.i}" aria-label="${esc(r.title)}" aria-haspopup="dialog">${r.icon}<span><b>${esc(r.title)}</b><small>${esc(r.cells.map(([v]) => nameOf(v)).join(" · "))}</small><small>${t10(r.effect)}</small></span></button><button class="add8" data-op="add8:${r.i}" title="Place on hive" aria-label="Place ${esc(r.title)} on hive">${icon("M12 2l9 5v10l-9 5-9-5V7zM8 12h8m-4-4 4 4-4 4")}</button><div class="pair8">${star(r.i, r.title, saved.has(r.i))}<button class="lens" data-${matched ? "view" : "shape"}="${r.i}" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button></div></div><p>${esc(r.effect)}</p><div class="summary"><span class="info">${info}</span><span class="badge" style="color:${matched ? "#87ebc9" : r.need ? ["", "", "", "#ffda62", "#cf9afa", "#ff995a"][r.state] : !missing ? "#90ceff" : missing === 1 ? "#ffd475" : missing === 2 ? "#ffb074" : "#ff988a"}">${status}</span></div>${reqCard10(r)}</article>`;
     }
     function library() {
       $("ct").options[1].textContent = tr10(
@@ -3250,25 +3187,19 @@ export function mount(store, png) {
       if (lit >= 0 && !list.includes(recipes[lit])) untrace();
       if (opened >= 0 && !list.includes(recipes[opened])) opened = -1;
       $("cc").textContent = list.length + " of 125 patterns";
-      let group = -1;
-      $("list").innerHTML =
-        list
-          .map((r) => {
-            const heading =
-              group === r.state
-                ? ""
-                : `<button class="group comboGroup" data-group="${r.state}" aria-expanded="${!collapsedGroups.has(r.state)}">${tr10(["Active", "Rearrange", "Missing bees", "Needs gifting", "Needs mutation", "Needs both"][r.state])} · ${list.filter((c) => c.state === r.state).length}</button>`;
-            group = r.state;
-            if (collapsedGroups.has(r.state)) return heading;
-            return heading + comboCard(r);
-          })
-          .join("") ||
-        empty(
+      if (list.length) {
+        const folded = collapsedGroups.has(-1);
+        $("list").innerHTML =
+          `<button class="group fold comboGroup" data-group="-1" data-count="${list.length}" aria-expanded="${!folded}">${tr10("Combos")}</button>` +
+          (folded ? "" : list.map(comboCard).join(""));
+      } else {
+        $("list").innerHTML = empty(
           "combos",
           ct === "Favorites"
             ? "Use ☆ on any pattern to save it."
             : "Try fewer filters or another bee.",
         );
+      }
       syncHighlight();
     }
     function board(msg = "") {
@@ -3284,13 +3215,12 @@ export function mount(store, png) {
         preview
           .map(
             (v, i) =>
-              `<g role="button" tabindex="${i === current ? 0 : -1}" data-cell="${i}" aria-label="${label(i)} ${esc(tr10(nameOf(v)))}${v === "-" ? "" : esc(tr10(statText(traits[i])))}${locked.has(i) ? " " + esc(tr10("locked")) : ""}" class="${i === first ? "chosen" : ""}" transform="translate(${point(i)})" opacity="${selected.length ? (selected.includes(i) ? 1 : 0.3) : prefs.dim && !matchesAt(i).length ? 0.42 : 1}"><title>${label(i)} · ${esc(tr10(nameOf(v)))}${v === "-" ? "" : esc(tr10(statText(traits[i])))}</title>${v === "-" ? '<polygon points="46,0 23,39 -23,39 -46,0 -23,-39 23,-39" fill="#354462"/><text fill="white" font-size="24" text-anchor="middle" y="7">+</text>' : face(v)}</g>`,
+              `<g role="button" tabindex="${i === current ? 0 : -1}" data-cell="${i}" aria-label="${label(i)} ${esc(tr10(nameOf(v)))}${v === "-" ? "" : esc(tr10(statText(traits[i])) + (traits[i].beequip ? " · " + traits[i].beequip.name : ""))}${locked.has(i) ? " " + esc(tr10("locked")) : ""}" class="${i === first ? "chosen" : ""}" transform="translate(${point(i)})" opacity="${selected.length ? (selected.includes(i) ? 1 : 0.3) : prefs.dim && !matchesAt(i).length ? 0.42 : 1}"><title>${label(i)} · ${esc(tr10(nameOf(v)))}${v === "-" ? "" : esc(tr10(statText(traits[i])) + (traits[i].beequip ? " · " + traits[i].beequip.name : ""))}</title>${v === "-" ? '<polygon points="46,0 23,39 -23,39 -46,0 -23,-39 23,-39" fill="#354462"/><text fill="white" font-size="24" text-anchor="middle" y="7">+</text>' : face(v)}</g>`,
           )
           .join("") +
         recipes
           .filter(
             (r) =>
-              !moving &&
               !adding?.choice &&
               !candidate &&
               (lit === r.i || (lit < 0 && overlays)),
@@ -3299,11 +3229,14 @@ export function mount(store, png) {
           .flatMap((r) => r.hits.map((p) => outline(r, p)))
           .join("") +
         recipes.map(pending10).join("");
+      let badges = "";
       hive.forEach((v, i) => {
-        if (v !== "-")
-          cell(i).insertAdjacentHTML("beforeend", statArt(traits[i]));
+        if (v === "-") return;
+        cell(i).insertAdjacentHTML("beforeend", statArt(traits[i]));
+        if (traits[i].beequip)
+          badges += `<g transform="translate(${point(i)})" opacity="${cell(i).getAttribute("opacity")}">${equipment.badge(traits[i].beequip, i)}</g>`;
       });
-
+      $("board").insertAdjacentHTML("beforeend", badges);
       $("undo").disabled = !hist.length;
       $("cancel").hidden = first < 0 && !bee && lit < 0;
       pressed("outlines", overlays);
@@ -3312,19 +3245,16 @@ export function mount(store, png) {
         (bee
           ? "Place " + nameOf(bee) + " · Choose an empty slot"
           : first >= 0
-            ? label(first) +
-              " · " +
-              nameOf(hive[first]) +
-              " · Select another slot"
+            ? label(first) + " · " + nameOf(hive[first]) + " · Drag to move"
             : lit >= 0
               ? recipes[lit].title +
                 " · " +
                 recipes[lit].hits
                   .map((p) => p.map(label).join(" / "))
                   .join(", ")
-              : "Select two bees to swap or highlight a combo.");
+              : "Drag a bee to move or swap it.");
       decorate(msg);
-      if (!moving) levelLayer();
+      levelLayer();
       if (ready) {
         if (adding) showAdd();
         else {
@@ -3344,16 +3274,10 @@ export function mount(store, png) {
       adding = null;
       controls9.hidden = true;
       closeStat();
-      gesture = null;
-      $("marquee").hidden = true;
-      if (temporary) {
-        temporary = false;
-        tool = "m";
-      }
-      plan = null;
+      clearGesture();
+      closeBee();
       closePicker();
       group.clear();
-      moving = null;
       candidate = null;
       first = lit = -1;
       bee = "";
@@ -3386,11 +3310,23 @@ export function mount(store, png) {
       n[i] = "-";
       finishEdit(n, i, "Removed " + nameOf(hive[i]) + " from " + label(i));
     }
+    function deleteSelection() {
+      const slots = [...group].filter((i) => !locked.has(i) && hive[i] !== "-");
+      if (!group.size) return removeAt(first);
+      if (!slots.length) return;
+      const next = hive.slice();
+      for (const i of slots) next[i] = "-";
+      finishEdit(
+        next,
+        slots[0],
+        "Removed " + slots.length + (slots.length === 1 ? " bee" : " bees"),
+      );
+    }
+    $("bin").setAttribute("aria-keyshortcuts", "Delete");
     $("bin").onclick = () => removeAt(first);
     $("canvas").addEventListener(
       "click",
       (e) => {
-        if (plan) return;
         if (showing() < 0) return;
         e.preventDefault();
         e.stopPropagation();
@@ -3421,16 +3357,23 @@ export function mount(store, png) {
           : label(i) + " · " + nameOf(v) + " Bee placed",
       );
     }
-    function choose(i) {
+    let lastTap = null;
+    function tapBee(i, e) {
+      const now = performance.now();
+      const twice =
+        first === i &&
+        lastTap?.i === i &&
+        now - lastTap.time < 420 &&
+        Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 16;
+      choose(i, twice);
+      lastTap = twice ? null : { i, time: now, x: e.clientX, y: e.clientY };
+    }
+    function choose(i, details = false) {
       if (adding) {
         commitAdd(i);
         return;
       }
 
-      if (moving) {
-        dropMove(i);
-        return;
-      }
       if (showing() >= 0) {
         untrace();
         goCell(i);
@@ -3448,36 +3391,50 @@ export function mount(store, png) {
         return;
       }
       if (useTool(i)) {
-        if (target < 0 && !moving) goCell(i);
+        if (target < 0) goCell(i);
         return;
       }
-      if (first !== i && (locked.has(i) || locked.has(first))) {
-        clear();
+      clear();
+      if (hive[i] === "-") {
+        board();
+        if (locked.has(i)) return notice8(label(i) + " is locked.");
+        picker(i, tr10("Add bee") + " · " + label(i), true);
+        results();
+        $("findBee").focus({ preventScroll: true });
+      } else {
         first = i;
-      } else if (first === i) clear();
-      else if (first < 0) first = i;
-      else {
-        const a = first,
-          n = hive.slice();
-        [n[a], n[i]] = [n[i], n[a]];
-        const msg = "Swapped " + label(a) + " and " + label(i);
-        finishEdit(n, i, msg, swapped(a, i));
-        return;
+        board();
+        if (details) showBee(hive[i], cell(i), i);
       }
-      board();
-      goCell(i);
     }
     $("board").onclick = (e) => {
+      const badge = e.target.closest("[data-equipped]");
+      if (badge) return equipment.edit(+badge.dataset.equipped);
       let c = e.target.closest("[data-cell]");
-      if (c && e.shiftKey && !temporary && !plan && tool === "v") {
-        equip("s");
-      }
       if (c) choose(+c.dataset.cell);
     };
     document.onkeydown = (e) => {
-      if (prefDlg.open || news17.open) return;
+      if (
+        e.target.closest?.("[data-equipped]") &&
+        ["Enter", " "].includes(e.key)
+      ) {
+        e.preventDefault();
+        equipment.edit(+e.target.closest("[data-equipped]").dataset.equipped);
+        return;
+      }
+      if (prefDlg.open || news17.open || $("inventoryDialog").open) return;
       if (dlg.open) return;
       if ($("dialog").open) return;
+      if (e.key === "Escape" && (pickup || !beeDetail.hidden)) {
+        cancelPickup();
+        closeBee(true);
+        if (group.size || first >= 0) {
+          clear();
+          board();
+        }
+        return;
+      }
+      if (e.key === "Escape" && stock.cancel()) return;
       if (editor && e.key === "Escape") {
         closeStat();
         return;
@@ -3486,11 +3443,10 @@ export function mount(store, png) {
         return;
 
       if (e.key === "Escape") {
-        if (gesture || moving?.drag) {
+        if (gesture || group.size || selectMode) {
           e.preventDefault();
-          gesture = null;
-          moving = null;
-          $("marquee").hidden = true;
+          selectMode = "";
+          clear();
           board();
           return;
         }
@@ -3502,11 +3458,6 @@ export function mount(store, png) {
         if (!$("viewOptions").hidden) {
           view(false);
           $("viewMenu").focus();
-          return;
-        }
-        if (plan || temporary) {
-          clear();
-          board();
           return;
         }
         if (tool !== "v") {
@@ -3521,7 +3472,8 @@ export function mount(store, png) {
         !e.altKey
       ) {
         if (e.key === "?") {
-          settings();
+          e.preventDefault();
+          openKeybindings();
           return;
         }
         if (e.key.toLowerCase() === "f") {
@@ -3541,13 +3493,6 @@ export function mount(store, png) {
         }
       }
 
-      if (moving && e.key === "Escape") {
-        e.preventDefault();
-        clear();
-        board();
-        goCell();
-        return;
-      }
       if (e.key === "Escape" && showing() >= 0) {
         e.preventDefault();
         untrace();
@@ -3593,16 +3538,33 @@ export function mount(store, png) {
         }
         return;
       }
-      let i = +e.target.dataset.cell;
-      if (!Number.isInteger(i)) return;
-      if (e.key === "Delete" && first >= 0 && !e.repeat) {
+      if (e.key === "Delete" && (first >= 0 || group.size)) {
+        if (
+          e.defaultPrevented ||
+          e.isComposing ||
+          e.target.isContentEditable ||
+          e.ctrlKey ||
+          e.metaKey ||
+          e.altKey ||
+          e.shiftKey ||
+          gesture ||
+          pickup ||
+          adding ||
+          painting ||
+          target >= 0 ||
+          !beeDetail.hidden ||
+          (mobile.matches && pane)
+        )
+          return;
         e.preventDefault();
-        removeAt(first);
+        if (!e.repeat) deleteSelection();
         return;
       }
+      let i = +e.target.dataset.cell;
+      if (!Number.isInteger(i)) return;
       if (e.key === "F2") {
-        equip("r");
-        choose(i);
+        equip("v");
+        choose(i, true);
         return;
       }
       if (["Enter"].includes(e.key)) {
@@ -3620,7 +3582,6 @@ export function mount(store, png) {
         cell(i).tabIndex = -1;
         cell(j).tabIndex = 0;
         goCell(j);
-        if (moving) paintMove(j);
       }
     };
     function resetB() {
@@ -3682,6 +3643,515 @@ export function mount(store, png) {
       if (s.has(k)) s.delete(k);
       else s.add(k);
     }
+    const beeDetail = $("beeDetail"),
+      hint = $("beeHint"),
+      dragFace = $("catalogDrag");
+    let detailButton = null,
+      pickup = null;
+
+    function rememberPick(v) {
+      if (recent.includes(v)) recent.splice(recent.indexOf(v), 1);
+      recent.unshift(v);
+      recent.length = Math.min(12, recent.length);
+    }
+    function closeBee(restore = false) {
+      if ($("beeEdit")?.contains(document.activeElement))
+        document.activeElement.blur();
+      hint.hidden = beeDetail.hidden = true;
+      $("gearEdit")?.remove();
+      if (restore) detailButton?.focus({ preventScroll: true });
+      detailButton = null;
+    }
+    function dock(el, anchor) {
+      const left = $("bees").getBoundingClientRect().right + 8;
+      el.style.left = Math.min(left, innerWidth - el.offsetWidth - 8) + "px";
+      el.style.top =
+        Math.max(8, Math.min(anchor.top, innerHeight - el.offsetHeight - 8)) +
+        "px";
+    }
+    function showBee(v, button, i = -1) {
+      lastTap = null;
+      closeBee();
+      closeStat();
+      closePicker();
+      detailButton = button;
+      const name = nameOf(v);
+      const color = colors[rarity(v)],
+        bonus = t10(bonuses[abc.indexOf(v)]);
+      if (i < 0) {
+        $("beeProfile").innerHTML =
+          `<h2 id="beeHeading" class="catalogHeading">${tr10("Bee details")}</h2>
+          <div class="catalogPortrait" style="--tone:${color}">${svgFace(v)}
+          <div><b>${name} Bee</b><div>${tone(v)} · ${rarity(v)}</div></div></div>
+          <div class="catalogBonus"><span>${tr10("Gifted hive bonus")}</span>${bonus}</div>`;
+      } else {
+        editProfile(i, v, color, bonus);
+      }
+      openProfile(button);
+    }
+    function editProfile(i, v, color, bonus) {
+      const t = traits[i],
+        r = activeAt(i),
+        lockedBee = locked.has(i);
+      $("beeProfile").innerHTML =
+        `<h2 id="beeHeading" style="color:${color}">${nameOf(v)} Bee</h2>
+        <form id="beeEdit">
+          <fieldset ${lockedBee ? "disabled" : ""}>
+            <div class="profileHead">${svgFace(v)}<div>
+              <b style="color:${color}">${rarity(v)}</b><span>${tone(v)}</span>
+              ${levelInput(t)}
+              <span>ID · ${label(i)} ${lockedBee ? tr10("Locked") : ""}</span>
+            </div></div>
+            <div class="traitRow">
+              <label class="giftToggle" title="${tr10("Gifted")}"><input type="checkbox" aria-label="${tr10("Gifted")}" data-field="gifted" ${t.gifted ? "checked" : ""}>${favoriteIcon}</label>
+              ${mutInput(t)}
+            </div>
+          </fieldset>
+          ${t.beequip ? '<button id="memberGear" type="button">Beequip · ' + esc(t.beequip.name) + "</button>" : ""}
+          ${r ? '<button id="memberCombo" type="button">' + esc(r.title) + " ↗</button>" : ""}
+        </form>
+        <div class="giftBonus"><b>★ ${tr10("Gifted Hive Bonus")}</b><div>${bonus}</div></div>`;
+      if (t.beequip) $("memberGear").onclick = () => equipment.edit(i);
+      if (r) $("memberCombo").onclick = () => showCombo(r, cell(i));
+      const form = $("beeEdit");
+      const field = (k) => form.querySelector('[data-field="' + k + '"]');
+      field("level").required = true;
+      field("amount").required = true;
+      field("amount").title = tr10("Mutation value");
+      field("mutation").onchange = (e) => {
+        const m = e.target.value,
+          a = field("amount");
+        e.target.style.color = mutationColors[m] || "";
+        a.parentElement.hidden = !m;
+        a.parentElement.firstChild.textContent = tr10(
+          m.endsWith("%") ? "Boost %" : "Boost",
+        );
+        a.value = m ? a.valueAsNumber || 1 : 0;
+      };
+      form.onkeydown = (e) => {
+        if (e.key === "Enter" && e.target.type === "number") {
+          e.preventDefault();
+          e.target.blur();
+        }
+      };
+      form.onsubmit = (e) => e.preventDefault();
+      form.onchange = (e) => {
+        if (traits[i].id !== t.id || locked.has(i)) return;
+        if (!e.target.validity.valid) {
+          e.target.value = traits[i][e.target.dataset.field];
+          return;
+        }
+        updateBee(i, {
+          level: field("level").valueAsNumber,
+          gifted: field("gifted").checked,
+          mutation: field("mutation").value,
+          amount: field("amount").valueAsNumber,
+        });
+        if (!traits[i].beequip) $("memberGear")?.remove();
+        if (!activeAt(i)) $("memberCombo")?.remove();
+      };
+    }
+    function requirements(r) {
+      return [
+        tr10("Gifted") +
+          " · " +
+          (r.gift ? [...new Set(r.gift)].map(nameOf).join(", ") : tr10("None")),
+        tr10("Mutation") + " · " + tr10(r.mut || "None"),
+      ];
+    }
+    function showCombo(r, button) {
+      closeBee();
+      closeStat();
+      closePicker();
+      const [g, m] = requirements(r);
+      $("beeProfile").innerHTML = `<h2 id="beeHeading">${esc(r.title)}</h2>
+        <div class="comboPortrait">${r.icon}</div>
+        <h3>${tr10("Required bees")}</h3>
+        <div class="requiredBees">${Object.entries(r.req)
+          .map(
+            ([code, n]) =>
+              "<div>" +
+              svgFace(code) +
+              esc(nameOf(code)) +
+              " Bee × " +
+              n +
+              "</div>",
+          )
+          .join("")}</div>
+        <div class="profileRate">${esc(g)}</div><div class="profileRate">${esc(m)}</div>
+        <div class="giftBonus"><b>${tr10("Hive bonus")}</b><div>${t10(r.effect)}</div></div>
+        ${r.hits.length ? "<p>" + tr10("Active") + " · " + slotNames10(r.hits[0]) + "</p>" : ""}`;
+      openProfile(button);
+    }
+    function openProfile(button) {
+      detailButton = button;
+      $("closeBee").setAttribute("aria-label", tr10("Close details"));
+      beeDetail.hidden = false;
+      beeDetail.scrollTop = 0;
+      if (!mobile.matches) {
+        const rect = button.getBoundingClientRect();
+        dock(beeDetail, rect);
+        if (button.closest("#board")) {
+          const x =
+            rect.right + 8 + beeDetail.offsetWidth <= innerWidth
+              ? rect.right + 8
+              : rect.left - 8 - beeDetail.offsetWidth;
+          beeDetail.style.left = Math.max(8, x) + "px";
+        }
+      } else beeDetail.removeAttribute("style");
+      $("closeBee").focus({ preventScroll: true });
+    }
+    $("closeBee").onclick = () => closeBee(true);
+    window.addEventListener("resize", () => closeBee());
+    document.addEventListener(
+      "pointerdown",
+      (e) => {
+        if (!beeDetail.contains(e.target)) closeBee();
+      },
+      true,
+    );
+    $("catalog").addEventListener("pointerover", (e) => {
+      const b = e.target.closest("[data-bee]");
+      if (
+        !b ||
+        e.pointerType !== "mouse" ||
+        !matchMedia("(hover: hover) and (pointer: fine)").matches ||
+        !beeDetail.hidden ||
+        pickup
+      )
+        return;
+      const v = b.dataset.bee;
+      hint.innerHTML = `<b style="color:${colors[rarity(v)]}">${nameOf(v)} Bee</b><div>${tone(v)} · ${rarity(v)}</div><p>${t10(bonuses[abc.indexOf(v)])}</p>`;
+      hint.hidden = false;
+      dock(hint, b.getBoundingClientRect());
+    });
+    $("catalog").onpointerout = () => {
+      hint.hidden = true;
+    };
+    $("catalog").addEventListener("scroll", () => {
+      hint.hidden = true;
+    });
+
+    const gearCatalog = beequipCatalog({
+      favoriteIcon,
+      colors,
+      faceFor: (name) => {
+        const code = abc[bees.indexOf(name.replace(/ Bee$/, ""))];
+        if (!code) return esc(name);
+        return `<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="5" fill="${colors[rarity(code)]}"/><use href="#face${code}"/></svg>`;
+      },
+      $,
+      esc,
+      hint,
+      beeDetail,
+      dock,
+      openProfile,
+      closeBee,
+      closePicker,
+      closeStat,
+      storeAll,
+    });
+    const stock = inventoryView({
+      $,
+      esc,
+      icon,
+      tr: tr10,
+      nameOf,
+      svgFace,
+      recipes,
+      label,
+      snapshot,
+      fresh,
+      newId: newBeeId,
+      commit: commitInventory,
+    });
+    const equipment = equipmentView({
+      $,
+      esc,
+      cell,
+      describe: describeBee,
+      snapshot,
+      gearCatalog,
+      openProfile,
+      closeBee,
+      closeStat,
+      closePicker,
+      commitInventory,
+    });
+    function commitInventory(next, action) {
+      remember();
+      next.traits = checkRoster(next.h, next.traits, (gear) => {
+        next.inventory = [...next.inventory, gear];
+      });
+      restore(next);
+      clear();
+      opened = -1;
+      inventoryAction = action;
+      try {
+        draw(action);
+      } finally {
+        inventoryAction = null;
+      }
+    }
+    // Touch keeps native scrolling until the hold wins. Track the contact on
+    // window because collapsing the sheet hides its original event target.
+    function pickupButton(e) {
+      if (e.target.closest(".recipe") && !e.target.closest("button"))
+        return e.target.closest(".recipe").querySelector(".comboOpen");
+      return e.target.closest(
+        "[data-bee],[data-stored],[data-recipe],[data-template]",
+      );
+    }
+    const withoutGear = (items, t) =>
+      t.beequip ? [...items, t.beequip] : items;
+    function startPickup(b, p, touch) {
+      cancelPickup();
+      const item = b.dataset.stored && stock.pickup(b.dataset.stored);
+      if (b.dataset.stored && !item) return;
+      const template = gearCatalog.byId.get(b.dataset.template);
+      pickup = {
+        item: template
+          ? {
+              kind: "beequips",
+              id: newBeeId(),
+              name: template.name,
+              potential: 0,
+              wax: "",
+              stats: [],
+            }
+          : item,
+        v: b.dataset.bee,
+        r: recipes[b.dataset.recipe],
+        x: p.clientX,
+        y: p.clientY,
+        touch,
+        id: touch ? p.identifier : p.pointerId,
+      };
+      if (touch) pickup.timer = setTimeout(() => lift(p), 250);
+      else if (item)
+        pickup.timer = setTimeout(() => {
+          cancelPickup();
+          stock.hold(item.id);
+        }, 450);
+    }
+    function lift(p) {
+      closeBee();
+      clearTimeout(pickup.timer);
+      pickup.active = true;
+      dragFace.innerHTML = pickup.item
+        ? stock.art(pickup.item)
+        : (pickup.r?.icon ?? svgFace(pickup.v));
+      dragFace.classList.toggle("gearIcon", pickup.item?.kind === "beequips");
+      dragFace.hidden = false;
+      if (pickup.r) pickup.plans = comboPlans(pickup.r, true);
+      if (wide) back();
+      else if (mobile.matches) panel("");
+      if (pickup.item?.kind === "beequips") equipment.highlight(pickup);
+      movePickup(p);
+    }
+    function movePickup(p) {
+      if (!pickup.active) {
+        if (Math.hypot(p.clientX - pickup.x, p.clientY - pickup.y) < 7) return;
+        if (pickup.touch) cancelPickup();
+        else lift(p);
+        return;
+      }
+      dragFace.style.left = p.clientX + "px";
+      dragFace.style.top = p.clientY + "px";
+      const i = targetAt(p);
+      const target = Number.isInteger(i) ? cell(i) : null;
+      if (pickup.targets) equipment.hover(pickup, p, i);
+      if (pickup.target === target) return;
+      pickup.target?.classList.remove("dropHere", "dropBlocked");
+      $("singleGhost")?.remove();
+      levelLayer();
+      pickup.target = target;
+      if (!pickup.target) return;
+      if (pickup.targets) {
+        target.classList.add(
+          pickup.targets[i].reason ? "dropBlocked" : "dropHere",
+        );
+        return;
+      }
+      const next = pickupFrame(pickup, i);
+      pickup.target.classList.add(next ? "dropHere" : "dropBlocked");
+      if (next)
+        ghost(
+          next.h,
+          next.traits,
+          next.h.flatMap((v, j) =>
+            next.traits[j] !== traits[j] || v !== hive[j] ? [j] : [],
+          ),
+        );
+    }
+    function cancelPickup() {
+      if (!pickup) return;
+      clearTimeout(pickup.timer);
+      pickup.target?.classList.remove("dropHere", "dropBlocked");
+      if (pickup.targets) equipment.reset();
+      if (pickup.active) {
+        $("singleGhost")?.remove();
+        levelLayer();
+      }
+      pickup = null;
+      dragFace.hidden = true;
+    }
+    function pickupFrame({ item, r, plans, v }, i) {
+      if (!Number.isInteger(i) || locked.has(i)) return;
+      const frame = snapshot();
+      if (item?.kind === "beequips")
+        return equipItem(frame, item, i, describeBee);
+      if (item) {
+        const target = placement(frame, item, i, recipes, groups.Event);
+        return target ? withdraw(frame, item, target) : null;
+      }
+      if (r) {
+        const plan = bestPlan(plans, i);
+        return plan ? plannedFrame(plan, donorsFor(plan)) : null;
+      }
+      if (groups.Event.includes(v) && hive.includes(v) && hive[i] !== v) return;
+      const next =
+        hive[i] === "-"
+          ? frame
+          : deposit(
+              frame,
+              {
+                item: { kind: "bees", code: hive[i], ...traits[i] },
+                slots: [i],
+              },
+              fresh,
+              newBeeId,
+            );
+      next.h[i] = v;
+      next.traits[i] = fresh();
+      return next;
+    }
+    function dropPickup(p) {
+      const drag = pickup;
+      cancelPickup();
+      if (!drag.active) return;
+      const i = targetAt(p);
+      if (!Number.isInteger(i)) return;
+      if (drag.targets) {
+        const why = gearTarget(snapshot(), drag.item, i, describeBee).reason;
+        if (why) return notice8(why);
+      }
+      if (drag.r && !drag.item) {
+        const plan = bestPlan(drag.plans, i);
+        if (!plan)
+          return notice8(
+            locked.has(i)
+              ? label(i) + " is locked."
+              : tr10("No free placement here."),
+          );
+        chooseReuse(plan, (choice) =>
+          commitInventory(
+            plannedFrame(choice, donorsFor(choice)),
+            "Placed " + choice.r.title,
+          ),
+        );
+        return;
+      }
+      const next = pickupFrame(drag, i);
+      if (!next) {
+        if (locked.has(i)) return notice8(label(i) + " is locked.");
+        return notice8(
+          tr10(
+            drag.r
+              ? "No free placement here."
+              : "Needs empty, unlocked slots and unique event bees.",
+          ),
+        );
+      }
+      if (drag.targets) {
+        const old = traits[i].beequip;
+        const message =
+          "Equipped " +
+          drag.item.name +
+          (old
+            ? ". " + old.name + " moved to Inventory."
+            : ". Click its icon to edit.");
+        commitInventory(next, message);
+        notice8(message);
+        return;
+      }
+      if (drag.v) rememberPick(drag.v);
+      commitInventory(
+        next,
+        drag.item ? "Return to hive" : "Placed " + nameOf(drag.v) + " Bee",
+      );
+    }
+    window.addEventListener("pointermove", (e) => {
+      if (pickup && !pickup.touch && e.pointerId === pickup.id) movePickup(e);
+    });
+    window.addEventListener("pointerup", (e) => {
+      if (!pickup || pickup.touch || e.pointerId !== pickup.id) return;
+      if (pickup.active) {
+        const suppress = (click) => {
+          click.stopImmediatePropagation();
+          click.preventDefault();
+        };
+        window.addEventListener("click", suppress, {
+          capture: true,
+          once: true,
+        });
+        setTimeout(
+          () => window.removeEventListener("click", suppress, true),
+          0,
+        );
+      }
+      dropPickup(e);
+    });
+    window.addEventListener("pointercancel", (e) => {
+      if (pickup && !pickup.touch && pickup.id === e.pointerId) cancelPickup();
+    });
+    window.addEventListener("blur", cancelPickup);
+    for (const resultsEl of [
+      $("catalog"),
+      $("stored"),
+      $("list"),
+      $("equipList"),
+    ]) {
+      resultsEl.addEventListener("pointerdown", (e) => {
+        const b = pickupButton(e);
+        if (b && e.pointerType !== "touch" && e.button === 0)
+          startPickup(b, e, false);
+      });
+      resultsEl.addEventListener("contextmenu", (e) => {
+        if (pickupButton(e)) e.preventDefault();
+      });
+      resultsEl.addEventListener(
+        "touchstart",
+        (e) => {
+          const b = pickupButton(e);
+          if (b && e.touches.length === 1) startPickup(b, e.touches[0], true);
+        },
+        { passive: true },
+      );
+
+      resultsEl.addEventListener(
+        "touchmove",
+        (e) => {
+          if (!pickup?.touch) return;
+          if (pickup.active && e.cancelable) e.preventDefault();
+          movePickup(e.touches[0]);
+        },
+        { passive: false },
+      );
+      resultsEl.addEventListener("touchend", (e) => {
+        if (!pickup?.touch) return;
+        if (pickup.active && e.cancelable) e.preventDefault();
+        dropPickup(e.changedTouches[0]);
+      });
+      resultsEl.addEventListener("touchcancel", cancelPickup);
+    }
+    window.addEventListener(
+      "touchstart",
+      (e) => {
+        if (e.touches.length > 1) cancelPickup();
+      },
+      { passive: true },
+    );
     $("catalog").onclick = (e) => {
       let c = e.target.closest("button");
       if (!c) return;
@@ -3702,25 +4172,44 @@ export function mount(store, png) {
         return;
       }
       if (!v) return resetB();
-      const target = c.matches(".plus11") ? -1 : first;
-      const resume = temporary;
-      clear();
-      if (!resume) tool = "v";
-      renderStrip();
-      bee = v;
-      if (recent.includes(v)) recent.splice(recent.indexOf(v), 1);
-      recent.unshift(v);
-      recent.length = Math.min(12, recent.length);
-      back();
-      if (target >= 0 && hive[target] === "-") {
-        place(v, target);
+      if (tool === "i") {
+        sample(v, fresh());
+      } else showBee(v, c);
+    };
+    $("list").onpointerover = (e) => {
+      const el = e.target.closest(".recipe");
+      if (
+        !el ||
+        e.pointerType !== "mouse" ||
+        !matchMedia("(hover:hover) and (pointer:fine)").matches ||
+        pickup ||
+        !beeDetail.hidden
+      )
         return;
-      }
-      board();
-      catalog();
-      goCell();
+      const r = recipes[el.dataset.combo];
+      hint.innerHTML = `<b>${esc(r.title)}</b><div>${esc(r.names)}</div>${requirements(
+        r,
+      )
+        .map((t) => "<div>" + esc(t) + "</div>")
+        .join("")}<div>${tr10("Hive bonus")} · ${t10(r.effect)}</div>`;
+      hint.hidden = false;
+      dock(hint, el.getBoundingClientRect());
+    };
+    $("list").onpointerout = $("list").onscroll = () => {
+      hint.hidden = true;
     };
     $("list").onclick = (e) => {
+      const card = e.target.closest(".recipe");
+      if (
+        card &&
+        (!e.target.closest("button") || e.target.closest(".comboOpen"))
+      ) {
+        showCombo(
+          recipes[card.dataset.combo],
+          card.querySelector(".comboOpen"),
+        );
+        return;
+      }
       let c = e.target.closest("button");
       if (!c) return;
       if (c.dataset.op) return;
@@ -3780,7 +4269,6 @@ export function mount(store, png) {
         toggle(saved, +star);
         if (prefs.favOnly) board();
         if (ct !== "Favorites") {
-          c.textContent = saved.has(+star) ? "★" : "☆";
           c.setAttribute("aria-pressed", saved.has(+star));
           return;
         }
@@ -3812,7 +4300,7 @@ export function mount(store, png) {
             "Reset hive",
             () => {
               remember();
-              restore(unpack(starterHive()));
+              restore({ ...unpack(starterHive()), inventory });
               clear();
               opened = -1;
               draw(tr10("Hive reset. Undo to recover your edits."));
@@ -3825,8 +4313,8 @@ export function mount(store, png) {
       overlays = !overlays;
       board();
     };
-    $("pick").onclick = () => panel("bees");
-    $("trace").onclick = () => panel("links");
+    $("pick").onclick = () => panel(pane === "bees" ? "" : "bees");
+    $("trace").onclick = () => panel(pane === "links" ? "" : "links");
     $("hide").onclick = () => panel("");
     $("expand").onclick = () => {
       const anchor = [...$("list").children].find(
@@ -3836,7 +4324,7 @@ export function mount(store, png) {
       );
       const start = $("list").scrollTop < 90;
       wide = !wide;
-      panel("links");
+      panel("bees");
       if (start) $("list").scrollTop = 0;
       else anchor?.scrollIntoView({ block: "start" });
     };
@@ -3915,6 +4403,7 @@ export function mount(store, png) {
     const doc = () => ws.docs.find((d) => d.id === ws.active);
     const pack = (s) => ({
       h: s.h,
+      inventory: s.inventory ?? [],
       traits: s.traits.map((t, i) =>
         s.h[i] === "-" ? { ...t, id: undefined } : t,
       ),
@@ -3936,35 +4425,12 @@ export function mount(store, png) {
         [...groups.Event].some((c) => x.h.filter((v) => v === c).length > 1)
       )
         throw Error("Expected 50 valid slots and unique event bees.");
-      const ts = x.traits ?? x.h.map(fresh);
-      if (
-        !Array.isArray(ts) ||
-        ts.length !== 50 ||
-        ts.some(
-          (t) =>
-            !t ||
-            !Number.isInteger(t.level) ||
-            t.level < 1 ||
-            t.level > 25 ||
-            typeof t.gifted !== "boolean" ||
-            !mutations.includes(t.mutation) ||
-            !Number.isFinite(t.amount) ||
-            t.amount < 0,
-        )
-      )
-        throw Error("Invalid level, mutation or gifted data.");
-      const ids = new Set();
-      for (const [i, t] of ts.entries()) {
-        if (x.h[i] === "-" || t.id == null) continue;
-        if (
-          typeof t.id !== "string" ||
-          !t.id.length ||
-          t.id.length > 128 ||
-          ids.has(t.id)
-        )
-          throw Error("Invalid bee identity.");
-        ids.add(t.id);
-      }
+      const roster = readRoster(
+        { ...x, traits: x.traits ?? x.h.map(fresh) },
+        abc,
+        recipes,
+        newBeeId,
+      );
       const l = x.l ?? [];
       if (!Array.isArray(l) || !l.every(valid)) throw Error("Invalid locks.");
       let preferred = null;
@@ -3989,13 +4455,7 @@ export function mount(store, png) {
       return {
         kept,
         h: x.h.slice(),
-        traits: ts.map(({ id, level, gifted, mutation, amount }, i) => ({
-          id: x.h[i] === "-" ? undefined : (id ?? newBeeId()),
-          level,
-          gifted,
-          mutation,
-          amount,
-        })),
+        ...roster,
         l,
         preferred,
       };
@@ -4013,6 +4473,7 @@ export function mount(store, png) {
         doc().redo = later.slice(-30).map(pack);
       }
       ws.favs = [...fav];
+      ws.gearFavorites = [...gearCatalog.favorites];
       ws.saved = [...saved];
       ws.prefs = prefs;
       ws.brush = brush;
@@ -4027,6 +4488,7 @@ export function mount(store, png) {
         $("saveState").style.color = "#ffb397";
       }
     }
+    let inventoryAction;
     function record() {
       if (!ready || painting) return;
       const d = doc(),
@@ -4067,7 +4529,11 @@ export function mount(store, png) {
               : delta.length + " slots")
           : "";
         d.state = s;
-        d.log.unshift({ title, time: stamp(), state: s });
+        d.log.unshift({
+          title: inventoryAction || title,
+          time: stamp(),
+          state: s,
+        });
         d.log.length = Math.min(cfg.limit, d.log.length);
         lastState = str;
         storeAll();
@@ -4403,13 +4869,13 @@ export function mount(store, png) {
           .join("") +
         '</div><div class="tiles6">' +
         tile(
-          "Hive bonuses · " + g.length,
+          "Hive bonuses",
           "<small>One per gifted species · reference values</small>" +
             (g.map((v) => line(nameOf(v), bonuses[abc.indexOf(v)])).join("") ||
               "<p>Gift a bee to see its hive bonus.</p>"),
         ) +
         tile(
-          "Combo bonuses · " + active.length,
+          "Combo bonuses",
           "<small>Active patterns · archive values</small>" +
             (active.map((r) => line(r.title, r.effect)).join("") ||
               "<p>No active patterns</p>"),
@@ -4461,13 +4927,9 @@ export function mount(store, png) {
     }
     function setAnalysis(a) {
       analysisOn = a;
-      if (mobile.matches)
-        $("expand").textContent = $("links").classList.contains("tall6")
-          ? "Shrink"
-          : "Expand";
-      $("links").querySelector("h2").textContent = a
-        ? "Hive analysis"
-        : "Combo library";
+      $("selectStored").hidden = $("stockActions").hidden = a;
+      if (a) stock.reset();
+      $("stored").hidden = $("inventoryGrid").hidden = a;
       $("links").classList.toggle("analyzing", a);
       pressed("a6", a);
       pressed("c6", !a);
@@ -4676,20 +5138,26 @@ export function mount(store, png) {
         i < 0 ||
         i >= 50 ||
         p.seen.has(i) ||
-        (p.k === "q" ? hive[i] !== "-" : hive[i] === "-") ||
+        (p.k === "q" ? !override && hive[i] !== "-" : hive[i] === "-") ||
         (locked.has(i) && p.k !== "l")
       )
         return;
       p.seen.add(i);
       if (p.k === "q" || p.k === "e") {
         const v = p.k === "q" ? brush.code : "-";
-        if (v !== "-" && groups.Event.includes(v) && hive.includes(v)) {
+        if (
+          v !== "-" &&
+          groups.Event.includes(v) &&
+          hive.includes(v) &&
+          hive[i] !== v
+        ) {
           board(tr10("Only one event bee of each species is allowed"));
           return;
         }
         if (!p.n++) remember();
+        returnGear(traits[i].beequip);
+        traits[i] = p.k === "q" ? paintBee(i) : fresh();
         hive[i] = v;
-        traits[i] = fresh();
         update();
         board(tr10(p.k === "q" ? "Painted" : "Erased") + " · " + p.n);
         return;
@@ -4717,7 +5185,7 @@ export function mount(store, png) {
       if (p.k === "l") {
         if (p.flag) locked.add(i);
         else locked.delete(i);
-      } else traits[i] = { ...traits[i], ...patch };
+      } else applyTraits(i, { ...traits[i], ...patch });
       board(
         (p.k === "g"
           ? p.flag
@@ -4736,7 +5204,6 @@ export function mount(store, png) {
       if (
         (!isBrush(tool) && !["l", "q", "e"].includes(tool)) ||
         bee ||
-        moving ||
         !e.target.closest("[data-cell]")
       )
         return false;
@@ -4762,9 +5229,17 @@ export function mount(store, png) {
       const i = painting.initial;
       if (i == null) return;
       painting.initial = null;
-      if (tool === "q" && hive[i] !== "-")
+      if (tool === "q" && !override && hive[i] !== "-")
         board(tr10("Brush skips occupied slots"));
       paintAt(i);
+    }
+    function cancelPaint() {
+      if (painting?.n) {
+        restore(hist.pop());
+        if (painting.evicted) hist.unshift(painting.evicted);
+        later.splice(0, later.length, ...painting.redo);
+      }
+      painting = null;
     }
     function endPaint(e) {
       if (!painting || (e.pointerId != null && e.pointerId !== painting.id))
@@ -4847,7 +5322,24 @@ Sort bees by|Сортування
 Hive bonus|Бонус вулика
 Bee|Бджола
 Qty|К-сть
-Drag across empty slots. Tap the bee above to change species.|Проведіть по порожніх комірках. Торкніться бджоли вгорі, щоб змінити вид.
+Drag to paint. Tap the bee to change species.|Проведіть по порожніх комірках. Торкніться бджоли вгорі, щоб змінити вид.
+Store from hive|Зберегти з вулика
+Store|Зберегти
+New Beequip|Новий предмет
+Are you sure|Ви впевнені?
+Delete selected items?|Видалити вибрані предмети?
+No stored bees|Немає збережених бджіл
+No stored beequips|Немає збереженого спорядження
+No stored combos|Немає збережених комбінацій
+New Project|Новий проєкт
+Open Project (.bssc)|Відкрити проєкт (.bssc)
+Save Project (.bssc)|Зберегти проєкт (.bssc)
+Save Project As (.bssc)|Зберегти як (.bssc)
+Export Image →|Зображення →
+No unlocked bees to store.|Немає розблокованих бджіл.
+Potential|Потенціал
+Wax|Віск
+Stats (one per line, e.g. Pollen = +5%)|Характеристики (по одній у рядку, наприклад Пилок = +5%)
 Brush|Пензель
 Brush settings|Налаштування пензля
 Add bee|Додати бджолу
@@ -4899,7 +5391,18 @@ Choose 64–8192 px per side, up to 32 MP.|64–8192 пкс на сторону,
 Action unavailable. Try downloading instead.|Дія недоступна. Спробуйте завантажити файл.
 Placed|Розміщені
 Planned combos|Заплановані комбінації
-Use the magnifier to highlight a match or preview a shape. Bonuses are unverified.|Лупа підсвічує комбінацію або показує її форму. Бонуси ще не перевірені.
+Drag a combo onto the hive or tap it for details. Bonuses are unverified.|Перетягніть комбінацію у вулик або торкніться її для перегляду. Бонуси ще не перевірені.
+Levels|Рівні
+Preserve existing stats|Зберігати поточні характеристики
+Override unlocked bees|Замінювати незаблокованих бджіл
+Break combo?|Розірвати комбінацію?
+This will break the following combos|Ця дія розірве такі комбінації
+Store in Inventory|Перенести в інвентар
+Multi|Вибір
+Box|Рамка
+Required bees|Потрібні бджоли
+Drag to swap. Shift adds bees. Hold a combo member to move the combo.|Перетягніть для обміну. Shift додає бджіл. Утримуйте для перенесення комбінації.
+Copy a bee and its stats to Brush.|Копіювати бджолу та її характеристики в пензель.
 All rarities|Усі рідкісності
 Settings|Налаштування
 General|Загальні
@@ -4929,8 +5432,8 @@ Interface scale (%)|Масштаб інтерфейсу (%)
 Font size (px)|Розмір шрифту (пкс)
 Compact mode|Компактний режим
 Animations|Анімації
-Bee sidebar (px, 0 = auto)|Ширина каталогу (пкс, 0 — авто)
-Combo sidebar (px, 0 = auto)|Ширина бібліотеки (пкс, 0 — авто)
+Catalog width (px, 0 = auto)|Ширина каталогу (пкс, 0 — авто)
+Inventory width (px, 0 = auto)|Ширина інвентарю (пкс, 0 — авто)
 New bee level|Рівень нових бджіл
 Gift new bees|Нові бджоли обдаровані
 Default mutation|Типова мутація
@@ -5009,10 +5512,30 @@ Workspace ▾|Простір ▾
 Workspace|Простір
 History|Історія
 Compare|Порівняти
-Library|Бібліотека
+Catalog|Каталог
+Inventory|Інвентар
+Stored|Збережені
+Analytics|Аналітика
+Beequips|Спорядження
+Toggle Catalog|Показати або сховати каталог
+Toggle Inventory|Показати або сховати інвентар
+grid|сітка
+rows|рядки
+No stored items|Немає збережених предметів
+Stored bees, beequips and combos will appear here.|Тут з’являться збережені бджоли, спорядження та комбінації.
+Beequips are coming in a later update.|Спорядження з’явиться в наступних оновленнях.
+Close bee details|Закрити опис бджоли
+Gifted Hive Bonus|Бонус вулика від обдарованої бджоли
+Energy|Енергія
+Speed|Швидкість
+Gather|Збір
+Convert|Перетворення
+Abilities|Здібності
+Passive|Пасивна здібність
+No abilities|Немає здібностей
+Drop on an empty slot.|Перетягніть на порожню комірку.
 Hive|Вулик
 Bees|Бджоли
-Bee catalog|Каталог бджіл
 Find a bee or combo|Знайти бджолу або комбінацію
 Filter|Фільтр
 Filters|Фільтри
@@ -5053,7 +5576,6 @@ Colorless|Безбарвні
 Pick a bee to place it. Use the combo count to find recipes.|Виберіть бджолу для розміщення. Число поруч відкриває комбінації.
 Combos|Комбінації
 Analysis|Аналіз
-Combo library|Бібліотека комбінацій
 Expand ↗|Розгорнути ↗
 Back to hive ↙|До вулика ↙
 Search combo, bee or bonus|Пошук комбінації, бджоли чи бонусу
@@ -5335,8 +5857,8 @@ Settings could not be saved|Не вдалося зберегти налашту�
           ["font", "Font size (px)", [12, 18, 1]],
           ["dense", "Compact mode"],
           ["animate", "Animations"],
-          ["left", "Bee sidebar (px, 0 = auto)", [0, 480, 1]],
-          ["right", "Combo sidebar (px, 0 = auto)", [0, 560, 1]],
+          ["left", "Catalog width (px, 0 = auto)", [0, 480, 1]],
+          ["right", "Inventory width (px, 0 = auto)", [0, 560, 1]],
         ],
       ],
       [
@@ -5382,7 +5904,6 @@ Settings could not be saved|Не вдалося зберегти налашту�
         [
           ["autosave", "Save workspace locally"],
           ["limit", "History limit", [5, 100, 1]],
-          ["format", "Default save format", ["BSSC", "JSON"]],
         ],
       ],
       [
@@ -5411,6 +5932,8 @@ Settings could not be saved|Не вдалося зберегти налашту�
       const v = structuredClone(base10);
       for (const [k, , type] of settingsFields) {
         if (!(k in o)) continue;
+        if (k === "defaultTool" && ["r", "m", "p", "s"].includes(o[k]))
+          continue;
         let x = o[k];
         if (
           !type
@@ -5552,6 +6075,9 @@ Settings could not be saved|Не вдалося зберегти налашту�
         ">" +
         t10(s) +
         "</button>";
+    function openKeybindings() {
+      settings(groups10.findIndex(([name]) => name === "Keybindings"));
+    }
     function settings(page = 0) {
       if (dlg.open) dlg.close();
       hideMenus8();
@@ -5938,6 +6464,9 @@ Settings could not be saved|Не вдалося зберегти налашту�
         case "compare":
           compare();
           break;
+        case "shortcuts":
+          openKeybindings();
+          break;
         case "settings":
           settings();
           break;
@@ -6004,6 +6533,8 @@ Settings could not be saved|Не вдалося зберегти налашту�
           break;
         }
         case "export": {
+          const state = pack(snapshot());
+          delete state.inventory;
           const a = document.createElement("a");
           a.href = URL.createObjectURL(
             new Blob(
@@ -6011,7 +6542,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
                 JSON.stringify({
                   version: 1,
                   name: hiveTitle,
-                  state: pack(snapshot()),
+                  state,
                 }),
               ],
               { type: "application/json" },
@@ -6035,6 +6566,15 @@ Settings could not be saved|Не вдалося зберегти налашту�
         case "add8":
           armCombo(recipes[i]);
           break;
+        case "json8":
+          $("json8").click();
+          break;
+        case "png8":
+          imagePanel8("PNG");
+          break;
+        case "svg8":
+          imagePanel8("SVG");
+          break;
         case "open8":
           $("read8").click();
           break;
@@ -6043,7 +6583,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
           break;
         case "recent8": {
           const item = ws.recent8[i];
-          load8(item.x, item.name);
+          load8(clean8(item.x), item.name);
           break;
         }
         case "save8":
@@ -6137,8 +6677,19 @@ Settings could not be saved|Не вдалося зберегти налашту�
     document.addEventListener(
       "keydown",
       (e) => {
-        if (dlg.open || prefDlg.open || news17.open) return;
+        if (
+          dlg.open ||
+          prefDlg.open ||
+          news17.open ||
+          $("inventoryDialog").open
+        )
+          return;
         if (painting) {
+          if (e.key === "Escape") {
+            cancelPaint();
+            ignoreGroupClick = true;
+            draw();
+          }
           e.preventDefault();
           e.stopImmediatePropagation();
           return;
@@ -6171,8 +6722,12 @@ Settings could not be saved|Не вдалося зберегти налашту�
       else runAction(op);
     });
     function init6() {
-      for (const id of ["undo", "redo"]) {
-        const b = $(id);
+      for (const b of [
+        ...["undo", "redo", "pick", "trace", "hide", "dismissPanel"].map((id) =>
+          $(id),
+        ),
+        ...$("selectChips").querySelectorAll("button"),
+      ]) {
         let down = null,
           last = -1000;
         b.addEventListener("pointerdown", (e) => {
@@ -6206,17 +6761,10 @@ Settings could not be saved|Не вдалося зберегти налашту�
         );
       }
       add("canvas", '<div id="legend6" hidden></div>', "beforebegin");
-      add(
-        "links",
-        '<div id="nav6"><button id="c6" aria-pressed="true">Combos</button><button id="a6">Analysis</button></div>',
-        "afterbegin",
-      );
-      add("links", '<div id="analysis6" hidden></div>');
       $("a6").onclick = () => setAnalysis(true);
       $("c6").onclick = () => setAnalysis(false);
-      $("links").querySelector("h2").textContent = "Combo library";
       add(
-        "catalog",
+        "queryOptions",
         '<details id="advanced6"><summary>Advanced filters</summary><div class="adgrid"><select id="gift6" aria-label="Gifted status">' +
           opts(["All bee states", "Gifted", "Ungifted"]) +
           '</select><select id="lock6" aria-label="Lock status">' +
@@ -6229,9 +6777,8 @@ Settings could not be saved|Не вдалося зберегти налашту�
             ...mutations.slice(1),
           ]) +
           '</select><input type="number" id="min6" min="1" max="25" placeholder="Min level" aria-label="Minimum level"><input type="number" id="max6" min="1" max="25" placeholder="Max level" aria-label="Maximum level"></div><label><input type="checkbox" id="highlight6"> Dim other bees on hive</label></details>',
-        "beforebegin",
       );
-      $("bees").addEventListener("input", (e) => {
+      $("beePane").addEventListener("input", (e) => {
         if (advKeys.includes(e.target.id)) {
           fold.clear();
           catalog();
@@ -6257,12 +6804,13 @@ Settings could not be saved|Не вдалося зберегти налашту�
         view(false);
         board();
       };
+      $("keys").innerHTML = icon(gear);
       $("keys").onclick = settings;
       const expand6 = $("expand").onclick;
       $("expand").onclick = () => {
-        if (mobile.matches && analysisOn) {
-          $("links").classList.toggle("tall6");
-          $("expand").textContent = $("links").classList.contains("tall6")
+        if (mobile.matches) {
+          $("bees").classList.toggle("tall6");
+          $("expand").textContent = $("bees").classList.contains("tall6")
             ? "Shrink"
             : "Expand";
           return;
@@ -6318,6 +6866,17 @@ Settings could not be saved|Не вдалося зберегти налашту�
             );
         };
       }
+      const tabs = $("tabList");
+      tabs.addEventListener(
+        "wheel",
+        (e) => {
+          if (e.ctrlKey || e.deltaX || tabs.scrollWidth <= tabs.clientWidth)
+            return;
+          tabs.scrollLeft += e.deltaY * (e.deltaMode ? 32 : 1);
+          e.preventDefault();
+        },
+        { passive: false },
+      );
       let dragging;
       $("tabList").ondragstart = (e) => {
         dragging = e.target.closest("[data-doc]").dataset.doc;
@@ -6352,15 +6911,44 @@ Settings could not be saved|Не вдалося зберегти налашту�
       $("tabList").ondblclick = (e) => {
         if (e.target.dataset.op === "switch") titleMode(true);
       };
+      $("dismissPanel").onclick = () => panel("");
       for (const id of ["bees", "links"]) {
-        let y;
-        const head = $(id).querySelector(".row");
-        head.ontouchstart = (e) => (y = e.touches[0].clientY);
-        head.ontouchend = (e) => {
-          let d = e.changedTouches[0].clientY - y;
-          if (d > 52) panel("");
-          if (d < -40) $(id).classList.toggle("tall6");
+        const sheet = $(id),
+          head = sheet.querySelector(".panelTitle"),
+          grip = head.querySelector(".sheetGrip");
+        let drag, moved;
+        grip.onclick = (e) => {
+          if (!e.detail || !moved) panel("");
         };
+        head.onpointerdown = (e) => {
+          if (
+            !mobile.matches ||
+            !e.isPrimary ||
+            e.button !== 0 ||
+            (e.target.closest("button") && e.target !== grip)
+          )
+            return;
+          moved = false;
+          drag = { id: e.pointerId, y: e.clientY };
+          e.target.setPointerCapture(e.pointerId);
+        };
+        head.onpointermove = (e) => {
+          if (drag?.id !== e.pointerId) return;
+          if (Math.abs(e.clientY - drag.y) > 6) moved = true;
+          sheet.style.transform = `translateY(${Math.max(0, e.clientY - drag.y)}px)`;
+        };
+        head.onlostpointercapture =
+          head.onpointercancel =
+          head.onpointerup =
+            (e) => {
+              if (drag?.id !== e.pointerId) return;
+              const d = e.clientY - drag.y;
+              drag = null;
+              sheet.style.transform = "";
+              if (e.type !== "pointerup") return;
+              if (d > 36) panel("");
+              if (d < -40) sheet.classList.toggle("tall6");
+            };
       }
       // Measure from the original board, so a parallel swipe also works at fit.
       let pair = null;
@@ -6386,17 +6974,9 @@ Settings could not be saved|Не вдалося зберегти налашту�
           e.preventDefault();
           endPan({ type: "pointercancel" });
           ignoreGroupClick = true;
-          if (painting?.n) {
-            restore(hist.pop());
-            if (painting.evicted) hist.unshift(painting.evicted);
-            later.splice(0, later.length, ...painting.redo);
-          }
-          const redraw = painting?.n || gesture || moving?.drag;
-          painting = null;
-          gesture = null;
-          $("marquee").hidden = true;
-          if (moving?.drag) moving = null;
-          if (moving) moving.pan = null;
+          const redraw = painting?.n || gesture;
+          cancelPaint();
+          clearGesture();
           if (redraw) draw();
           pair = {
             ...measurePair(fingers.values()),
@@ -6506,6 +7086,8 @@ Settings could not be saved|Не вдалося зберегти налашту�
         for (const snap of data.snaps) unpack(snap.state);
         ws = data;
         ws.favs.forEach((v) => fav.add(v));
+        if (Array.isArray(ws.gearFavorites))
+          gearCatalog.restore(ws.gearFavorites);
         ws.saved.forEach((i) => saved.add(i));
         Object.assign(prefs, ws.prefs);
         Object.assign(brush, ws.brush);
@@ -6579,14 +7161,11 @@ Settings could not be saved|Не вдалося зберегти налашту�
     }
     function armCombo(r, origin = -1) {
       clear();
-      tool = origin < 0 ? "v" : "p";
+      tool = "v";
       renderStrip();
       back();
       view(false);
-      busy11 = new Set(
-        recipes.flatMap((x) => x.hits.flat().concat(x.need?.p || [])),
-      );
-      const plans = r.paths.map((path) => makePlan(r, path)).filter(Boolean);
+      const plans = comboPlans(r);
       if (!plans.length) {
         board("No valid placement. Check locked slots.");
         return;
@@ -6601,15 +7180,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
       if (!adding || adding.paused || adding.index === i) return;
       const { plans } = adding;
       adding.index = i;
-      const score = (o) =>
-        o.src.reduce((n, v, k) => n + Number(v === o.path[k]), 0);
-      adding.choice = plans
-        .filter((o) => o.path.includes(i))
-        .sort(
-          (a, b) =>
-            Number(b.path[0] === i) - Number(a.path[0] === i) ||
-            score(b) - score(a),
-        )[0];
+      adding.choice = bestPlan(plans, i);
       board();
     }
     function position9() {
@@ -6663,7 +7234,6 @@ Settings could not be saved|Не вдалося зберегти налашту�
       const { r, choice: o, index: i, paused, donors } = adding;
       controls9.hidden = !paused;
       $("cancel").hidden = true;
-      $("planGo").hidden = true;
       $("status").textContent =
         r.title +
         " · " +
@@ -6742,6 +7312,83 @@ Settings could not be saved|Не вдалося зберегти налашту�
         position9();
       }
     }
+    function comboPlans(r, drag = false) {
+      busy11 = new Set(recipes.flatMap((x) => x.hits.flat()));
+      return r.paths
+        .filter(
+          (path) =>
+            !drag || path.every((i) => !busy11.has(i) && !locked.has(i)),
+        )
+        .map((path) => makePlan(r, path, true, drag))
+        .filter(Boolean);
+    }
+    function bestPlan(plans, i) {
+      const score = (o) =>
+        o.src.reduce((n, v, k) => n + Number(v === o.path[k]), 0);
+      return plans
+        .filter((o) => o.path.includes(i))
+        .sort(
+          (a, b) =>
+            Number(b.path[0] === i) - Number(a.path[0] === i) ||
+            score(b) - score(a),
+        )[0];
+    }
+    function donorsFor(plan) {
+      // Reserve empty spaces before replacing any bees. Only occupied target cells may be consumed.
+      const { path, src, missing, pool } = plan;
+      const local = path.filter((j) => !src.includes(j));
+      const rank = (j) =>
+        hive[j] === "-"
+          ? 0
+          : busy11.has(j)
+            ? 3
+            : traits[j].gifted ||
+                traits[j].mutation ||
+                groups.Event.includes(hive[j])
+              ? 2
+              : 1;
+      const free = pool.filter((j) => hive[j] === "-" && !path.includes(j));
+      const chosen = [
+        ...local.filter((j) => !rank(j)),
+        ...free,
+        ...local.filter((j) => rank(j)).sort((a, b) => rank(a) - rank(b)),
+      ].slice(0, missing.length);
+      const spare = chosen.filter((j) => !missing.some((k) => path[k] === j));
+      return missing.map((k) =>
+        chosen.includes(path[k]) ? path[k] : spare.shift(),
+      );
+    }
+    function plannedFrame(o, donors) {
+      const { r, path, missing, src } = o;
+      const frame = snapshot();
+      const raw = traits.slice(),
+        from = src.slice(),
+        input = hive.slice();
+      missing.forEach((k, n) => {
+        const j = donors[n];
+        from[k] = j;
+        input[j] = r.cells[k][0];
+        raw[j] = fresh();
+      });
+      const configured = relocate(raw, from, path);
+      path.forEach((j, k) => {
+        configured[j] = comboTraits(r, k, configured[j]);
+      });
+      for (const i of donors) {
+        if (hive[i] === "-") continue;
+        const { beequip, ...t } = traits[i];
+        frame.inventory = [
+          ...withoutGear(frame.inventory, { beequip }),
+          { kind: "bees", code: hive[i], ...t },
+        ];
+      }
+      return {
+        ...frame,
+        h: relocate(input, from, path),
+        traits: configured,
+        preferred: { r, p: path },
+      };
+    }
     function commitAdd(i) {
       if (!adding) return;
       if (adding.paused) return;
@@ -6751,37 +7398,18 @@ Settings could not be saved|Не вдалося зберегти налашту�
       const applyChoice = (plan) => {
         adding.choice = plan;
         adding.paused = true;
-        // Reserve empty spaces before replacing any bees. Only occupied target cells may be consumed.
-        const { path, src, missing, pool } = plan;
-        const local = path.filter((j) => !src.includes(j));
-        const rank = (j) =>
-          hive[j] === "-"
-            ? 0
-            : busy11.has(j)
-              ? 3
-              : traits[j].gifted ||
-                  traits[j].mutation ||
-                  groups.Event.includes(hive[j])
-                ? 2
-                : 1;
-        const free = pool.filter((j) => hive[j] === "-" && !path.includes(j));
-        const chosen = [
-          ...local.filter((j) => !rank(j)),
-          ...free,
-          ...local.filter((j) => rank(j)).sort((a, b) => rank(a) - rank(b)),
-        ].slice(0, missing.length);
-        const spare = chosen.filter((j) => !missing.some((k) => path[k] === j));
-        adding.donors = missing.map((k) =>
-          chosen.includes(path[k]) ? path[k] : spare.shift(),
-        );
+        adding.donors = donorsFor(plan);
         current = i;
         board();
       };
+      chooseReuse(o, applyChoice, adding);
+    }
+    function chooseReuse(o, applyChoice, session = null) {
       if (!o.reuseSlots.length || cfg.reuse === "Use old") {
         applyChoice(o);
         return;
       }
-      const alt = makePlan(o.r, o.path, false);
+      const alt = makePlan(o.r, o.path, false, !session);
       if (!alt) {
         applyChoice(o);
         return;
@@ -6790,8 +7418,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
         applyChoice(alt);
         return;
       }
-      const session = adding;
-      adding.paused = true;
+      if (session) session.paused = true;
       modal(
         tr10("Reuse bees?"),
         "<p>" +
@@ -6821,14 +7448,14 @@ Settings could not be saved|Не вдалося зберегти налашту�
       const select = (plan) => {
         chosen = true;
         dlg.close();
-        if (adding === session) applyChoice(plan);
+        if (!session || adding === session) applyChoice(plan);
       };
       $("old11").onclick = () => select(o);
       $("new11").onclick = () => select(alt);
       dlg.addEventListener(
         "close",
         () => {
-          if (!chosen && adding === session) {
+          if (!chosen && session && adding === session) {
             adding.paused = false;
             adding.index = -1;
             adding.choice = null;
@@ -6840,29 +7467,10 @@ Settings could not be saved|Не вдалося зберегти налашту�
     }
     $("accept9").onclick = () => {
       if (!adding?.paused) return;
-      const { choice: o, donors, index } = adding,
-        { r, path, missing, src } = o;
-      if (donors.length !== missing.length) return;
-      const raw = traits.slice(),
-        from = src.slice(),
-        input = hive.slice();
-      missing.forEach((k, n) => {
-        const j = donors[n];
-        from[k] = j;
-        input[j] = r.cells[k][0];
-        raw[j] = fresh();
-      });
-      const configured = relocate(raw, from, path);
-      path.forEach((j, k) => {
-        configured[j] = comboTraits(r, k, configured[j]);
-      });
-      finishEdit(
-        relocate(input, from, path),
-        index,
-        "Placed " + r.title,
-        configured,
-        { r, p: path },
-      );
+      const { choice, donors, index } = adding;
+      if (donors.length !== choice.missing.length) return;
+      current = index;
+      commitInventory(plannedFrame(choice, donors), "Placed " + choice.r.title);
     };
     $("move9").onclick = () => {
       if (!adding) return;
@@ -6964,17 +7572,20 @@ Settings could not be saved|Не вдалося зберегти налашту�
     function project8() {
       return {
         format: "bsscomb",
-        version: 1,
+        version: 3,
         name: hiveTitle,
         description: doc().description || "",
         modified: stamp(),
-        state: pack(snapshot()),
+        state: projectFrame(pack(snapshot()), recipes),
         display: { ...prefs, overlays, coords, zoom },
         favorites: [...saved].map((i) => recipes[i].id),
         snapshots: ws.snaps
           .filter((s) => s.owner === ws.active)
           .map((s) => {
-            const copy = { ...s };
+            const copy = {
+              ...s,
+              state: projectFrame(pack(unpack(s.state)), recipes),
+            };
             delete copy.owner;
             return copy;
           }),
@@ -7013,23 +7624,29 @@ Settings could not be saved|Не вдалося зберегти налашту�
         !x ||
         typeof x !== "object" ||
         (x.format && x.format !== "bsscomb") ||
-        (x.version != null && x.version !== 1)
+        (x.version != null &&
+          x.version !== 1 &&
+          !(x.version === 3 && x.format === "bsscomb"))
       )
         throw Error("Unsupported file type or version.");
       const text = (s, n = 120) => (typeof s === "string" ? s.slice(0, n) : "");
-      const state = pack(unpack(x.state || x)),
+      const readFrame = (frame) =>
+        pack(unpack(x.version === 3 ? workspaceFrame(frame, recipes) : frame));
+      const state = readFrame(x.state || x),
         name = text(x.name, 60) || "Imported hive";
       if (x.format !== "bsscomb") return { name, state, version: 1 };
-      if (!Array.isArray(x.snapshots) || x.snapshots.length > 200)
+      const list =
+        x.snapshots === undefined && x.version !== 3 ? [] : x.snapshots;
+      if (!Array.isArray(list) || list.length > 200)
         throw Error("Invalid snapshot collection.");
-      const snapshots = x.snapshots.map((s) => ({
+      const snapshots = list.map((s) => ({
         name: text(s.name) || "Snapshot",
         folder: text(s.folder) || "Snapshots",
         tags: text(s.tags),
         desc: text(s.desc),
         time: text(s.time) || stamp(),
         fav: !!s.fav,
-        state: pack(unpack(s.state)),
+        state: readFrame(s.state),
       }));
       const display = {};
       for (const k of [...flag8, "overlays", "coords"])
@@ -7051,8 +7668,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
           .map((r) => r.id),
       };
     }
-    function load8(x, name) {
-      const p = clean8(x);
+    function load8(p, name) {
       dlg.close();
       back();
       create(p.name, p.state);
@@ -7083,10 +7699,6 @@ Settings could not be saved|Не вдалося зберегти налашту�
       }
     }
     async function save8(as = false) {
-      if (!as && cfg.format === "JSON") {
-        runAction("export");
-        return;
-      }
       let d = doc(),
         x = project8(),
         name = fileName8(d.name) + ".bssc",
@@ -7163,7 +7775,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
       };
     }
 
-    function image8(config) {
+    function image8(config, badges) {
       const {
         bg,
         gifts,
@@ -7392,7 +8004,8 @@ Settings could not be saved|Не вдалося зберегти налашту�
                 label(i) +
                 "</text>"
               : "") +
-              (levels && v !== "-" ? numberArt(traits[i], mutations) : ""),
+              (levels && v !== "-" ? numberArt(traits[i], mutations) : "") +
+              (config.beequips ? badges[i] : ""),
           ),
         )
         .join("");
@@ -7588,6 +8201,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
         levels: "Bee levels",
         mutations: "Mutation colors",
         ids: "Slot IDs",
+        beequips: "Equipped Beequips",
       };
       const content = {
         title: "Hive name",
@@ -7603,6 +8217,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
         autoInk: "Auto contrast",
       };
       const extra15 = {
+        beequips: false,
         qty: true,
         mark: true,
         hb: true,
@@ -7650,6 +8265,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
             ...defaults,
             info: true,
             levels: true,
+            beequips: true,
             lines: true,
             gifts: true,
             mutations: true,
@@ -7824,6 +8440,8 @@ Settings could not be saved|Не вдалося зберегти налашту�
         }
       };
       dlg.addEventListener("cancel", cancel);
+      let badges = null,
+        loading = false;
       function render() {
         const s = state;
         pressed("png8", s.type === "PNG");
@@ -7856,7 +8474,30 @@ Settings could not be saved|Не вдалося зберегти налашту�
             ],
           })
         );
-        const im = image8(s);
+        if (s.beequips && !badges) {
+          valid = false;
+          for (const b of [dl, share, copy, $("save13"), $("ok13")])
+            b.disabled = true;
+          msg.textContent = tr10("Loading Beequips…");
+          if (!loading) {
+            loading = true;
+            equipment
+              .exportBadges()
+              .then((result) => {
+                badges = result;
+                if (img.isConnected && state.beequips) render();
+              })
+              .catch(() => {
+                loading = false;
+                if (img.isConnected && state.beequips)
+                  msg.textContent = tr10(
+                    "Cannot load Beequips. Retry or turn off this layer.",
+                  );
+              });
+          }
+          return;
+        }
+        const im = image8(s, badges);
         valid =
           $("width13").checkValidity() &&
           (s.ratio !== "Custom" || $("height13").checkValidity()) &&
@@ -8043,14 +8684,15 @@ Settings could not be saved|Не вдалося зберегти налашту�
     }
     const menus8 = {
       File: [
-        ["new", "New hive", "Ctrl N"],
-        ["open8", "Open .bssc or JSON", "Ctrl O"],
-        ["recentPage8", "Open recent"],
-        ["save8", "Save project", "Ctrl S"],
-        ["as8", "Save as…", "Ctrl Shift S"],
-        ["details8", "Project details"],
-        ["img8", "Export image…", "PNG / SVG"],
+        ["new", "New Project", "Ctrl N"],
+        ["open8", "Open Project (.bssc)", "Ctrl O"],
+        ["save8", "Save Project (.bssc)", "Ctrl S"],
+        ["as8", "Save Project As (.bssc)", "Ctrl Shift S"],
+        ["json8", "Import JSON"],
         ["export", "Export JSON"],
+        ["img8", "Export Image"],
+        ["recentPage8", "Open recent"],
+        ["details8", "Project details"],
         ["manager", "Workspace & presets"],
       ],
       Edit: [
@@ -8074,7 +8716,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
       ],
       Help: [
         ["guide8", "Quick guide"],
-        ["settings", "Keyboard shortcuts", "?"],
+        ["shortcuts", "Keyboard shortcuts", "?"],
       ],
     };
     function hideMenus8() {
@@ -8105,7 +8747,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
       $("change17").onclick = () => open17();
       document.body.insertAdjacentHTML(
         "beforeend",
-        '<div id="pop8" hidden></div><input type="file" accept=".bssc,.json" hidden id="read8"><div role="status" hidden id="notice8"></div>',
+        '<div id="pop8" hidden></div><input type="file" accept=".bssc" hidden id="read8"><input type="file" accept=".json,application/json" hidden id="json8"><div role="status" hidden id="notice8"></div>',
       );
       const pop = $("pop8");
       function menu(n, b) {
@@ -8126,25 +8768,30 @@ Settings could not be saved|Не вдалося зберегти налашту�
               btn("settings", "Settings") +
               btn("changelog17", "Changelog")
             : menus8[n]
-                .map(
-                  ([op, name, k]) =>
-                    '<button data-op="' +
-                    op +
-                    '" ' +
-                    ((op === "undo" && $("undo").disabled) ||
-                    (op === "redo" && $("redo").disabled)
-                      ? "disabled"
-                      : "") +
-                    ">" +
-                    name +
-                    "<small>" +
-                    esc(
-                      commands.some((c) => c[0] === op) &&
-                        !["new", "save8"].includes(op)
-                        ? hot(op).toUpperCase()
-                        : k || "",
-                    ) +
-                    "</small></button>",
+                .map(([op, name, k]) =>
+                  op === "img8"
+                    ? '<div class="imageChoices">' +
+                      btn(op, name + " →") +
+                      btn("png8", "PNG") +
+                      btn("svg8", "SVG") +
+                      "</div>"
+                    : '<button data-op="' +
+                      op +
+                      '" ' +
+                      ((op === "undo" && $("undo").disabled) ||
+                      (op === "redo" && $("redo").disabled)
+                        ? "disabled"
+                        : "") +
+                      ">" +
+                      name +
+                      "<small>" +
+                      esc(
+                        commands.some((c) => c[0] === op) &&
+                          !["new", "save8"].includes(op)
+                          ? hot(op).toUpperCase()
+                          : k || "",
+                      ) +
+                      "</small></button>",
                 )
                 .join("");
         pop.hidden = false;
@@ -8177,7 +8824,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
       window.addEventListener(
         "keydown",
         (e) => {
-          if (prefDlg.open || news17.open) return;
+          if (prefDlg.open || news17.open || $("inventoryDialog").open) return;
           if (
             !pop.hidden &&
             ["Escape", "ArrowDown", "ArrowUp", "Tab"].includes(e.key)
@@ -8203,7 +8850,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
             return;
           }
           if (dlg.open || $("dialog").open || painting) return;
-          if (e.key === "Escape" && (adding || plan)) {
+          if (e.key === "Escape" && adding) {
             e.stopImmediatePropagation();
             e.preventDefault();
             clear();
@@ -8228,7 +8875,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
         },
         true,
       );
-      $("read8").onchange = (e) => {
+      $("json8").onchange = $("read8").onchange = (e) => {
         read8(e.target.files[0]);
         e.target.value = "";
       };
@@ -8257,12 +8904,13 @@ Settings could not be saved|Не вдалося зберегти налашту�
     function guide8() {
       modal(
         "Quick guide",
-        "<article><h3>Place a combo</h3><p>Choose + on the combo card. Click or tap the destination. Empty slots are used first. On a full hive, replacements are limited to the highlighted area. Gifts and mutations are applied automatically. Use the checkmark to confirm or the four arrows to move again. Click empty canvas, right-click or press Esc to cancel.</p></article><article><h3>Save your work</h3><p>File → Save project keeps one hive, its snapshots, favorites and display options in a .bssc file. Open it again here or drop it onto the editor. Recent files are local copies.</p><p>JSON transfers the current layout and bee stats. PNG and SVG export the entire hive at any zoom.</p></article><article><h3>Work locally</h3><p>Browser recovery belongs to this copy of the editor. Save a .bssc backup before moving to another version or clearing site data.</p></article>",
+        "<article><h3>Place a combo</h3><p>Choose the placement arrow on the combo card. Click or tap the destination. Empty slots are used first. On a full hive, replacements are limited to the highlighted area. Gifts and mutations are applied automatically. Use the checkmark to confirm or the four arrows to move again. Click empty canvas, right-click or press Esc to cancel.</p></article><article><h3>Save your work</h3><p>File → Save project keeps one hive, its inventory, snapshots, favorites and display options in a .bssc file. Open it again here or drop it onto the editor. Recent files are local copies.</p><p>JSON transfers the current layout and bee stats. PNG and SVG export the entire hive at any zoom.</p></article><article><h3>Work locally</h3><p>Browser recovery belongs to this copy of the editor. Save a .bssc backup before moving to another version or clearing site data.</p></article>",
       );
     }
 
     const releases17 = [
       releaseEntry,
+      release010,
       [
         "0.13",
         "Changelog & updates",
@@ -8480,8 +9128,8 @@ Settings could not be saved|Не вдалося зберегти налашту�
         [
           [
             0,
-            "Build a hive with a bee catalog, editing tools and a combo library.",
-            "Створюйте вулик за допомогою каталогу бджіл, інструментів і бібліотеки комбінацій.",
+            "Build a hive with bees and combos from Catalog.",
+            "Створюйте вулик із бджіл і комбінацій у каталозі.",
           ],
         ],
       ],
@@ -8528,7 +9176,6 @@ Settings could not be saved|Не вдалося зберегти налашту�
         welcome = mode === "welcome";
       const num = releases17.findIndex((r) => r[0] === last17);
       const updates = releases17.slice(0, num > 0 ? num : 1);
-      const day = L("13 Dec 2026", "13 груд. 2026");
       const title = history
         ? tr10("Changelog")
         : welcome
@@ -8553,7 +9200,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
         return (
           '<article class="story17"><small>Alpha ' +
           r[0] +
-          (r[0] === alphaVersion ? " · " + day : "") +
+          (r[4] ? " · " + r[4][uk ? 1 : 0] : "") +
           "</small><h3>" +
           r[uk ? 2 : 1] +
           "</h3>" +
@@ -8590,8 +9237,8 @@ Settings could not be saved|Не вдалося зберегти налашту�
                 L("Your first hive is ready", "Ваш перший вулик готовий") +
                 "</strong><p>" +
                 L(
-                  "Start with five gifted Basic Bees. Pick a bee from the catalog or use Brush to fill empty slots.",
-                  "Почніть із п’яти обдарованих Basic Bee. Виберіть бджолу в каталозі або заповніть порожні комірки пензлем.",
+                  "Start with five gifted Basic Bees. Drag a bee from Catalog to an empty slot or use Brush.",
+                  "Почніть із п’яти обдарованих Basic Bee. Перетягніть бджолу з каталогу в порожню комірку або скористайтеся пензлем.",
                 ) +
                 '</p></div></div><p class="local17">' +
                 L(
