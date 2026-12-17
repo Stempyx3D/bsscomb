@@ -746,6 +746,12 @@ body #bees button:is(.star, .onlyStars)[aria-pressed="true"] svg {
   border-radius: 8px;
   text-overflow: ellipsis;
 }
+@media (max-width: 960px) {
+  #beeEdit .profileHead input,
+  #beeEdit .traitRow :is(input, select) {
+    font-size: 16px;
+  }
+}
 #beeEdit .giftToggle {
   flex: 0 0 36px;
   place-items: center;
