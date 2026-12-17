@@ -16,6 +16,7 @@ import {
   alphaVersion,
   releaseLabel,
   releaseEntry,
+  release021,
   release020,
   release010,
 } from "./version";
@@ -3799,11 +3800,29 @@ export function mount(store, png) {
               : rect.left - 8 - beeDetail.offsetWidth;
           beeDetail.style.left = Math.max(8, x) + "px";
         }
-      } else beeDetail.removeAttribute("style");
+      } else {
+        beeDetail.removeAttribute("style");
+        fitMobileProfile();
+      }
       $("closeBee").focus({ preventScroll: true });
     }
     $("closeBee").onclick = () => closeBee(true);
-    window.addEventListener("resize", () => closeBee());
+    // A keyboard can resize the layout viewport or just the visual viewport.
+    function fitMobileProfile() {
+      const vp = window.visualViewport;
+      if (beeDetail.hidden || !mobile.matches || !vp) return;
+      beeDetail.style.bottom =
+        Math.max(0, innerHeight - vp.height - vp.offsetTop) + "px";
+      beeDetail.style.maxHeight =
+        Math.min(innerHeight * 0.84, vp.height - 8) + "px";
+    }
+    window.addEventListener("resize", () => {
+      if (mobile.matches) fitMobileProfile();
+      else closeBee();
+    });
+    mobile.addEventListener("change", () => closeBee());
+    window.visualViewport?.addEventListener("resize", fitMobileProfile);
+    window.visualViewport?.addEventListener("scroll", fitMobileProfile);
     document.addEventListener(
       "pointerdown",
       (e) => {
@@ -8912,6 +8931,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
 
     const releases17 = [
       releaseEntry,
+      release021,
       release020,
       release010,
       [

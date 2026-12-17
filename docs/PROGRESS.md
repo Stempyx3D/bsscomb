@@ -1,5 +1,9 @@
 # Development handoff
 
+## Alpha 0.2.2 pending review
+
+Keep mobile bee details visible during keyboard and viewport changes. The phone tests in `smoke/slice3.spec.ts` cover both double-tap and pencil entry, level editing and reopening the same bee.
+
 ## Alpha 0.2.1 pending review
 
 Keep the new hive button beside the tabs and visible during overflow. Carry the [Alpha 0.2.0 release fixes](https://github.com/Stempyx3D/bsscomb/pull/22) for HTML escaping and offline test assets into dev. See the tab geometry and release checks in `smoke/slice1.spec.ts` and `smoke/release.spec.ts`.
