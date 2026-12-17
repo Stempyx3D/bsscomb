@@ -270,6 +270,31 @@ test.describe("phone", () => {
     await expect(p.locator("#beeProfile .giftBonus")).toBeVisible();
     await expect(p.locator("#applyBee,.profileMods")).toHaveCount(0);
   });
+  for (const via of ["double tap", "pencil"]) {
+    test(
+      "edit a bee through " + via + " with the mobile keyboard open",
+      async ({ page: p }) => {
+        const level = p.locator("#beeEdit " + field("level"));
+        await p.tap(cell(47));
+        await p.tap(via === "pencil" ? "#editStats" : cell(47));
+        await expect(p.locator("#beeProfile .giftBonus")).toBeInViewport();
+        await level.tap();
+        await p.setViewportSize({ width: 390, height: 456 });
+        await expect(level).toBeFocused();
+        await expect(level).toBeInViewport();
+        await level.fill("19");
+        await level.press("Enter");
+        await p.setViewportSize({ width: 390, height: 844 });
+        await expect(p.locator("#beeProfile .giftBonus")).toBeInViewport();
+        await p.tap("#closeBee");
+        await expect(p.locator("#beeDetail")).toBeHidden();
+        await expect(p.locator(cell(47))).toHaveAccessibleName(/Level 19/);
+        await p.tap(cell(47));
+        await p.tap("#editStats");
+        await expect(level).toHaveValue("19");
+      },
+    );
+  }
   test("Multi, Box, Clear, combo hold, and touch Catalog placement", async ({
     page: p,
     browserName,

@@ -1,7 +1,21 @@
-export const alphaVersion = "0.2.1";
+export const alphaVersion = "0.2.2";
 export const releaseLabel = "Alpha " + alphaVersion;
 export const releaseEntry = [
   alphaVersion,
+  "Mobile bee editor",
+  "Редагування бджіл на телефоні",
+  [
+    [
+      2,
+      "Double-tap a bee or tap its pencil to view stats and edit it. The editor stays open when the keyboard appears.",
+      "Двічі торкніться бджоли або натисніть олівець, щоб переглянути й змінити її характеристики. Редактор залишається відкритим, коли з’являється клавіатура.",
+    ],
+  ],
+  ["17 Dec 2026", "17 груд. 2026"],
+] as const;
+
+export const release021 = [
+  "0.2.1",
   "Hive tabs",
   "Вкладки вуликів",
   [
