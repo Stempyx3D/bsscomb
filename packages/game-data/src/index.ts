@@ -25,7 +25,11 @@ const variant = z.strictObject({
     .array(z.tuple([code, z.int().min(-4).max(4), z.int().min(-19).max(19)]))
     .min(1),
 });
-export function validateCatalog(bees: unknown, combinations: unknown) {
+export function validateCatalog(
+  bees: unknown,
+  combinations: unknown,
+  expectedCount = 125,
+) {
   const speciesList = z.array(species).length(46).parse(bees);
   const codes = new Set(speciesList.map((b) => b.code));
   if (
@@ -36,7 +40,7 @@ export function validateCatalog(bees: unknown, combinations: unknown) {
   const ids = new Set<string>();
   const variants = z
     .array(variant)
-    .length(125)
+    .length(expectedCount)
     .parse(combinations)
     .map((v) => {
       if (ids.has(v.id)) throw Error("Duplicate variant");

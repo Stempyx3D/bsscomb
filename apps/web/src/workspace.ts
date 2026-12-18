@@ -181,7 +181,7 @@ function parseFrame(x: unknown): Frame {
     Array.isArray(cells) &&
       cells.length === 50 &&
       Array.isArray(priority) &&
-      priority.length <= 125 &&
+      priority.length <= patterns.length &&
       priority.every((p) => keys.has(p)),
   );
   const description = x.description ?? "";

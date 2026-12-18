@@ -1,7 +1,31 @@
-export const alphaVersion = "0.2.2";
+export const alphaVersion = "0.2.3";
 export const releaseLabel = "Alpha " + alphaVersion;
 export const releaseEntry = [
   alphaVersion,
+  "200 Test Realm combos",
+  "200 комбінацій Test Realm",
+  [
+    [
+      0,
+      "Explore 75 new combos. Search by name or HC ID and check rewards separately from hive bonuses.",
+      "Перегляньте 75 нових комбінацій. Шукайте за назвою чи кодом HC та переглядайте нагороди окремо від бонусів вулика.",
+    ],
+    [
+      1,
+      "Updated hive bonuses, Gifted requirements and mutations. Placement keeps matching mutation rolls.",
+      "Оновлено бонуси вулика, вимоги до обдарованих бджіл і мутацій. Розміщення зберігає значення відповідних мутацій.",
+    ],
+    [
+      1,
+      "Flower Power now needs a Gifted Baby Bee in the center. Older hives keep their Shy Bee. Stored copies of the old combo return to Inventory as five bees.",
+      "Тепер у центрі Flower Power потрібна обдарована Baby Bee. У старих вуликах залишається Shy Bee. Збережена стара комбінація стає п’ятьма окремими бджолами в інвентарі.",
+    ],
+  ],
+  ["18 Dec 2026", "18 груд. 2026"],
+] as const;
+
+export const release022 = [
+  "0.2.2",
   "Mobile bee editor",
   "Редагування бджіл на телефоні",
   [

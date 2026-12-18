@@ -1,0 +1,83 @@
+import { expect, test } from "vitest";
+import { patterns, placement, resolve, defaults, create } from "./editor";
+import { catalog as archive } from "../../../packages/game-data/src";
+import { catalog } from "../../../packages/game-data/src/testRealm";
+import { readRoster, workspaceFrame } from "./inventory";
+
+test("Test Realm entries preserve saved indexes and express every required trait", () => {
+  const rows = catalog.variants;
+  expect(rows.slice(0, 125).map((v) => v.id)).toEqual(
+    archive.variants.map((v) => v.id),
+  );
+  expect(new Set(rows.map((v) => v.sourceId)).size).toBe(200);
+  expect(rows.filter((v) => v.gift)).toHaveLength(63);
+  expect(rows.filter((v) => v.mutation)).toHaveLength(53);
+  expect(rows.filter((v) => v.gift && v.mutation)).toHaveLength(17);
+  for (const [i, v] of rows.entries()) {
+    expect(v.sourceId).toMatch(/^HC[0-9]+$/);
+    expect(v.level).toBe(1);
+    expect(v.reward.amount).toBeGreaterThan(0);
+    expect(Boolean(patterns[i].mutation)).toBe(Boolean(v.mutation));
+    expect(patterns[i].codes.filter((c) => v.gift.includes(c)).join("")).toBe(
+      v.gift,
+    );
+  }
+});
+test("a stat requirement accepts a matching flat roll and rejects a different stat", () => {
+  const r = patterns.find((r) => r.mutation === "Attack %"),
+    p = r.paths[0];
+  const f = placement(create(), r, p, true, defaults);
+  const b = f.cells[p[0]];
+  b.mutation = "Attack";
+  b.amount = 3;
+  expect(placement(f, r, p, true, defaults).cells[p[0]]).toMatchObject({
+    mutation: "Attack",
+    amount: 3,
+  });
+  expect(resolve(f).active[0].r).toBe(r);
+  b.mutation = "Energy %";
+  expect(resolve(f).active.some((x) => x.r === r)).toBe(false);
+});
+test("legacy Flower Power keeps all bees and discards only obsolete membership", () => {
+  const r = patterns.find((r) => r.sourceId === "HC356"),
+    path = r.paths[0],
+    recipes = [{ ...r, cells: r.codes.map((c) => [c]) }];
+  expect(r.codes.join("")).toBe("mOiOm");
+  const members = Array.from("mOmOm", (code, i) => ({
+    kind: "bees",
+    code,
+    id: "bee" + i,
+    level: 17,
+    amount: 2,
+    gifted: true,
+    mutation: "Energy %",
+  }));
+  const item = { kind: "combos", id: "stored", recipe: r.id, members };
+  const state = {
+    h: Array(50).fill("-"),
+    traits: Array.from({ length: 50 }, () => ({ ...defaults })),
+    inventory: [item],
+  };
+  expect(readRoster(state, "mOi", recipes).inventory).toEqual(members);
+  const combo = { recipe: r.id, members: members.map((b) => b.id) };
+  path.forEach((j, k) => {
+    state.h[j] = members[k].code;
+    state.traits[j] = members[k];
+  });
+  const project = {
+    ...state,
+    inventory: [],
+    combos: [combo],
+    preferred: combo,
+  };
+  expect(workspaceFrame(project, recipes)).toMatchObject({
+    kept: [],
+    p: null,
+    h: state.h,
+    traits: state.traits,
+  });
+  project.h[path[2]] = "O";
+  expect(() => workspaceFrame(project, recipes)).toThrow(
+    "Invalid combo members",
+  );
+});
