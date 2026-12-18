@@ -1,6 +1,6 @@
-import { catalog } from "../../../packages/game-data/src";
+import { catalog } from "../../../packages/game-data/src/testRealm";
 import { slots, slotAt } from "../../../packages/hive-core/src/board";
-import { bonuses, catalog10, mut10 } from "./rules";
+import { bonuses, matchesMutation, mut10 } from "./rules";
 export { slots };
 export const species = catalog.species.map((b, i) => ({
   ...b,
@@ -134,15 +134,13 @@ export function move(c: Board, from: number[], to: number[]) {
   return validate(out);
 }
 export const patterns = catalog.variants.map((v, i) => {
-  const [seq, gift, m] = catalog10[i]!;
   const codes = v.offsets.map((o) => o.speciesId);
-  if (seq !== codes.join("")) throw Error("Catalog changed");
   const paths = slots
     .map((s) =>
       v.offsets.map((o) => slotAt(s.x + o.dx, s.y + o.dy)?.index ?? -1),
     )
     .filter((p) => !p.includes(-1));
-  return { ...v, codes, gift: gift!, mutation: mut10[m!] ?? "", paths, i };
+  return { ...v, codes, mutation: mut10[v.mutation] ?? "", paths, i };
 });
 export type Pattern = (typeof patterns)[number];
 export const keyOf = (r: Pattern, p: number[]) => r.id + "/" + p.join(".");
@@ -156,7 +154,7 @@ export function resolve({ cells: c, priority }: Frame) {
             (j) => r.gift.includes(c[j]!.code) && !c[j]!.gifted,
           );
           const muts = p.filter(
-            (j) => r.mutation && c[j]!.mutation !== r.mutation,
+            (j) => !matchesMutation(c[j]!.mutation, r.mutation),
           );
           const key = keyOf(r, p);
           return {
@@ -247,14 +245,19 @@ export function placement(
     out[j] = {
       ...b,
       gifted: b.gifted || r.gift.includes(code),
-      mutation: r.mutation || b.mutation,
-      amount: r.mutation && b.mutation !== r.mutation ? 1 : b.amount,
+      ...(!matchesMutation(b.mutation, r.mutation) && {
+        mutation: r.mutation,
+        amount: 1,
+      }),
     };
   });
   const key = keyOf(r, p);
   return {
     cells: validate(out),
-    priority: [key, ...f.priority.filter((t) => t !== key)].slice(0, 125),
+    priority: [key, ...f.priority.filter((t) => t !== key)].slice(
+      0,
+      patterns.length,
+    ),
     optional,
     replacements,
   };

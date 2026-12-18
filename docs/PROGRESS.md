@@ -1,5 +1,15 @@
 # Development handoff
 
+## Alpha 0.2.3 Test Realm catalog pending review, 18 December 2026
+
+The editor uses a local snapshot of [Mixante](https://hive-combos.mixante.workers.dev/) in `data/combinations/test-realm.json`. This community dataset is provisional. It does not establish live game behavior. The pinned archive remains the baseline. No network access is needed in the app.
+
+- 200 oriented layouts, including 75 additions (HC428–HC502). The first 125 retain their indexes and IDs. Limit Breakers, The Handsome and The Three Kings have new names. Both Quick Converters are searchable by HC ID.
+- 63 require Gifted members, 53 require a mutation and 17 require both. All list level 1. Rewards are separate from hive bonuses. No Beequip or numeric mutation threshold is listed. Apply the mutation category to every member. Accept equivalent flat and percent rolls and default to percent on placement. Convert Rate maps to the editor’s Convert amount.
+- Cells use the first slot as origin. Subtract its column and doubled height from each slot, adding one to doubled rows in even columns before subtraction. Gifted codes cover all copies of each marked species in this snapshot.
+- HC356 now requires a Gifted Baby center. Import keeps existing Shy centers and drops obsolete membership. Stored legacy groups become five individual bees. Back up a project before opening it in a newer editor. Older builds lack the new IDs.
+- Run the standard tests for placement, archived IDs, current requirements, translation coverage, legacy imports and catalog search. Existing overlap rules remain provisional.
+
 ## Alpha 0.2.2 pending review
 
 Keep mobile bee details visible during keyboard and viewport changes. The phone tests in `smoke/slice3.spec.ts` cover both double-tap and pencil entry, level editing and reopening the same bee.

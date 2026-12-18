@@ -373,3 +373,30 @@ test("Delete uses the selection, protects text and locks, and undoes as one edit
   await p.keyboard.press("Delete");
   await expect(p.locator(cell(21))).toHaveAccessibleName(/Bomber/);
 });
+
+test("Test Realm search distinguishes duplicate names and shows rewards separately", async ({
+  page: p,
+}) => {
+  await p.click("[data-category=comboPane]");
+  await p.fill("#cq", "Quick Converters");
+  await expect(p.locator(".comboOpen")).toHaveCount(2);
+  for (const id of ["HC417", "HC463"]) {
+    await p.fill("#cq", id);
+    await p.click(".comboOpen");
+    await expect(p.locator("#beeHeading")).toContainText(id);
+    await expect(p.locator("#beeProfile")).toContainText(
+      "Convert amount / Convert amount %",
+    );
+    await p.click("#closeBee");
+  }
+  await p.fill("#cq", "HC502");
+  await p.click(".comboOpen");
+  for (const text of [
+    "Culling Polygons",
+    "Energy %",
+    "All required bees",
+    "5 × Micro-Converter",
+    "+20% Triangulate pollen",
+  ])
+    await expect(p.locator("#beeProfile")).toContainText(text);
+});
