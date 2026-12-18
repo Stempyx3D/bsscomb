@@ -1,5 +1,11 @@
 # Development handoff
 
+## Performance overhaul (development branch)
+
+Run `corepack pnpm build` and then `node scripts/performance.mjs` with Playwright Chromium installed. The script uses local previews and disposable browser contexts. It measures synchronous event handling plus a forced layout with one warmup and 20 samples per action. The phone profile uses a 390 × 844 viewport and 4× CPU throttling. The 20-tab case adds 19 empty hives and returns to the starter hive. The numbers exclude paint, input delivery, asynchronous saves and network time. They are diagnostic, not pass/fail thresholds or physical-device measurements.
+
+The editor retains SVG slots, defers hidden catalog panes and indexes resolved combos by slot. Drag previews, pan and wheel zoom coalesce within a frame. Undo snapshots reuse packed data without changing the stored format or delaying saves. Regression coverage is in `smoke/slice3.spec.ts`. Verify full-hive drags, long history and real phone frame times before making release claims.
+
 ## Alpha 0.2.2 pending review
 
 Keep mobile bee details visible during keyboard and viewport changes. The phone tests in `smoke/slice3.spec.ts` cover both double-tap and pencil entry, level editing and reopening the same bee.

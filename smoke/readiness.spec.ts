@@ -201,6 +201,8 @@ test("desktop scale defaults to the enlarged baseline, saves locally and leaves 
     await page.click('#cats10 button:has-text("Appearance")');
   };
   const field = page.locator("#opt-uiScale");
+  await page.click("[data-category=comboPane]");
+  await page.click("[data-category=beePane]");
   const sizes = () =>
     page.evaluate(() =>
       [

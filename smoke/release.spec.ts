@@ -35,6 +35,7 @@ test("Ukrainian bonuses and accessible slot stats survive reload", async ({
   await expect(p.locator(a)).toHaveAccessibleName(
     /Рівень 17.*Частота здібностей/,
   );
+  await p.click("[data-category=comboPane]");
   await expect(p.locator(".recipe").first()).toContainText(
     "+20% пилку від Basic Bee",
   );
