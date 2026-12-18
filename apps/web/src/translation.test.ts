@@ -2,8 +2,8 @@ import { expect, test } from "vitest";
 import { patterns, species } from "./editor";
 import uk from "./uk.json";
 import { beeProfiles, beeAbilityInfo } from "./rules";
-test("every archived effect and gifted bonus has a Ukrainian description", () => {
-  expect(patterns).toHaveLength(125);
+test("every Test Realm effect and gifted bonus has a Ukrainian description", () => {
+  expect(patterns).toHaveLength(200);
   expect(species).toHaveLength(46);
   const labels: Record<string, string> = uk;
   const descriptions = [
