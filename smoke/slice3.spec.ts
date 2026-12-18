@@ -373,3 +373,30 @@ test("Delete uses the selection, protects text and locks, and undoes as one edit
   await p.keyboard.press("Delete");
   await expect(p.locator(cell(21))).toHaveAccessibleName(/Bomber/);
 });
+
+test("selection and level changes keep slots mounted and defer hidden combo cards", async ({
+  page: p,
+}) => {
+  const combos = p.locator("#list .recipe");
+  await expect(combos).toHaveCount(0);
+  const original = await p.locator(cell(46)).elementHandle();
+  await p.click(cell(45));
+  await p.click("#editStats");
+  await p.fill("#beeEdit " + field("level"), "22");
+  await p.click("#closeBee");
+  await expect(p.locator('[data-level-slot="45"] .levelTag')).toHaveText("22");
+  await expect(p.locator(cell(45))).toHaveAccessibleName(/Level 22/);
+  expect(await original!.evaluate((el) => el.isConnected)).toBe(true);
+  await expect(combos).toHaveCount(0);
+  await p.click("[data-category=comboPane]");
+  await expect(combos).toHaveCount(125);
+  const last = await combos.last().elementHandle();
+  await p.click("#undo");
+  await expect(p.locator(cell(45))).toHaveAccessibleName(/Level 17/);
+  expect(await last!.evaluate((el) => el.isConnected)).toBe(true);
+  await p.click("[data-category=beePane]");
+  await p.click("#redo");
+  await p.click("[data-category=comboPane]");
+  await expect(combos).toHaveCount(125);
+  await expect(p.locator(cell(45))).toHaveAccessibleName(/Level 22/);
+});
