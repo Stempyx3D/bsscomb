@@ -37,10 +37,12 @@ for (const [width, height] of [
         ),
       );
     try {
-      // Feed the archived renderer the current release copy only. Preserve the
-      // archive, all CSS, the older notes and the original pixel thresholds.
+      // Feed the archived renderer the current release copy and category. Preserve the
+      // archive, older notes and pixel thresholds. Reuse the Improved badge color for the new category.
       const fixture = (await readFile(alpha, "utf8"))
         .replace("13 Dec 2026", releaseEntry[4][0])
+        .replace("'Removed']", "'Removed','Performance update']")
+        .replace(".tag1{", ".tag1,.tag4{")
         .replaceAll("Alpha 0.13", "Alpha " + alphaVersion)
         .replace(
           "Pick a bee from the catalog or use Brush to fill empty slots.",
@@ -204,6 +206,8 @@ test("desktop scale defaults to the enlarged baseline, saves locally and leaves 
     await page.click('#cats10 button:has-text("Appearance")');
   };
   const field = page.locator("#opt-uiScale");
+  await page.click("[data-category=comboPane]");
+  await page.click("[data-category=beePane]");
   const sizes = () =>
     page.evaluate(() =>
       [

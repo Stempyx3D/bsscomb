@@ -4817,7 +4817,8 @@ body #catalog .species button.arm[aria-pressed="true"] :is(div, span) {
 .tag0 {
   --tag: #7ce8bb;
 }
-.tag1 {
+.tag1,
+.tag4 {
   --tag: #8dc8ff;
 }
 .tag2 {
@@ -4829,7 +4830,8 @@ body #catalog .species button.arm[aria-pressed="true"] :is(div, span) {
 [data-skin="Light"] .tag0 {
   --tag: #116447;
 }
-[data-skin="Light"] .tag1 {
+[data-skin="Light"] .tag1,
+[data-skin="Light"] .tag4 {
   --tag: #1a5797;
 }
 [data-skin="Light"] .tag2 {

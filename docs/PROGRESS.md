@@ -1,5 +1,11 @@
 # Development handoff
 
+## Alpha 0.2.3 performance update pending review, 20 December 2026
+
+Run `corepack pnpm build` and then `node scripts/performance.mjs` with Playwright Chromium installed. The script uses local previews and disposable browser contexts. It measures synchronous event handling plus a forced layout with one warmup and 20 samples per action. The phone profile uses a 390 × 844 viewport and 4× CPU throttling. The 20-tab case adds 19 empty hives and returns to the starter hive. The numbers exclude paint, input delivery, asynchronous saves and network time. They are diagnostic, not pass/fail thresholds or physical-device measurements.
+
+The editor retains SVG slots, defers hidden catalog panes and indexes resolved combos by slot. Drag previews, pan and wheel zoom coalesce within a frame. Undo snapshots reuse packed data without changing the stored format or delaying saves. Regression coverage is in `smoke/slice3.spec.ts`. Verify full-hive drags, long history and real phone frame times before making release claims.
+
 ## Alpha 0.2.3 Test Realm catalog pending review, 18 December 2026
 
 The editor uses a local snapshot of [Mixante](https://hive-combos.mixante.workers.dev/) in `data/combinations/test-realm.json`. This community dataset is provisional. It does not establish live game behavior. The pinned archive remains the baseline. No network access is needed in the app.
