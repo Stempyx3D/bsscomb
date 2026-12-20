@@ -24,7 +24,7 @@
     "familyId": "family-V04S02V00",
     "sourceId": "HC302",
     "name": "Jugglers",
-    "effect": "Fetch throws a Buzz Bomb",
+    "effect": "Fetch throws a Buzz Bomb. +1 lob bounce",
     "cells": [
       ["V", 0, 0],
       ["S", 0, 2],
@@ -804,7 +804,7 @@
     "familyId": "family-j03H01I10l23g21",
     "sourceId": "HC341",
     "name": "Leader's Wish",
-    "effect": "Every 40 collector swings create a Shooting Star",
+    "effect": "×1.2 tool pollen. Every 40th collector swing creates a Shooting Star",
     "cells": [
       ["j", 0, 0],
       ["H", 0, 2],
@@ -846,7 +846,7 @@
     "familyId": "family-Z02Z00Z11",
     "sourceId": "HC343",
     "name": "Mischief Maker",
-    "effect": "Defeating a field enemy throws a Red Bomb",
+    "effect": "+1 lob bounce. Defeating a field enemy throws a Red Bomb",
     "cells": [
       ["Z", 0, 0],
       ["Z", 0, 2],
@@ -1419,7 +1419,7 @@
     "cells": [
       ["b", 0, 0],
       ["O", 0, 2],
-      ["i", 0, 4]
+      ["i", -1, 3]
     ],
     "gift": "",
     "mutation": "Convert Rate",
@@ -1778,7 +1778,7 @@
     "familyId": "family-k01A10c21",
     "sourceId": "HC390",
     "name": "Forest Fire",
-    "effect": "+25% unique instant conversion during Bear Morphs",
+    "effect": "Bear Morph grants +25% unique instant conversion and +25% flame pollen",
     "cells": [
       ["k", 0, 0],
       ["A", 1, 1],
@@ -1882,7 +1882,7 @@
     "cells": [
       ["h", 0, 0],
       ["a", 0, 2],
-      ["m", 0, 4]
+      ["m", -1, 3]
     ],
     "gift": "",
     "mutation": "",
@@ -2552,7 +2552,7 @@
     "familyId": "family-HC428",
     "sourceId": "HC428",
     "name": "Better Off Alone",
-    "effect": "+10% pollen, +10% capacity and +10% convert rate",
+    "effect": "+5% each to pollen, red pollen, white pollen, blue pollen, capacity, convert rate, convert rate at hive, honey at hive, honey from tokens and unique instant conversion",
     "cells": [
       ["J", 0, 0],
       ["l", 1, -1],
@@ -2632,7 +2632,7 @@
     "familyId": "family-HC432",
     "sourceId": "HC432",
     "name": "Bounce Brigade",
-    "effect": "+20% lob pollen. Lobs bounce once",
+    "effect": "+20% lob pollen and +2 lob bounces",
     "cells": [
       ["M", 0, 0],
       ["V", 1, -1],
@@ -2653,7 +2653,7 @@
     "familyId": "family-HC433",
     "sourceId": "HC433",
     "name": "Boundary Bouncers",
-    "effect": "+20% lob ability pollen. Lobs rebound into fields",
+    "effect": "+20% lob pollen and +1 bounce off field boundaries",
     "cells": [
       ["Z", 0, 0],
       ["j", 1, -1],
@@ -2814,7 +2814,7 @@
     "familyId": "family-HC441",
     "sourceId": "HC441",
     "name": "Petals in the Wind",
-    "effect": "Blooms throw White Boost with a 10–100% chance, increasing with Bloom level",
+    "effect": "Blooms throw White Boost with a 5–75% chance, increasing with Bloom level",
     "cells": [
       ["O", 0, 0],
       ["m", 0, 2],
@@ -3119,7 +3119,7 @@
     "familyId": "family-HC456",
     "sourceId": "HC456",
     "name": "Rascal Traps",
-    "effect": "+10% red bomb pollen. Blooms throw Red Bomb",
+    "effect": "+1 bounce off field boundaries and +10% red bomb pollen. Blooms throw Red Bomb",
     "cells": [
       ["Z", 0, 0],
       ["m", 0, 2],
@@ -3163,7 +3163,7 @@
     "cells": [
       ["F", 0, 0],
       ["e", 0, 2],
-      ["m", 0, 4]
+      ["m", -1, 3]
     ],
     "gift": "",
     "mutation": "",
@@ -3199,7 +3199,7 @@
     "familyId": "family-HC460",
     "sourceId": "HC460",
     "name": "Cosmic Coconuts",
-    "effect": "A caught coconut creates a Shooting Star",
+    "effect": "Catching a coconut has a 50% chance to create a Shooting Star",
     "cells": [
       ["E", 0, 0],
       ["O", 0, 2],
@@ -3320,7 +3320,7 @@
     "familyId": "family-HC466",
     "sourceId": "HC466",
     "name": "Liquid Gold",
-    "effect": "Golden bubbles throw Honey Gift",
+    "effect": "+1 bounce off field boundaries. Golden Bubbles throw Honey Gift",
     "cells": [
       ["J", 0, 0],
       ["N", 1, 1],
@@ -3526,7 +3526,7 @@
     "familyId": "family-HC476",
     "sourceId": "HC476",
     "name": "Forever Young",
-    "effect": "Basic Bees throw Inspire while gathering. ×0.75 pollen",
+    "effect": "Gifted Basic Bees with Ability Rate throw Inspire while gathering. ×0.75 pollen, Inspire duration and lob size",
     "cells": [
       ["B", 0, 0],
       ["i", 1, -1],
@@ -3714,7 +3714,7 @@
     "familyId": "family-HC485",
     "sourceId": "HC485",
     "name": "Trampoline",
-    "effect": "+10% white pollen. Lobs rebound off Triangulates",
+    "effect": "+1 bounce off field boundaries and +10% Triangulate pollen. Lobs rebound off Triangulates",
     "cells": [
       ["p", 0, 0],
       ["a", 0, 2],
@@ -3898,7 +3898,7 @@
     "familyId": "family-HC494",
     "sourceId": "HC494",
     "name": "White Out",
-    "effect": "+10% unique instant Triangulate conversion and +20% unique instant bomb conversion. Caught lobbed bombs have a 10% chance to throw White Boost",
+    "effect": "+20% unique instant conversion for both Triangulate and bombs. Catching a lobbed bomb has a 5% chance to throw White Boost",
     "cells": [
       ["p", 0, 0],
       ["O", 1, -1],
@@ -4077,6 +4077,88 @@
     "reward": {
       "type": "Micro-Converter",
       "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC503",
+    "familyId": "family-HC503",
+    "sourceId": "HC503",
+    "name": "Lobflation",
+    "effect": "+25% lob size",
+    "cells": [
+      ["M", 0, 0],
+      ["e", 0, 2],
+      ["M", 1, 3]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "WhiteBalloon",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC504",
+    "familyId": "family-HC504",
+    "sourceId": "HC504",
+    "name": "Cool Catchers",
+    "effect": "+1 lob bounce, +10% lob size and −10% lob speed",
+    "cells": [
+      ["S", 0, 0],
+      ["D", 1, 1],
+      ["d", 1, 3]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "JellyBeans",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC505",
+    "familyId": "family-HC505",
+    "sourceId": "HC505",
+    "name": "Dazzling Drain",
+    "effect": "Diamond Drain throws 3 of each — Blue Bomb+, Buzz Bomb+ and Inspire",
+    "cells": [
+      ["M", 0, 0],
+      ["J", 1, -1],
+      ["p", 2, -2],
+      ["J", 3, -3]
+    ],
+    "gift": "MJpJ",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Glitter",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC506",
+    "familyId": "family-HC506",
+    "sourceId": "HC506",
+    "name": "Fleeting Marks",
+    "effect": "Pollen Mark and Honey Mark each gain +1 maximum stack and ×0.75 duration",
+    "cells": [
+      ["j", 0, 0],
+      ["n", 1, -1],
+      ["X", 2, 0],
+      ["p", 2, 2]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Whirligig",
+      "amount": 20,
       "category": "Eggs"
     }
   }

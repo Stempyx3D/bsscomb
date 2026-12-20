@@ -5,7 +5,7 @@ export function pathIndex(recipes, requirements) {
   const matches = recipes.map(() => new Map());
   for (const recipe of recipes)
     recipe.paths.forEach((path, order) => {
-      const entry = { recipe, path, order };
+      const entry = { recipe, path, order, matched: 0 };
       path.forEach((slot, k) => {
         const index = bySlot[slot],
           code = recipe.cells[k][0];
@@ -25,17 +25,26 @@ export function pathIndex(recipes, requirements) {
         old = previous[j];
       if (code === old && gift[j] === t.gifted && mutation[j] === t.mutation)
         continue;
-      if (old !== code)
-        for (const entry of bySlot[j].get(old) ?? []) changes.add(entry);
-      for (const entry of bySlot[j].get(code) ?? []) changes.add(entry);
+      // Only paths crossing the fully matched boundary, or fully matched
+      // paths with a trait edit, need a new requirements check.
+      if (old !== code) {
+        for (const entry of bySlot[j].get(old) ?? []) {
+          if (entry.matched === entry.path.length) changes.add(entry);
+          entry.matched--;
+        }
+      }
+      for (const entry of bySlot[j].get(code) ?? []) {
+        if (old !== code) entry.matched++;
+        if (entry.matched === entry.path.length) changes.add(entry);
+      }
       previous[j] = code;
       gift[j] = t.gifted;
       mutation[j] = t.mutation;
     }
     const dirty = new Set();
-    for (const { recipe: r, path: p, order } of changes) {
+    for (const { recipe: r, path: p, order, matched } of changes) {
       const set = matches[r.i];
-      if (p.every((j, k) => values[j] === r.cells[k][0])) {
+      if (matched === p.length) {
         set.set(order, { order, p, req: requirements(r, p, traits) });
         dirty.add(r.i);
       } else if (set.delete(order)) dirty.add(r.i);

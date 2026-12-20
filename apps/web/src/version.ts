@@ -1,7 +1,31 @@
-export const alphaVersion = "0.2.3";
+export const alphaVersion = "0.2.4";
 export const releaseLabel = "Alpha " + alphaVersion;
 export const releaseEntry = [
   alphaVersion,
+  "Smoother full hives and 204 Test Realm combos",
+  "Плавніша робота з повним вуликом і 204 комбінації Test Realm",
+  [
+    [
+      0,
+      "Try four new combos from the community Test Realm catalog — Lobflation, Cool Catchers, Dazzling Drain and Fleeting Marks.",
+      "Спробуйте чотири нові комбінації з каталогу спільноти Test Realm — Lobflation, Cool Catchers, Dazzling Drain і Fleeting Marks.",
+    ],
+    [
+      1,
+      "Updated 14 bonus descriptions. Sleepy-Time Tea, Buzz Buds and Honey Buds now bend left. Your bees stay in place when you open an older hive.",
+      "Оновлено описи 14 бонусів. У комбінаціях Sleepy-Time Tea, Buzz Buds і Honey Buds верхня бджола тепер зміщена ліворуч. У збережених вуликах бджоли залишаються на своїх місцях.",
+    ],
+    [
+      4,
+      "Drag bees, pan the canvas and paint Gifted borders more smoothly in full hives. Drag previews reuse level labels and check only affected combo paths.",
+      "У повних вуликах тепер плавніше перетягувати бджіл, рухати полотно й позначати обдарованих бджіл пензлем. Під час перетягування редактор зберігає позначки рівнів і перевіряє лише ті комбінації, яких стосується зміна.",
+    ],
+  ],
+  ["20 Dec 2026", "20 груд. 2026"],
+] as const;
+
+export const release023 = [
+  "0.2.3",
   "200 Test Realm combos",
   "200 комбінацій Test Realm",
   [

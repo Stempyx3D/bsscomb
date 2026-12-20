@@ -2,15 +2,15 @@ import { expect, test } from "vitest";
 import { patterns, placement, resolve, defaults, create } from "./editor";
 import { catalog as archive } from "../../../packages/game-data/src";
 import { catalog } from "../../../packages/game-data/src/testRealm";
-import { readRoster, workspaceFrame } from "./inventory";
+import { readRoster, workspaceFrame, retiredPriority } from "./inventory";
 
 test("Test Realm entries preserve saved indexes and express every required trait", () => {
   const rows = catalog.variants;
   expect(rows.slice(0, 125).map((v) => v.id)).toEqual(
     archive.variants.map((v) => v.id),
   );
-  expect(new Set(rows.map((v) => v.sourceId)).size).toBe(200);
-  expect(rows.filter((v) => v.gift)).toHaveLength(63);
+  expect(new Set(rows.map((v) => v.sourceId)).size).toBe(204);
+  expect(rows.filter((v) => v.gift)).toHaveLength(64);
   expect(rows.filter((v) => v.mutation)).toHaveLength(53);
   expect(rows.filter((v) => v.gift && v.mutation)).toHaveLength(17);
   for (const [i, v] of rows.entries()) {
@@ -110,5 +110,82 @@ test("Indexed matches agree with exhaustive paths through species and trait chan
       ),
     );
     expect(index(values, traits)).toEqual(expected);
+  }
+});
+
+test("December additions place in the source orientation and enforce gifted Diamonds", () => {
+  const entries = patterns.slice(200);
+  expect(entries.map((r) => r.sourceId)).toEqual([
+    "HC503",
+    "HC504",
+    "HC505",
+    "HC506",
+  ]);
+  expect(entries.map((r) => r.codes.join(""))).toEqual([
+    "MeM",
+    "SDd",
+    "MJpJ",
+    "jnXp",
+  ]);
+  expect(entries.map((r) => r.offsets.map(({ dx, dy }) => [dx, dy]))).toEqual([
+    [
+      [0, 0],
+      [0, 2],
+      [1, 3],
+    ],
+    [
+      [0, 0],
+      [1, 1],
+      [1, 3],
+    ],
+    [
+      [0, 0],
+      [1, -1],
+      [2, -2],
+      [3, -3],
+    ],
+    [
+      [0, 0],
+      [1, -1],
+      [2, 0],
+      [2, 2],
+    ],
+  ]);
+  for (const r of entries) {
+    const p = r.paths[0],
+      f = placement(create(), r, p, true, defaults);
+    expect(resolve(f).active.some((x) => x.r === r)).toBe(true);
+    if (r.sourceId === "HC505") {
+      expect(p.every((j) => f.cells[j].gifted)).toBe(true);
+      f.cells[p[3]].gifted = false;
+      expect(resolve(f).active.some((x) => x.r === r)).toBe(false);
+    }
+  }
+});
+
+test("Retired vertical placements keep bees and reject unrelated malformed memberships", () => {
+  for (const id of ["HC372", "HC395", "HC458"]) {
+    const r = patterns.find((r) => r.sourceId === id);
+    const recipe = { ...r, cells: r.codes.map((c) => [c]) };
+    expect(r.offsets.map(({ dx, dy }) => [dx, dy])).toEqual([
+      [0, 0],
+      [0, 2],
+      [-1, 3],
+    ]);
+    const h = Array(50).fill("-"),
+      traits = Array.from({ length: 50 }, (_, i) => ({ id: String(i) }));
+    const old = [49, 44, 39];
+    old.forEach((j, i) => (h[j] = r.codes[i]));
+    const combo = { recipe: r.id, members: old.map(String) };
+    const ws = { h, traits, inventory: [], combos: [combo], preferred: combo };
+    expect(retiredPriority(recipe, 39, h)).toBe(true);
+    expect(workspaceFrame(ws, [recipe])).toMatchObject({
+      kept: [],
+      p: null,
+      h,
+      traits,
+    });
+    combo.members[2] = "38";
+    expect(() => workspaceFrame(ws, [recipe])).toThrow("Invalid combo members");
   }
 });

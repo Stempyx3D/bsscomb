@@ -393,7 +393,7 @@ test("selection and level changes keep slots mounted and defer hidden combo card
   expect(await combos.count()).toBeLessThan(60);
   await expect(p.locator("#list .comboGroup")).toHaveAttribute(
     "data-count",
-    "200",
+    "204",
   );
   const last = await combos.last().elementHandle();
   await p.click("#undo");
@@ -406,7 +406,7 @@ test("selection and level changes keep slots mounted and defer hidden combo card
   expect(await combos.count()).toBeLessThan(60);
   await expect(p.locator("#list .comboGroup")).toHaveAttribute(
     "data-count",
-    "200",
+    "204",
   );
   await expect(p.locator(cell(45))).toHaveAccessibleName(/Level 22/);
 });
@@ -436,4 +436,23 @@ test("Test Realm search distinguishes duplicate names and shows rewards separate
     "+20% Triangulate pollen",
   ])
     await expect(p.locator("#beeProfile")).toContainText(text);
+});
+
+test("Gift brushing preserves bee artwork, refreshes the border and undoes in one step", async ({
+  page: p,
+}) => {
+  const face = p.locator(cell(45) + " use");
+  const original = await face.elementHandle();
+  await p.click(tool("g"));
+  const a = (await p.locator(cell(45)).boundingBox())!,
+    b = (await p.locator(cell(46)).boundingBox())!;
+  await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+  await p.mouse.down();
+  await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 });
+  await expect(p.locator(cell(46) + " .giftStroke")).toHaveCount(0);
+  await p.mouse.up();
+  await p.click("#undo");
+  for (const i of [45, 46])
+    await expect(p.locator(cell(i) + " .giftStroke")).toHaveCount(1);
+  expect(await original!.evaluate((el) => el.isConnected)).toBe(true);
 });

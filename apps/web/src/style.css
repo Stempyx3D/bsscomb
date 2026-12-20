@@ -2222,6 +2222,10 @@ section:has(#brushStrip:not([hidden])) footer {
 #canvas.pan:active * {
   cursor: grabbing !important;
 }
+/* Let the compositor reuse the painted hive only during navigation. */
+#canvas:is(.panning, .twoFingerPan) #board {
+  will-change: transform;
+}
 #canvas.panning,
 #canvas.panning * {
   cursor: grabbing !important;
