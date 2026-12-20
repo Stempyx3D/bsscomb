@@ -1,5 +1,9 @@
 # Development handoff
 
+## Alpha 0.2.4 release candidate, 20 December 2026
+
+[PR #35](https://github.com/Stempyx3D/bsscomb/pull/35) combines the two performance changes below with the 204-combo catalog. English and Ukrainian release notes retain Alpha 0.2.3 in the changelog. Verify the upgrade summary, the Performance update filter and the previous entry before promotion from dev to main.
+
 ## Performance overhaul v3 and Test Realm refresh pending review, 20 December 2026
 
 Branch `performance-overhaul-v3` includes the full-hive drag fix below and targets dev at 9ee74f7. Alpha 0.2.3 is unchanged. The browser can reuse painted content during pan gestures. Gift strokes update borders in place and keep live combo contours. Release performs a full refresh. Changes that preserve species counts reuse recipe shortages.
