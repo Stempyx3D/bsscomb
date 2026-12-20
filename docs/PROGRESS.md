@@ -1,5 +1,23 @@
 # Development handoff
 
+## Alpha 0.2.4 release candidate, 20 December 2026
+
+[PR #35](https://github.com/Stempyx3D/bsscomb/pull/35) combines the two performance changes below with the 204-combo catalog. English and Ukrainian release notes retain Alpha 0.2.3 in the changelog. Verify the upgrade summary, the Performance update filter and the previous entry before promotion from dev to main.
+
+## Performance overhaul v3 and Test Realm refresh pending review, 20 December 2026
+
+Branch `performance-overhaul-v3` includes the full-hive drag fix below and targets dev at 9ee74f7. Alpha 0.2.3 is unchanged. The browser can reuse painted content during pan gestures. Gift strokes update borders in place and keep live combo contours. Release performs a full refresh. Changes that preserve species counts reuse recipe shortages.
+
+The [community database](https://hive-combos.mixante.workers.dev/) now lists 204 combinations. The observation date does not establish the time of an official update. All 200 previous IDs retain their indexes, names, rewards, levels and gifted and mutation requirements. Added Lobflation, Cool Catchers, Dazzling Drain and Fleeting Marks (HC503–506). Updated bonus descriptions for HC302, HC341, HC343, HC390, HC428, HC432, HC433, HC441, HC456, HC460, HC466, HC476, HC485 and HC494. The [catalog](../data/combinations/test-realm.json) records the exact layouts and rewards. HC372, HC395 and HC458 now bend left. Their stored member order stays stable. Importing a retired vertical layout preserves bees and drops obsolete placement priority.
+
+Run `corepack pnpm test`, `corepack pnpm build` and `corepack pnpm exec playwright test`. Check HC505 with four gifted bees, old column layouts, gift painting across occupied slots and one-step undo. Validate touch pan and pinch on hardware before making device-specific performance claims.
+
+## Full-hive drag performance pending review
+
+Branch `fix/full-hive-lag` targets dev at 9ee74f7. The board keeps level labels, unchanged outlines and equipment mounted. Preview and live frames share the slot index, including trait changes and canceled moves. Combo priority and ownership are resolved afresh. Marquee selection reads slot bounds before applying classes. Successful moves skip a redundant intermediate redraw.
+
+The full-hive test in `smoke/release.spec.ts` imports 50 gifted bees, previews several swaps, commits one and undoes it while checking label values and identity. Run after a production build with `corepack pnpm exec playwright test -g "full gifted hive"`. For a manual comparison, drag across adjacent occupied slots in a mixed gifted hive with full previews enabled. Check preview levels, combos, cancellation and undo at normal speed and 4× CPU throttling. Physical phone performance still needs verification.
+
 ## Performance overhaul v2 pending review, 20 December 2026
 
 Branch `performance-overhaul-v2` targets dev and keeps Alpha 0.2.3. Combos, Stored and History use measured rows and overscan. Small fixed Bees and Beequips grids use browser paint skipping and keep all keyboard targets mounted. Try End, Home, clearing a search at the bottom and switching Grid/Rows. Performance settings control effects, previews, motion, diagnostics and the undo limit. Automatic mode uses browser hardware hints and viewport size. FPS measures animation callbacks while visible.

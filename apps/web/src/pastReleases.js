@@ -1,5 +1,12 @@
-import { release022, release021, release020, release010 } from "./version";
+import {
+  release023,
+  release022,
+  release021,
+  release020,
+  release010,
+} from "./version";
 export default [
+  release023,
   release022,
   release021,
   release020,
