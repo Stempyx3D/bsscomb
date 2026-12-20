@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import {
   alphaVersion,
   releaseEntry,
+  release023,
   release022,
   release021,
   release020,
@@ -58,6 +59,8 @@ for (const [width, height] of [
           "const releases17=[",
           "const releases17=[" +
             JSON.stringify(releaseEntry) +
+            "," +
+            JSON.stringify(release023) +
             "," +
             JSON.stringify(release022) +
             "," +
