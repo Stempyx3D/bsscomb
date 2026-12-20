@@ -52,10 +52,31 @@ export function App() {
           <img src="./mark.svg" alt="" />
           bss<span>comb</span>
         </strong>
-        <small>
-          {releaseLabel} ·{" "}
+        <small id="savePanel">
+          <span className="saveVersion">{releaseLabel} · </span>
           <span id="saveState" role="status">
             Local
+          </span>
+          <span id="saveActions" hidden>
+            <span id="draftPrompt" hidden />
+            <button type="button" id="retrySave" hidden>
+              Retry
+            </button>
+            <button type="button" id="keepBoth" hidden>
+              Keep both
+            </button>
+            <button type="button" id="saveBackup" hidden>
+              Save .bssc
+            </button>
+            <button type="button" id="toggleWarning" hidden>
+              Minimize
+            </button>
+            <button type="button" id="restoreDraft" hidden>
+              Restore draft
+            </button>
+            <button type="button" id="laterDraft" hidden>
+              Later
+            </button>
           </span>
         </small>
         <nav>
