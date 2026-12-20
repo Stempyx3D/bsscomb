@@ -229,7 +229,10 @@ test("Alpha release appears once after a 0.13 upgrade and has Ukrainian tool lab
   await expect(p.locator("#news17 .tag4")).toHaveText([
     "Performance update",
     "Performance update",
+    "Performance update",
   ]);
+  await expect(p.locator("#news17")).toContainText("Alpha 0.2.5 · 20 Dec 2026");
+  await expect(p.locator("#news17")).toContainText("Keep both");
   await expect(p.locator("#news17")).toContainText("Alpha 0.2.4 · 20 Dec 2026");
   await expect(p.locator("#news17")).toContainText("Dazzling Drain");
   await expect(p.locator("#news17")).toContainText("Alpha 0.2.3 · 18 Dec 2026");
@@ -252,12 +255,16 @@ test("Alpha release appears once after a 0.13 upgrade and has Ukrainian tool lab
   await p.keyboard.press("Escape");
   await p.click("#change17");
   await expect(p.locator("#detail17")).toContainText(
-    "Alpha 0.2.4 · 20 груд. 2026",
+    "Alpha 0.2.5 · 20 груд. 2026",
   );
   await p.selectOption("#filter17", "4");
   await expect(p.locator("#detail17 .tag4")).toHaveText(
     "Оновлення продуктивності",
   );
+  await expect(p.locator("#detail17")).toContainText(
+    "Масштабування двома пальцями",
+  );
+  await p.getByRole("button", { name: "Alpha 0.2.4", exact: true }).click();
   await expect(p.locator("#detail17")).toContainText("позначки рівнів");
   await p.getByRole("button", { name: "Alpha 0.2.3", exact: true }).click();
   await expect(p.locator("#detail17")).toContainText("раз за кадр");

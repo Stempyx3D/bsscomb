@@ -1,5 +1,9 @@
 # Development handoff
 
+## Alpha 0.2.5 release candidate, 20 December 2026
+
+[PR #37](https://github.com/Stempyx3D/bsscomb/pull/37) includes autosave recovery and mobile zoom improvements. The English and Ukrainian changelogs retain Alpha 0.2.4. Run the release and autosave smoke tests after building. Check a full hive on a physical phone before drawing conclusions about frame rates.
+
 ## Autosave recovery pending review, 20 December 2026
 
 Branch `fix/autosave-recovery` targets dev without a version change. Temporary write failures retry after 1, 3 and 9 seconds. Retry always checks the stored revision. Keep both combines divergent hives as separate tabs, preserving undo stacks and snapshot ownership. An unreadable workspace stays protected. The IndexedDB format is unchanged.
