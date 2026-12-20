@@ -1,3 +1,4 @@
+import { autosave, combine } from "./autosave";
 import { pathIndex } from "./pathIndex";
 import { windowedList } from "./windowedList";
 import { equipmentView } from "./equipmentView";
@@ -1896,11 +1897,13 @@ export function mount(store, png) {
     const boxEl = $("canvas");
     let px = 0,
       py = 0;
+    function panLimits(width, w, h) {
+      return { ax: Math.max(0, (width - w) / 2) + w * 0.35, ay: h * 0.35 };
+    }
     function placeView(x, y) {
       if (adding?.paused) requestAnimationFrame(position9);
       const { width: w, height: h } = svg.getBoundingClientRect();
-      const ax = Math.max(0, (boxEl.clientWidth - w) / 2) + w * 0.35,
-        ay = h * 0.35;
+      const { ax, ay } = panLimits(boxEl.clientWidth, w, h);
       px = Math.max(-ax, Math.min(ax, x));
       py = Math.max(-ay, Math.min(ay, y));
       svg.style.transform = "translate(" + px + "px," + py + "px)";
@@ -4765,8 +4768,7 @@ export function mount(store, png) {
       ready = false,
       lastState = "",
       painting = null,
-      analysisOn = false,
-      readError = false;
+      analysisOn = false;
     const doc = () => ws.docs.find((d) => d.id === ws.active);
     const pack = (s) => ({
       h: s.h,
@@ -4850,11 +4852,7 @@ export function mount(store, png) {
     function storeAll() {
       if (!ready) return;
       $("saveState").dataset.autosave = cfg.autosave ? "on" : "off";
-      $("saveState").dataset.saved = "false";
-      if (!cfg.autosave) {
-        $("saveState").textContent = tr10("Autosave off");
-        return;
-      }
+      if (!cfg.autosave) return store.pause();
       if (doc() && lastState) {
         doc().history = hist.slice(-cfg.limit).map(packHistory);
         doc().redo = later.slice(-cfg.limit).map(packHistory);
@@ -4864,16 +4862,7 @@ export function mount(store, png) {
       ws.saved = [...saved];
       ws.prefs = prefs;
       ws.brush = brush;
-      try {
-        if (readError) throw Error();
-        store.saveWorkspace(ws);
-        $("saveState").dataset.saved = String(!store.saving);
-        $("saveState").textContent = store.saving ? "Saving…" : "Saved locally";
-      } catch {
-        $("saveState").dataset.failed = "true";
-        $("saveState").textContent = "Unsaved · Export JSON";
-        $("saveState").style.color = "#ffb397";
-      }
+      store.saveWorkspace(ws);
     }
     let inventoryAction;
     function record() {
@@ -6494,7 +6483,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
       for (const el of $("belt").querySelectorAll("[data-tool]"))
         el.hidden = cfg.hidden.includes(el.dataset.tool);
       if (cfg.hidden.includes(tool)) equip("v");
-      if (!cfg.autosave) $("saveState").textContent = tr10("Autosave off");
+
       layout();
       if (redraw) {
         draw();
@@ -6516,10 +6505,12 @@ Settings could not be saved|Не вдалося зберегти налашту�
         if (cfgPast.length > 50) cfgPast.shift();
         cfgFuture = [];
       }
+      const toggled = cfg.autosave !== v.autosave;
       cfg = v;
       for (const stack of [hist, later])
         if (stack.length > cfg.limit) stack.splice(0, stack.length - cfg.limit);
       configApply();
+      if (toggled) storeAll();
       if (prefDlg.open) {
         const id = document.activeElement.id;
         renderConfig(true);
@@ -7183,14 +7174,18 @@ Settings could not be saved|Не вдалося зберегти налашту�
         (e) => {
           if (e.pointerType !== "touch" || !boxEl.contains(e.target)) return;
           if (e.isPrimary) {
+            finishPair();
             fingers.clear();
-            boxEl.classList.remove("twoFingerPan");
             pair = null;
+          }
+          if (fingers.size >= 2) {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+            return;
           }
           fingers.set(e.pointerId, e);
           if (fingers.size < 2) return;
           e.stopImmediatePropagation();
-          if (fingers.size > 2) return;
           for (const id of fingers.keys()) boxEl.setPointerCapture(id);
           e.preventDefault();
           endPan({ type: "pointercancel" });
@@ -7204,6 +7199,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
             ...measurePair(fingers.values()),
             zoom,
             rect: svg.getBoundingClientRect(),
+            viewport: boxEl.getBoundingClientRect(),
             frame: null,
           };
         },
@@ -7232,31 +7228,71 @@ Settings could not be saved|Не вдалося зберегти налашту�
         const pinch =
           Math.abs(next.distance - pair.distance) >
           Math.max(10, pair.distance * 0.06);
-        if (pinch || zoom !== pair.zoom) {
-          zoom = !pinch
-            ? pair.zoom
-            : Math.min(
-                3,
-                Math.max(
-                  1,
-                  (pair.zoom * next.distance) / Math.max(1, pair.distance),
-                ),
-              );
+        const origin = pair.rect;
+        if (!origin.width || !origin.height) return;
+        const target = pinch
+          ? Math.min(
+              3,
+              Math.max(
+                1,
+                (pair.zoom * next.distance) / Math.max(1, pair.distance),
+              ),
+            )
+          : pair.zoom;
+        const scale = target / pair.zoom;
+        let dx =
+          ((next.x - pair.x) * cfg.pan) / 100 +
+          (pair.x - origin.left) * (1 - scale);
+        let dy =
+          ((next.y - pair.y) * cfg.pan) / 100 +
+          (pair.y - origin.top) * (1 - scale);
+        // Preview the same scroll range and extra travel as panTo, so a
+        // long swipe cannot overshoot the edge and snap back on release.
+        const view = pair.viewport,
+          w = origin.width * scale,
+          h = origin.height * scale;
+        const { ax, ay } = panLimits(view.width, w, h);
+        const bound = (delta, offset, space, limit) => {
+          const start = offset + Math.max(0, space / 2);
+          return Math.max(
+            start + Math.min(0, space) - limit,
+            Math.min(start + limit, delta),
+          );
+        };
+        dx = bound(dx, view.left - origin.left, view.width - w, ax);
+        dy = bound(dy, view.top - origin.top, view.height - h, ay);
+        // Keep the SVG viewport fixed throughout the gesture. Changing its
+        // dimensions forces every bee, outline and label to be laid out again.
+        pair.preview = { target, left: origin.left + dx, top: origin.top + dy };
+        svg.style.transformOrigin = "0 0";
+        svg.style.transform =
+          "translate3d(" +
+          (px + dx) +
+          "px," +
+          (py + dy) +
+          "px,0) scale(" +
+          scale +
+          ")";
+      }
+      function finishPair() {
+        if (pair?.frame != null) {
+          window.cancelAnimationFrame(pair.frame);
+          renderPair();
+        }
+        boxEl.classList.remove("twoFingerPan");
+        const preview = pair?.preview;
+        if (!preview) return;
+        pair.preview = null;
+        svg.style.transformOrigin = "";
+        svg.style.transform = "";
+        if (zoom !== preview.target) {
+          zoom = preview.target;
           sizeBoard();
         }
-        const r = svg.getBoundingClientRect(),
-          origin = pair.rect;
-        const x =
-          pair.x +
-          ((next.x - pair.x) * cfg.pan) / 100 -
-          ((pair.x - origin.left) * r.width) / origin.width;
-        const y =
-          pair.y +
-          ((next.y - pair.y) * cfg.pan) / 100 -
-          ((pair.y - origin.top) * r.height) / origin.height;
+        const rect = svg.getBoundingClientRect();
         panTo(
-          boxEl.scrollLeft - px + r.left - x,
-          boxEl.scrollTop - py + r.top - y,
+          boxEl.scrollLeft + rect.left - preview.left,
+          boxEl.scrollTop + rect.top - preview.top,
         );
       }
       for (const event of ["pointerup", "pointercancel"])
@@ -7264,22 +7300,18 @@ Settings could not be saved|Не вдалося зберегти налашту�
           event,
           (e) => {
             if (!fingers.has(e.pointerId)) return;
-            if (pair?.frame != null) {
-              window.cancelAnimationFrame(pair.frame);
-              renderPair();
-            }
+            if (fingers.size === 2) finishPair();
             fingers.delete(e.pointerId);
             if (!pair) return;
             ignoreGroupClick = true;
             e.stopImmediatePropagation();
-            boxEl.classList.remove("twoFingerPan");
             if (!fingers.size) pair = null;
           },
           true,
         );
       window.addEventListener("blur", () => {
+        finishPair();
         pair = null;
-        boxEl.classList.remove("twoFingerPan");
         fingers.clear();
       });
       try {
@@ -7288,7 +7320,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
       } catch {
         /* Optional browser preference is unavailable. */
       }
-      function readWorkspace(raw) {
+      function parseWorkspace(raw) {
         const data = JSON.parse(raw);
         if (
           !data?.docs?.length ||
@@ -7300,7 +7332,10 @@ Settings could not be saved|Не вдалося зберегти налашту�
           !data.keys
         )
           throw Error();
+        const ids = new Set();
         for (const d of [...data.docs, ...data.closed]) {
+          if (ids.has(d.id)) throw Error();
+          ids.add(d.id);
           if (!d.id || typeof d.name !== "string" || !Array.isArray(d.log))
             throw Error();
           unpack(d.state);
@@ -7308,7 +7343,10 @@ Settings could not be saved|Не вдалося зберегти налашту�
           for (const f of [...(d.history || []), ...(d.redo || [])]) unpack(f);
         }
         for (const snap of data.snaps) unpack(snap.state);
-        ws = data;
+        return data;
+      }
+      function readWorkspace(raw) {
+        ws = parseWorkspace(raw);
         ws.favs.forEach((v) => fav.add(v));
         if (Array.isArray(ws.gearFavorites))
           gearCatalog.restore(ws.gearFavorites);
@@ -7331,7 +7369,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
             ),
           );
         } catch {
-          readError = true;
+          store.damaged();
         }
       }
       if (!abc.split("").includes(brush.code)) brush.code = "B";
@@ -7341,6 +7379,24 @@ Settings could not be saved|Не вдалося зберегти налашту�
       if (cfg.start === "Blank hive") {
         ws.active = create(cfg.newName, blank(), false).id;
       }
+      autosave({
+        store,
+        $,
+        tr: tr10,
+        uid,
+        workspace: () => ws,
+        save: storeAll,
+        backup: () => save8(true),
+        merge(raw) {
+          const data = parseWorkspace(raw);
+          ws = combine(ws, data, uid, " (" + tr10("Recovered") + ")");
+          data.favs.forEach((v) => fav.add(v));
+          if (Array.isArray(data.gearFavorites))
+            gearCatalog.restore(data.gearFavorites);
+          data.saved.forEach((i) => saved.add(i));
+          renderTabs();
+        },
+      });
       ready = true;
       configApply(false);
       activate(ws.active || ws.docs[0].id);

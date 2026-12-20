@@ -1,5 +1,13 @@
 # Development handoff
 
+## Autosave recovery pending review, 20 December 2026
+
+Branch `fix/autosave-recovery` targets dev without a version change. Temporary write failures retry after 1, 3 and 9 seconds. Retry always checks the stored revision. Keep both combines divergent hives as separate tabs, preserving undo stacks and snapshot ownership. An unreadable workspace stays protected. The IndexedDB format is unchanged.
+
+When available, localStorage holds a separate recovery draft per page after failures. Restore draft merges it with the open workspace. Later leaves it on the device. When storage is unavailable or full, keep the tab open and use Save .bssc for each affected hive before closing. After a build, run `corepack pnpm exec playwright test smoke/autosave.spec.ts` to exercise failures, reloads and conflicting tabs.
+
+The same branch previews touch zoom with a CSS transform and commits SVG sizing when the gesture ends. In a Chromium phone viewport with 50 gifted bees, the 12-move pinch test recorded 11 layout passes before the change and zero during both zoom directions after it. This excludes the final resize. Check physical Android and iOS devices for frame pacing. Run `corepack pnpm exec playwright test smoke/pan.spec.ts smoke/release.spec.ts` after building.
+
 ## Alpha 0.2.4 release candidate, 20 December 2026
 
 [PR #35](https://github.com/Stempyx3D/bsscomb/pull/35) combines the two performance changes below with the 204-combo catalog. English and Ukrainian release notes retain Alpha 0.2.3 in the changelog. Verify the upgrade summary, the Performance update filter and the previous entry before promotion from dev to main.

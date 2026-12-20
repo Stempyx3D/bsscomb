@@ -149,26 +149,39 @@ export function migrate(w: Workspace) {
   return { ws, cfg };
 }
 type Stored = LocalSave & { revision: number };
-export async function storage() {
+type Issue = "conflict" | "quota" | "write" | "blocked" | "damaged" | "invalid";
+type Status = Issue | "saving" | "saved" | "off";
+const delays = [1000, 3000, 9000];
+
+async function openDatabase() {
+  const connection = await new Promise<IDBDatabase>((resolve, reject) => {
+    const request = indexedDB.open("bsscomb-editor", 1);
+    let blocked = false;
+    request.onupgradeneeded = () =>
+      request.result.createObjectStore("workspace");
+    request.onsuccess = () =>
+      blocked ? request.result.close() : resolve(request.result);
+    request.onerror = request.onblocked = () => {
+      blocked = true;
+      reject(Error("Storage unavailable"));
+    };
+  });
+  connection.onversionchange = () => connection.close();
+  return connection;
+}
+
+async function load() {
   let pack = frameWriter();
-  let pending: PackedSave | undefined,
-    previousKeys: string[] = [],
+  let previousKeys: string[] = [],
     damagedKeys: string[] = [];
   const cache = new Map<string, string>();
-  let previous: Stored | undefined,
-    recovering = false;
+  let previous: Stored | undefined;
   let db: IDBDatabase | undefined,
     revision = 0,
     failed = false,
     dirty = false;
   try {
-    db = await new Promise<IDBDatabase>((resolve, reject) => {
-      const req = indexedDB.open("bsscomb-editor", 1);
-      req.onupgradeneeded = () => req.result.createObjectStore("workspace");
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = req.onblocked = () => reject(Error("Storage unavailable"));
-    });
-    db.onversionchange = () => db?.close();
+    db = await openDatabase();
     const read = <T>(key: string) =>
       new Promise<T | undefined>((resolve, reject) => {
         const r = db!
@@ -231,86 +244,161 @@ export async function storage() {
   } catch {
     failed = true;
   }
-  let writing = false;
-  const status = (message: string) => {
-    const label = document.getElementById("saveState");
-    if (label) {
-      if (label.dataset.autosave === "off" && message === "Saved locally")
-        return;
-      label.dataset.failed = String(failed);
-      label.dataset.saved = String(message === "Saved locally");
-      label.textContent = message;
-    }
+  return {
+    db,
+    pack,
+    cache,
+    revision,
+    previous,
+    previousKeys,
+    damagedKeys,
+    failed,
+    dirty,
   };
+}
+export async function storage() {
+  const initial = await load();
+  let { db, pack, revision, previousKeys, damagedKeys, dirty } = initial;
+  const { cache, previous } = initial;
+  let pending: PackedSave | undefined,
+    recovering = false,
+    writing = false,
+    paused = false;
+  let issue: Issue | undefined = initial.failed ? "blocked" : undefined;
+  let attempts = 0,
+    timer: number | undefined;
+  let notify: (state: Status, retrying: boolean) => void = () => {};
+  function report() {
+    notify(
+      paused ? "off" : (issue ?? (writing || dirty ? "saving" : "saved")),
+      timer !== undefined,
+    );
+  }
+  function cancel() {
+    window.clearTimeout(timer);
+    timer = undefined;
+  }
+  function stop(reason: Issue) {
+    cancel();
+    issue = reason;
+    dirty = true;
+    report();
+  }
+  function failure(reason: unknown) {
+    writing = false;
+    dirty = true;
+    if (issue === "invalid") return report();
+    const name = reason instanceof DOMException ? reason.name : "";
+    issue = name === "QuotaExceededError" ? "quota" : "write";
+    if (name === "InvalidStateError") {
+      db?.close();
+      db = undefined;
+    }
+    if (!paused && issue === "write" && attempts < delays.length) {
+      timer = window.setTimeout(retry, delays[attempts++]);
+    }
+    report();
+  }
+  function retry() {
+    cancel();
+    if (
+      paused ||
+      writing ||
+      !pending ||
+      issue === "blocked" ||
+      issue === "damaged" ||
+      issue === "invalid"
+    )
+      return;
+    issue = undefined;
+    dirty = true;
+    flush();
+  }
   function flush() {
-    if (writing || failed || !db || !dirty) return;
+    if (writing || issue || paused || !dirty || !pending) return;
+    if (!db) {
+      writing = true;
+      openDatabase().then((connection) => {
+        db = connection;
+        writing = false;
+        flush();
+      }, failure);
+      return;
+    }
     const next = pending;
-    if (!next) return;
     const { raw, parts, records } = next;
     const recover = recovering;
     let advanced = false,
       rotated = previousKeys;
     dirty = false;
     writing = true;
-    function error() {
-      failed = true;
-      writing = false;
-      dirty = true;
-      status("Unsaved · Export JSON");
-    }
+    let conflict = false;
+    let cause: unknown;
     try {
       const tx = db.transaction("workspace", "readwrite"),
         table = tx.objectStore("workspace"),
         read = table.get(studioKey);
-      tx.onabort = error;
+      tx.onabort = () => {
+        writing = false;
+        if (conflict) stop("conflict");
+        else failure(cause ?? tx.error);
+      };
       read.onsuccess = () => {
-        if ((read.result?.revision ?? 0) !== revision) {
-          tx.abort();
-          return;
-        }
-        const old: Stored | undefined = read.result;
-        const oldKeys = Array.isArray(old?.parts) ? old.parts : [];
-        if (
-          old &&
-          !recover &&
-          old.raw === raw &&
-          JSON.stringify(parts) === JSON.stringify(oldKeys)
-        )
-          return;
-        if (old) {
-          if (recover) {
-            table.put(old, "studio13.damaged");
-            damagedKeys = oldKeys;
-          } else {
-            if (!old.parts) table.put(old, "studio13.before-parts");
-            table.put(old, "studio13.previous");
-            rotated = oldKeys;
+        try {
+          const current = read.result;
+          if ((current === undefined ? 0 : current?.revision) !== revision) {
+            conflict = true;
+            tx.abort();
+            return;
           }
-        }
-        const keep = new Set([...records.keys(), ...rotated, ...damagedKeys]);
-        for (const key of previousKeys)
+          const old: Stored | undefined = read.result;
+          const oldKeys = Array.isArray(old?.parts) ? old.parts : [];
           if (
-            typeof key === "string" &&
-            key.startsWith(prefix) &&
-            !keep.has(key)
+            old &&
+            !recover &&
+            old.raw === raw &&
+            JSON.stringify(parts) === JSON.stringify(oldKeys)
           )
-            table.delete(key);
-        const persisted = new Set(oldKeys);
-        for (const [key, value] of records)
-          if (!persisted.has(key)) table.put(value, key);
-        table.put({ revision: revision + 1, raw, parts }, studioKey);
-        advanced = true;
+            return;
+          if (old) {
+            if (recover) {
+              table.put(old, "studio13.damaged");
+              damagedKeys = oldKeys;
+            } else {
+              if (!old.parts) table.put(old, "studio13.before-parts");
+              table.put(old, "studio13.previous");
+              rotated = oldKeys;
+            }
+          }
+          const keep = new Set([...records.keys(), ...rotated, ...damagedKeys]);
+          for (const key of previousKeys)
+            if (
+              typeof key === "string" &&
+              key.startsWith(prefix) &&
+              !keep.has(key)
+            )
+              table.delete(key);
+          const persisted = new Set(oldKeys);
+          for (const [key, value] of records)
+            if (!persisted.has(key)) table.put(value, key);
+          table.put({ revision: revision + 1, raw, parts }, studioKey);
+          advanced = true;
+        } catch (err) {
+          cause = err;
+          tx.abort();
+        }
       };
       tx.oncomplete = () => {
         if (advanced) revision++;
         previousKeys = rotated;
         recovering = false;
         writing = false;
-        if (dirty) flush();
-        else status("Saved locally");
+        attempts = 0;
+        if (dirty && !paused && !issue) flush();
+        else report();
       };
-    } catch {
-      error();
+    } catch (err) {
+      failure(err);
     }
   }
   window.addEventListener("beforeunload", (e) => {
@@ -329,7 +417,7 @@ export async function storage() {
     recover() {
       if (
         !previous ||
-        failed ||
+        issue ||
         typeof previous.raw !== "string" ||
         !Number.isSafeInteger(previous.revision) ||
         previous.revision < 0 ||
@@ -344,7 +432,7 @@ export async function storage() {
     },
     getItem(k: string) {
       if (k === workspaceKey) {
-        if (failed) throw Error("Storage unavailable");
+        if (issue) throw Error("Storage unavailable");
         return cache.get(k) ?? null;
       }
       if (cache.has(k)) return cache.get(k)!;
@@ -355,23 +443,79 @@ export async function storage() {
       localStorage.setItem(k, v);
       cache.set(k, v);
     },
-    saveWorkspace(ws: Parameters<typeof pack>[0]) {
-      if (failed) throw Error("Storage unavailable");
-      const next = pack(ws);
-      if (
-        pending?.raw !== next.raw ||
-        JSON.stringify(pending?.parts) !== JSON.stringify(next.parts)
-      ) {
-        pending = next;
-        dirty = true;
+    subscribe(listener: typeof notify) {
+      notify = listener;
+    },
+    pause() {
+      paused = true;
+      cancel();
+      report();
+    },
+    damaged() {
+      if (!issue) stop("damaged");
+    },
+    retry() {
+      attempts = 0;
+      retry();
+    },
+    // A user-initiated recovery reads a fresh snapshot. Its revision is
+    // adopted only after validation. The write transaction still checks it.
+    async reconcile(merge: (raw: string | null) => void) {
+      const reason = issue;
+      if (!reason || writing || paused) throw Error("Unavailable");
+      const latest = await load();
+      if (latest.failed || issue !== reason || writing || paused) {
+        latest.db?.close();
+        throw Error("Unavailable");
       }
-      if (dirty && !writing) queueMicrotask(flush);
+      try {
+        const raw = latest.cache.get(workspaceKey) ?? null;
+        if (
+          !raw &&
+          (latest.revision || reason === "damaged" || reason === "conflict")
+        )
+          throw Error("Invalid workspace");
+        merge(raw);
+      } catch (error) {
+        latest.db?.close();
+        throw error;
+      }
+      db?.close();
+      ({ db, pack, revision, previousKeys, damagedKeys } = latest);
+      cancel();
+      recovering = false;
+      issue = undefined;
+      attempts = 0;
+      pending = undefined;
+      dirty = true;
+    },
+    saveWorkspace(ws: Parameters<typeof pack>[0]) {
+      const resume = paused;
+      paused = false;
+      try {
+        const next = pack(ws);
+        if (
+          pending?.raw !== next.raw ||
+          JSON.stringify(pending?.parts) !== JSON.stringify(next.parts)
+        ) {
+          pending = next;
+          dirty = true;
+        }
+        if (issue === "invalid") issue = undefined;
+      } catch {
+        if (!issue || issue === "write" || issue === "quota") stop("invalid");
+        else report();
+        return;
+      }
+      if (resume && issue === "write") retry();
+      if (dirty && !writing && !issue) queueMicrotask(flush);
+      report();
     },
     get saving() {
       return writing || dirty;
     },
     get unavailable() {
-      return failed;
+      return !!issue;
     },
     readKey: recentKey,
   };

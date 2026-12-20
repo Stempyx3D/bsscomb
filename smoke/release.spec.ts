@@ -417,3 +417,99 @@ test("A full gifted hive reuses labels across drag previews, drop and undo", asy
     await p.evaluate((nodes) => nodes.every((el) => el.isConnected), original),
   ).toBe(true);
 });
+
+test.describe("Mobile zoom", () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  test("pinching a full hive previews the scale without resizing the SVG until release", async ({
+    page: p,
+    browserName,
+  }) => {
+    test.skip(browserName !== "chromium", "CDP touch input");
+    await start(p);
+    const state = { h: Array(50).fill("B"), traits: Array(50).fill(null) };
+    for (let i = 0; i < 50; i++) {
+      state.traits[i] = {
+        mutation: "",
+        amount: 0,
+        id: "bee-" + i,
+        level: 20,
+        gifted: true,
+      };
+    }
+    await p.setInputFiles("#read8", {
+      name: "full.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify({ version: 1, name: "Full", state })),
+    });
+    await expect(p.locator("#levelLayer .levelTag")).toHaveCount(50);
+    const session = await p.context().newCDPSession(p);
+    const board = p.locator("#board");
+    const base = (await board.boundingBox())!;
+    const x = base.x + base.width / 2,
+      y = base.y + base.height / 2;
+    for (const out of [false, true]) {
+      const initial = await board.evaluate((el) => el.style.width);
+      await session.send("Performance.enable");
+      const layouts = async () =>
+        (await session.send("Performance.getMetrics")).metrics.find(
+          (m) => m.name === "LayoutCount",
+        )!.value;
+      const startCount = await layouts();
+      for (let i = 0; i <= 12; i++) {
+        const d = out ? 100 - 4 * i : 52 + 4 * i;
+        await session.send("Input.dispatchTouchEvent", {
+          type: i ? "touchMove" : "touchStart",
+          touchPoints: [
+            { x: x - d, y, id: 1 },
+            { x: x + d, y, id: 2 },
+          ],
+        });
+      }
+      await p.evaluate(
+        () =>
+          new Promise<void>((r) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => r())),
+          ),
+      );
+      const preview = (await board.boundingBox())!;
+      test.info().annotations.push({
+        type: "Layouts during pinch",
+        description: String((await layouts()) - startCount),
+      });
+      expect(preview.width / base.width).toBeCloseTo(out ? 1 : 100 / 52, 1);
+      expect(await board.evaluate((el) => el.style.width)).toBe(initial);
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
+      });
+      const end = (await board.boundingBox())!;
+      expect(Math.abs(end.width - preview.width)).toBeLessThan(2);
+      expect(Math.abs(end.x - preview.x)).toBeLessThan(2);
+      expect(Math.abs(end.y - preview.y)).toBeLessThan(2);
+      await expect(p.locator("#scale")).toHaveText(out ? "100%" : "192%");
+    }
+    for (let i = 0; i <= 10; i++) {
+      await session.send("Input.dispatchTouchEvent", {
+        type: i ? "touchMove" : "touchStart",
+        touchPoints: [
+          { x, y: 250 + i * 30, id: 1 },
+          { x, y: 330 + i * 30, id: 2 },
+        ],
+      });
+    }
+    await p.evaluate(
+      () =>
+        new Promise<void>((r) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => r())),
+        ),
+    );
+    const edge = (await board.boundingBox())!;
+    expect(edge.y - base.y).toBeCloseTo(base.height * 0.35, 0);
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+    expect((await board.boundingBox())!.y).toBeCloseTo(edge.y, 0);
+    await expect(p.locator("#levelLayer .levelTag")).toHaveCount(50);
+  });
+});
