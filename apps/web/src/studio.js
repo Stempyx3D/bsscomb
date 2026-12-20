@@ -1,3 +1,5 @@
+import { pathIndex } from "./pathIndex";
+import { windowedList } from "./windowedList";
 import { equipmentView } from "./equipmentView";
 import { equip as equipItem, gearTarget, restriction } from "./equipment";
 import { templateFor } from "./beequipTemplates";
@@ -12,16 +14,8 @@ import {
   withdraw,
 } from "./inventory";
 import { inventoryView } from "./inventoryView";
-import {
-  alphaVersion,
-  releaseLabel,
-  releaseEntry,
-  release022,
-  release021,
-  release020,
-  release010,
-} from "./version";
-/* global Event,queueMicrotask,structuredClone,document,matchMedia,window,innerWidth,innerHeight,requestAnimationFrame,DOMPoint,clearTimeout,setTimeout,performance,MouseEvent,ResizeObserver,MutationObserver,crypto,FormData,Blob,URL,navigator,File,confirm,Image,ClipboardItem */
+import { releaseLabel, releaseEntry } from "./version";
+/* global Event,queueMicrotask,structuredClone,document,matchMedia,window,innerWidth,innerHeight,requestAnimationFrame,DOMPoint,clearTimeout,setTimeout,performance,MouseEvent,ResizeObserver,MutationObserver,crypto,FormData,Blob,URL,navigator */
 import ukExtra from "./uk.json";
 import {
   bonuses,
@@ -72,6 +66,14 @@ export function mount(store, png) {
     font: 14,
     dense: false,
     animate: true,
+    profile: "Automatic",
+    motion: "Auto",
+    shadows: "Auto",
+    glow: "Auto",
+    effects: "Auto",
+    previews: "Auto",
+    comboMotion: "Auto",
+    diagnostics: false,
     left: 0,
     right: 0,
     level: 17,
@@ -421,6 +423,7 @@ export function mount(store, png) {
         " " +
         (g ? "gifted " : "") +
         (m ? "mutation " + r.mut.toLowerCase() : "");
+      r.normalized = query(r.search);
     });
     function req10(r, p, data) {
       const g = [],
@@ -439,6 +442,7 @@ export function mount(store, png) {
     }
     // Skip recipes with absent species, without changing priority or path order.
     const requiredSpecies = recipes.map((r) => Object.keys(r.req));
+    const indexedPaths = pathIndex(recipes, req10);
     function resolvePatterns(
       values,
       priority = preferred,
@@ -449,11 +453,11 @@ export function mount(store, png) {
         blocked = recipes.map(() => []),
         pending = recipes.map(() => []),
         owner = new Map();
-      function test(r, p) {
+      function test(r, p, cached) {
         if (hits[r.i].length) return;
-        if (!p.every((j, k) => values[j] === r.cells[k][0])) return;
+        if (!cached && !p.every((j, k) => values[j] === r.cells[k][0])) return;
         if (r.gift || r.mut) {
-          const req = req10(r, p, data);
+          const req = cached ?? req10(r, p, data);
           if (req.n) {
             pending[r.i].push(req);
             return;
@@ -476,6 +480,15 @@ export function mount(store, png) {
           !req10(r, p, data).n
         )
           test(r, p);
+      }
+      if (values === hive && data === traits) {
+        const eligible = indexedPaths(values, data);
+        for (const r of recipes)
+          for (const { p, req } of eligible[r.i]) {
+            if (hits[r.i].length) break;
+            if (priority?.p !== p) test(r, p, req);
+          }
+        return { hits, blocked, pending };
       }
       const present = new Set(values);
       for (const r of recipes) {
@@ -2059,6 +2072,7 @@ export function mount(store, png) {
         fresh = new Set(),
         lost = new Set();
       const computed =
+        !simplified &&
         next &&
         resolvePatterns(
           next,
@@ -2067,7 +2081,7 @@ export function mount(store, png) {
             : preferred,
           data,
         );
-      if (next)
+      if (computed)
         for (const r of recipes) {
           const after = computed.hits[r.i];
           if (after.length > r.hits.length) gain.push(r.title);
@@ -2205,13 +2219,13 @@ export function mount(store, png) {
                 ')">' +
                 (h[j] === "-"
                   ? '<polygon points="46,0 23,39 -23,39 -46,0 -23,-39 23,-39" fill="#293950"/>'
-                  : face(h[j]) + statArt(data[j])) +
+                  : face(h[j]) + (simplified ? "" : statArt(data[j]))) +
                 "</g>",
             )
             .join("") +
           "</g>",
       );
-      levelLayer(h, data);
+      if (!simplified) levelLayer(h, data);
     }
     function gestureMove(e) {
       const d = gesture;
@@ -2759,7 +2773,7 @@ export function mount(store, png) {
     }
     function remember() {
       hist.push(snapshot());
-      if (hist.length > cfg.limit) hist.shift();
+      if (hist.length > cfg.limit) hist.splice(0, hist.length - cfg.limit);
       later.length = 0;
     }
     function restore(x) {
@@ -2776,7 +2790,7 @@ export function mount(store, png) {
     function step(from, to, msg) {
       if (!from.length) return;
       to.push(snapshot());
-      restore(from.pop());
+      restore(takeFrame(from));
       clear();
       opened = -1;
       draw(msg);
@@ -2981,6 +2995,8 @@ export function mount(store, png) {
       }
       button.onclick = () => {
         list.classList.toggle("grid");
+        if (list.id === "list") comboWindow.refresh();
+        if (list.id === "stored") stock.refresh();
         updateView();
       };
       updateView();
@@ -3013,7 +3029,7 @@ export function mount(store, png) {
       return s
         .toLowerCase()
         .replace(/\bbees?\b/g, " ")
-        .replace(/[^a-z0-9]+/g, " ")
+        .replace(/[^\p{L}0-9]+/gu, " ")
         .trim();
     }
     function untrace() {
@@ -3253,6 +3269,7 @@ export function mount(store, png) {
       const fromWide = wide;
       back();
       if (fromWide && !mobile.matches) {
+        comboWindow.reveal(id);
         $("list")
           .querySelector('[data-combo="' + id + '"]')
           ?.closest(".card")
@@ -3300,44 +3317,23 @@ export function mount(store, png) {
       return `<article class="card recipe" data-combo="${r.i}" style="--tone:${r.tint}"><div class="comboHead"><button class="comboOpen" data-recipe="${r.i}" aria-label="${esc(r.title)}" aria-haspopup="dialog">${r.icon}<span><b>${esc(r.title)}</b><small>${esc(r.cells.map(([v]) => nameOf(v)).join(" · "))}</small><small>${t10(r.effect)}</small></span></button><button class="add8" data-op="add8:${r.i}" title="Place on hive" aria-label="Place ${esc(r.title)} on hive">${icon("M12 2l9 5v10l-9 5-9-5V7zM8 12h8m-4-4 4 4-4 4")}</button><div class="pair8">${star(r.i, r.title, saved.has(r.i))}<button class="lens" data-${matched ? "view" : "shape"}="${r.i}" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button></div></div><p>${esc(r.effect)}</p><div class="summary"><span class="info">${info}</span><span class="badge" style="color:${matched ? "#87ebc9" : r.need ? ["", "", "", "#ffda62", "#cf9afa", "#ff995a"][r.state] : !missing ? "#90ceff" : missing === 1 ? "#ffd475" : missing === 2 ? "#ffb074" : "#ff988a"}">${status}</span></div>${reqCard10(r)}</article>`;
     }
     // Reuse unchanged cards by recipe ID, even when matches change sort order.
-    const cardMarkup = new WeakMap();
+    const comboWindow = windowedList($("list"), () => {
+      lastHighlight = undefined;
+      syncHighlight();
+    });
     function renderCombos(list, folded) {
-      const root = $("list");
-      let heading = root.querySelector(".comboGroup");
-      if (!heading) {
-        root.innerHTML =
-          '<button class="group fold comboGroup" data-group="-1"></button>';
-        heading = root.firstElementChild;
-      }
-      heading.textContent = tr10("Combos");
-      heading.dataset.count = list.length;
-      heading.setAttribute("aria-expanded", String(!folded));
-      const old = new Map(
-        [...root.querySelectorAll(".recipe")].map((el) => [
-          Number(el.dataset.combo),
-          el,
-        ]),
-      );
-      let cursor = heading.nextElementSibling;
-      if (!folded)
-        for (const r of list) {
-          const html = comboCard(r);
-          let el = old.get(r.i);
-          if (!el || cardMarkup.get(el) !== html) {
-            const template = document.createElement("template");
-            template.innerHTML = html;
-            el = template.content.firstElementChild;
-            cardMarkup.set(el, html);
-          }
-          if (el !== cursor) root.insertBefore(el, cursor);
-          else cursor = cursor.nextElementSibling;
-        }
-      while (cursor) {
-        const next = cursor.nextElementSibling;
-        cursor.remove();
-        cursor = next;
-      }
-      root.querySelectorAll(".noFit").forEach((el) => el.remove());
+      const heading = {
+        key: "heading",
+        full: true,
+        html: () =>
+          `<button class="group fold comboGroup" data-group="-1" data-count="${list.length}" aria-expanded="${!folded}">${tr10("Combos")}</button>`,
+      };
+      comboWindow.set([
+        heading,
+        ...(folded
+          ? []
+          : list.map((r) => ({ key: r.i, html: () => comboCard(r) }))),
+      ]);
     }
     function library() {
       combosDirty = $("comboPane").hidden;
@@ -3362,7 +3358,7 @@ export function mount(store, png) {
             (!v || r.req[v]) &&
             (!k || r.tags.includes(k)) &&
             (!sz || r.cells.length === +sz) &&
-            query(r.search).includes(q),
+            r.normalized.includes(q),
         )
         .sort(
           (a, b) =>
@@ -3382,6 +3378,7 @@ export function mount(store, png) {
       if (list.length) {
         renderCombos(list, collapsedGroups.has(-1));
       } else {
+        comboWindow.set([]);
         $("list").innerHTML = empty(
           "combos",
           ct === "Favorites"
@@ -3389,8 +3386,6 @@ export function mount(store, png) {
             : "Try fewer filters or another bee.",
         );
       }
-      lastHighlight = undefined;
-      syncHighlight();
     }
     const cellArt = [];
     const emptyArt =
@@ -3528,7 +3523,7 @@ export function mount(store, png) {
         else {
           overlay();
           record();
-          analysis();
+          if (!painting) analysis();
         }
       }
     }
@@ -3896,8 +3891,8 @@ export function mount(store, png) {
       $(id).oninput = () => {
         collapsedGroups.clear();
         opened = -1;
-        library();
         $("list").scrollTop = 0;
+        library();
       };
     $("bt").onchange = (e) => {
       bt = e.target.value;
@@ -4566,7 +4561,7 @@ export function mount(store, png) {
         toggle(saved, +star);
         if (prefs.favOnly) board();
         if (ct !== "Favorites") {
-          cardMarkup.delete(card);
+          comboWindow.invalidate(card);
           c.setAttribute("aria-pressed", saved.has(+star));
           return;
         }
@@ -4760,6 +4755,16 @@ export function mount(store, png) {
     }
     // Undo frames are immutable. Reuse their packed representation across saves.
     const packedHistory = new WeakMap();
+    // Loaded frames have already passed validation. Inflate only on undo/redo.
+    function deferredFrame(raw) {
+      const stub = {};
+      packedHistory.set(stub, raw);
+      return stub;
+    }
+    function takeFrame(stack) {
+      const frame = stack.pop();
+      return frame.h ? frame : unpack(packedHistory.get(frame));
+    }
     function packHistory(frame) {
       if (!packedHistory.has(frame)) packedHistory.set(frame, pack(frame));
       return packedHistory.get(frame);
@@ -4773,8 +4778,8 @@ export function mount(store, png) {
         return;
       }
       if (doc() && lastState) {
-        doc().history = hist.slice(-30).map(packHistory);
-        doc().redo = later.slice(-30).map(packHistory);
+        doc().history = hist.slice(-cfg.limit).map(packHistory);
+        doc().redo = later.slice(-cfg.limit).map(packHistory);
       }
       ws.favs = [...fav];
       ws.gearFavorites = [...gearCatalog.favorites];
@@ -4783,7 +4788,7 @@ export function mount(store, png) {
       ws.brush = brush;
       try {
         if (readError) throw Error();
-        store.setItem(keyStore, JSON.stringify(ws));
+        store.saveWorkspace(ws);
         $("saveState").dataset.saved = String(!store.saving);
         $("saveState").textContent = store.saving ? "Saving…" : "Saved locally";
       } catch {
@@ -4855,24 +4860,38 @@ export function mount(store, png) {
       if (open) activate(d.id);
       return d;
     }
+    const viewPositions = new WeakMap();
     function activate(id) {
+      if (ready && lastState && doc())
+        viewPositions.set(doc(), {
+          x: boxEl.scrollLeft - px,
+          y: boxEl.scrollTop - py,
+        });
       if (ready && lastState && doc()) stash8();
       if (ready && lastState && doc()) {
-        doc().history = hist.slice(-30).map(packHistory);
-        doc().redo = later.slice(-30).map(packHistory);
+        doc().history = hist.slice(-cfg.limit).map(packHistory);
+        doc().redo = later.slice(-cfg.limit).map(packHistory);
       }
       ws.active = id;
       const d = doc();
       if (!d) return;
       restore(unpack(d.state));
-      hist.splice(0, hist.length, ...(d.history || []).map(unpack));
-      later.splice(0, later.length, ...(d.redo || []).map(unpack));
+      hist.splice(
+        0,
+        hist.length,
+        ...(d.history || []).slice(-cfg.limit).map(deferredFrame),
+      );
+      later.splice(
+        0,
+        later.length,
+        ...(d.redo || []).slice(-cfg.limit).map(deferredFrame),
+      );
       if (!hist.length && !d.history)
         hist.push(
           ...d.log
             .slice(1)
             .reverse()
-            .map((x) => unpack(x.state)),
+            .map((x) => deferredFrame(x.state)),
         );
       // Preserve property order so opening another tab cannot manufacture a revision.
       d.state = pack(snapshot());
@@ -4884,27 +4903,44 @@ export function mount(store, png) {
       renderStrip();
       current = 0;
       renderTabs();
+      cancelWheel();
+      zoom = 1;
+      projectView8(false);
       draw();
-      $("fit").click();
-      projectView8();
+      sizeBoard();
+      const pos = viewPositions.get(d);
+      panTo(pos?.x ?? 0, pos?.y ?? 0);
       storeAll();
     }
     function renderTabs() {
-      $("tabList").innerHTML = ws.docs
-        .map(
-          (d) =>
-            '<div class="doc6" draggable="true" data-doc="' +
-            d.id +
-            '">' +
-            btn("switch", d.name, 'aria-pressed="' + (d === doc()) + '"') +
-            btn("closeDoc", "×", 'aria-label="Close ' + esc(d.name) + '"') +
-            "</div>",
-        )
-        .join("");
-      $("tabList")
-        .querySelector("[aria-pressed=true]")
-        ?.closest(".doc6")
-        ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+      const list = $("tabList");
+      const old = new Map([...list.children].map((el) => [el.dataset.doc, el]));
+      let cursor = list.firstElementChild,
+        selected;
+      for (const d of ws.docs) {
+        let el = old.get(d.id);
+        if (!el) {
+          el = document.createElement("div");
+          el.className = "doc6";
+          el.draggable = true;
+          el.dataset.doc = d.id;
+          el.innerHTML = btn("switch", "") + btn("closeDoc", "×");
+        }
+        old.delete(d.id);
+        const button = el.firstElementChild;
+        if (button.textContent !== d.name) button.textContent = d.name;
+        setAttr(button, "aria-pressed", String(d === doc()));
+        setAttr(el.lastElementChild, "aria-label", "Close " + d.name);
+        if (d === doc()) selected = el;
+        if (el !== cursor) list.insertBefore(el, cursor);
+        else cursor = cursor.nextElementSibling;
+      }
+      for (const el of old.values()) el.remove();
+      if (selected)
+        requestAnimationFrame(() => {
+          if (selected.isConnected && selected.dataset.doc === ws.active)
+            selected.scrollIntoView({ block: "nearest", inline: "nearest" });
+        });
     }
     function closeDoc(id) {
       let i = ws.docs.findIndex((d) => d.id === id),
@@ -4928,27 +4964,31 @@ export function mount(store, png) {
       dlg.close();
     }
     function historyPage() {
-      modal(
-        "History · " + hiveTitle,
-        "<p>Latest " +
-          cfg.limit +
-          " states · Restoring keeps the current state in history.</p>" +
-          doc()
-            .log.map(
-              (x, i) =>
-                '<div class="entry6"><div><b>' +
-                esc(x.title) +
-                "</b><small>" +
-                date(x.time) +
-                "</small></div>" +
-                btn("clone:" + i, "Duplicate") +
-                (i
-                  ? btn("restore:" + i, "Restore")
-                  : "<small>Current</small>") +
-                "</div>",
-            )
-            .join(""),
-      );
+      modal("History · " + hiveTitle, "");
+      const root = $("stBody");
+      const list = windowedList(root);
+      list.set([
+        {
+          key: "heading",
+          full: true,
+          html: () =>
+            "<p>Latest " +
+            cfg.limit +
+            " states · Restoring keeps the current state in history.</p>",
+        },
+        ...doc().log.map((x, i) => ({
+          key: i,
+          html: () =>
+            '<div class="entry6"><div><b>' +
+            esc(x.title) +
+            "</b><small>" +
+            date(x.time) +
+            "</small></div>" +
+            btn("clone:" + i, "Duplicate") +
+            (i ? btn("restore:" + i, "Restore") : "<small>Current</small>") +
+            "</div>",
+        })),
+      ]);
     }
     function manager() {
       modal(
@@ -5131,16 +5171,14 @@ export function mount(store, png) {
       Object.entries(obj)
         .map(([k, v]) => line(k, v))
         .join("");
-    function stats(s) {
+    function stats(s, live = false) {
       const vs = s.h.filter((v) => v !== "-"),
         ts = s.traits.filter((_, i) => s.h[i] !== "-"),
         g = [...new Set(s.h.filter((v, i) => v !== "-" && s.traits[i].gifted))],
-        hits = resolvePatterns(
-          s.h,
-          s.preferred || null,
-          s.traits,
-          s.kept || [],
-        ).hits,
+        hits = live
+          ? recipes.map((r) => r.hits)
+          : resolvePatterns(s.h, s.preferred || null, s.traits, s.kept || [])
+              .hits,
         active = recipes.filter((r) => hits[r.i].length);
       return {
         vs,
@@ -5162,7 +5200,7 @@ export function mount(store, png) {
     }
     function analysis() {
       if (!analysisOn) return;
-      let { vs, ts, g, active, kpi } = stats(snapshot());
+      let { vs, ts, g, active, kpi } = stats(snapshot(), true);
       const tile = (name, body) =>
         "<article><h3>" + name + "</h3>" + body + "</article>";
       $("analysis6").innerHTML =
@@ -5340,92 +5378,47 @@ export function mount(store, png) {
           .join("") +
         (keys.size ? btn("clearMap", "×", 'aria-label="Remove overlay"') : "");
     }
-    function compare() {
-      const choices = [
-        ...ws.docs.filter((x) => x !== doc()),
-        ...sources(),
-        ...doc()
-          .log.slice(1)
-          .map((x) => ({ ...x, name: x.title + " " + date(x.time) })),
-      ];
-      modal(
-        "Compare hives",
-        '<div class="actions6"><select id="other6" aria-label="Compare with">' +
-          opts(choices.map((s) => s.name)) +
-          '</select><label>Zoom <input type="range" min="100" max="300" value="100" id="zoom6"></label></div><div id="cmp"></div>',
-        true,
-      );
-      function refresh() {
-        const a = snapshot(),
-          dest = choices[$("other6").selectedIndex],
-          b = unpack(dest.state),
-          sa = stats(a),
-          sb = stats(b);
-        const diff = a.h.map(
-          (v, i) =>
-            v !== b.h[i] ||
-            JSON.stringify(a.traits[i]) !== JSON.stringify(b.traits[i]) ||
-            a.l.includes(i) !== b.l.includes(i),
-        );
-        const side = (s, n) =>
-          "<div><b>" +
-          esc(n) +
-          '</b><div class="scroll6"><svg viewBox="-55 -49 410 915">' +
-          s.h
-            .map(
-              (v, i) =>
-                '<g transform="translate(' +
-                point(i) +
-                ')">' +
-                (v === "-"
-                  ? '<circle r="20" fill="#273448"/>'
-                  : face(v) + statArt(s.traits[i]) + numberArt(s.traits[i])) +
-                (diff[i]
-                  ? '<polygon points="49,0 24,42 -24,42 -49,0 -24,-42 24,-42" fill="none" stroke="#ffbb43" stroke-width="5"/>'
-                  : "") +
-                "</g>",
-            )
-            .join("") +
-          "</svg></div></div>";
-        const delta = (a, b) =>
-          a.active
-            .filter((r) => !b.active.includes(r))
-            .map((r) => r.title)
-            .join(", ") || "None";
-        $("cmp").innerHTML =
-          '<div class="twins">' +
-          side(a, hiveTitle) +
-          side(b, dest.name) +
-          "</div><p>Gold outline · " +
-          diff.filter(Boolean).length +
-          " changed slots</p>" +
-          line("Gained in second", delta(sb, sa)) +
-          line("Lost in second", delta(sa, sb)) +
-          Object.keys(sa.kpi)
-            .map((k) => line(k, sa.kpi[k] + " → " + sb.kpi[k]))
-            .join("");
-        const [x, y] = dlg.querySelectorAll(".scroll6");
-        for (const [u, v] of [
-          [x, y],
-          [y, x],
-        ])
-          u.onscroll = () => {
-            if (
-              Math.abs(v.scrollTop - u.scrollTop) > 1 ||
-              Math.abs(v.scrollLeft - u.scrollLeft) > 1
-            )
-              v.scrollTo(u.scrollLeft, u.scrollTop);
-          };
-        $("zoom6").oninput = () =>
-          dlg
-            .querySelectorAll(".scroll6 svg")
-            .forEach((s) => (s.style.width = $("zoom6").value + "%"));
-        $("zoom6").oninput();
+    async function compare(arg) {
+      let show;
+      try {
+        show = (await import("./comparePanel")).default;
+      } catch {
+        notice8("Panel unavailable. Reload and try again.");
+        return;
       }
-      $("other6").onchange = refresh;
-      refresh();
+      show(
+        {
+          $,
+          date,
+          dlg,
+          doc,
+          esc,
+          face,
+          hiveTitle,
+          line,
+          modal,
+          numberArt,
+          opts,
+          point,
+          snapshot,
+          sources,
+          statArt,
+          stats,
+          unpack,
+          ws,
+        },
+        arg,
+      );
     }
-
+    function previewStroke(p, message) {
+      p.message = message;
+      p.frame ??= requestAnimationFrame(() => {
+        p.frame = null;
+        if (painting !== p) return;
+        if (p.k !== "l" && (p.k !== "b" || brush.paired)) update();
+        board(p.message);
+      });
+    }
     function paintAt(i) {
       const p = painting;
       if (
@@ -5453,8 +5446,10 @@ export function mount(store, png) {
         returnGear(traits[i].beequip);
         traits[i] = p.k === "q" ? paintBee(i) : fresh();
         hive[i] = v;
-        update();
-        board(tr10(p.k === "q" ? "Painted" : "Erased") + " · " + p.n);
+        previewStroke(
+          p,
+          tr10(p.k === "q" ? "Painted" : "Erased") + " · " + p.n,
+        );
         return;
       }
       if (p.flag == null)
@@ -5481,7 +5476,8 @@ export function mount(store, png) {
         if (p.flag) locked.add(i);
         else locked.delete(i);
       } else applyTraits(i, { ...traits[i], ...patch });
-      board(
+      previewStroke(
+        p,
         (p.k === "g"
           ? p.flag
             ? "Gift"
@@ -6194,13 +6190,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
         ],
       ],
       ["Keybindings", []],
-      [
-        "Files & storage",
-        [
-          ["autosave", "Save workspace locally"],
-          ["limit", "History limit", [5, 100, 1]],
-        ],
-      ],
+      ["Files & storage", [["autosave", "Save workspace locally"]]],
       [
         "Export",
         [
@@ -6220,6 +6210,28 @@ Settings could not be saved|Не вдалося зберегти налашту�
         ],
       ],
       ["About", []],
+      [
+        "Performance",
+        [
+          [
+            "profile",
+            "Performance mode",
+            ["Automatic", "Quality", "Balanced", "Performance"],
+          ],
+          [
+            "motion",
+            "Animation detail",
+            ["Auto", "Full", "Reduced", "Disabled"],
+          ],
+          ["shadows", "Shadows", ["Auto", "Enabled", "Disabled"]],
+          ["glow", "Gifted glow", ["Auto", "Enabled", "Disabled"]],
+          ["effects", "Background effects", ["Auto", "Enabled", "Disabled"]],
+          ["previews", "Drag previews", ["Auto", "Full", "Simplified"]],
+          ["comboMotion", "Combo animations", ["Auto", "Enabled", "Disabled"]],
+          ["limit", "History limit", [5, 100, 1]],
+          ["diagnostics", "Performance diagnostics"],
+        ],
+      ],
     ];
     const settingsFields = groups10.flatMap((a) => a[1]);
     function parseCfg(o) {
@@ -6269,6 +6281,77 @@ Settings could not be saved|Не вдалося зберегти налашту�
       return v;
     }
     const matchLight = matchMedia("(prefers-color-scheme:light)");
+    let simplified = false;
+    const monitor = document.createElement("output");
+    monitor.id = "performanceReadout";
+    monitor.setAttribute("aria-live", "off");
+    document.body.append(monitor);
+    let monitorFrame;
+    function performanceSettings() {
+      const b = document.body;
+      const low =
+        (navigator.deviceMemory ?? 8) <= 2 ||
+        (navigator.hardwareConcurrency ?? 8) <= 2;
+      const mode =
+        cfg.profile === "Automatic"
+          ? low
+            ? "Performance"
+            : mobile.matches
+              ? "Balanced"
+              : "Quality"
+          : cfg.profile;
+      const lean = mode === "Performance";
+      const enabled = (key, defaultValue) =>
+        cfg[key] === "Auto" ? defaultValue : cfg[key] === "Enabled";
+      simplified =
+        cfg.previews === "Auto" ? lean : cfg.previews === "Simplified";
+      const motion =
+        cfg.motion === "Auto"
+          ? lean
+            ? "Disabled"
+            : mode === "Balanced"
+              ? "Reduced"
+              : "Full"
+          : cfg.motion;
+      b.classList.toggle(
+        "reduce10",
+        !cfg.animate || cfg.reduce || motion === "Disabled",
+      );
+      b.classList.toggle("shortMotion", motion === "Reduced");
+      b.classList.toggle("noShadows", !enabled("shadows", !lean));
+      b.classList.toggle("noGlow", !enabled("glow", !lean));
+      b.classList.toggle("noComboMotion", !enabled("comboMotion", !lean));
+      b.dataset.paper = enabled("effects", !lean) ? cfg.background : "Solid";
+      if (monitorFrame != null) window.cancelAnimationFrame(monitorFrame);
+      monitor.hidden = !cfg.diagnostics || document.hidden;
+      if (monitor.hidden) return;
+      let start = performance.now(),
+        frames = 0;
+      function sample(now) {
+        frames++;
+        if (now - start >= 1000) {
+          monitor.textContent =
+            tr10(mode) +
+            " · " +
+            Math.round((frames * 1000) / (now - start)) +
+            " FPS · " +
+            $("list").querySelectorAll(".recipe").length +
+            "/" +
+            recipes.length +
+            " " +
+            tr10("Combos");
+          frames = 0;
+          start = now;
+        }
+        monitorFrame = requestAnimationFrame(sample);
+      }
+      monitorFrame = requestAnimationFrame(sample);
+    }
+    document.addEventListener("visibilitychange", () => {
+      document.body.classList.toggle("backgroundTab", document.hidden);
+      performanceSettings();
+    });
+    mobile.addEventListener("change", performanceSettings);
     function skin10() {
       const b = document.body;
       b.dataset.skin =
@@ -6283,7 +6366,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
         contrast10: cfg.contrast,
       }))
         b.classList.toggle(k, val);
-      b.dataset.paper = cfg.background;
+      performanceSettings();
       b.style.setProperty("--gold", cfg.accent);
       applyScale();
       const rgb = cfg.accent
@@ -6343,6 +6426,8 @@ Settings could not be saved|Не вдалося зберегти налашту�
         cfgFuture = [];
       }
       cfg = v;
+      for (const stack of [hist, later])
+        if (stack.length > cfg.limit) stack.splice(0, stack.length - cfg.limit);
       configApply();
       if (prefDlg.open) {
         const id = document.activeElement.id;
@@ -6373,7 +6458,21 @@ Settings could not be saved|Не вдалося зберегти налашту�
     function openKeybindings() {
       settings(groups10.findIndex(([name]) => name === "Keybindings"));
     }
-    function settings(page = 0) {
+    let renderSettings;
+    async function settings(page = 0) {
+      if (!renderSettings) {
+        prefDlg.innerHTML =
+          '<h2 id="prefHeading">' + t10("Settings") + "…</h2>";
+        if (!prefDlg.open) prefDlg.showModal();
+        try {
+          renderSettings = (await import("./settingsPanel")).default;
+        } catch {
+          prefDlg.close();
+          notice8("Settings unavailable. Reload and try again.");
+          return;
+        }
+        if (!prefDlg.open) return;
+      }
       if (dlg.open) dlg.close();
       hideMenus8();
       cat10 = typeof page === "number" ? page : 0;
@@ -6382,307 +6481,37 @@ Settings could not be saved|Не вдалося зберегти налашту�
       $("search10").focus({ preventScroll: true });
     }
     function renderConfig(keep = false) {
-      const q = keep ? $("search10")?.value || "" : "",
-        top = keep ? $("content10")?.scrollTop || 0 : 0;
-      prefDlg.innerHTML =
-        '<div class="prefTop"><h2 id="prefHeading">' +
-        t10("Settings") +
-        "</h2>" +
-        button10(
-          "back10",
-          "↶ " + tr10("Undo"),
-          cfgPast.length ? "" : "disabled",
-        ) +
-        button10(
-          "forward10",
-          "↷ " + tr10("Redo"),
-          cfgFuture.length ? "" : "disabled",
-        ) +
-        button10("exit10", "×", 'aria-label="' + t10("Close") + '"') +
-        '</div><div class="prefWrap"><div class="prefNav"><input type="search" id="search10" placeholder="' +
-        t10("Search settings") +
-        '" aria-label="' +
-        t10("Search settings") +
-        '"><div id="cats10">' +
-        groups10
-          .map(
-            ([n], i) =>
-              '<button data-tab10="' +
-              i +
-              '" aria-pressed="' +
-              (!q && cat10 === i) +
-              '">' +
-              t10(n) +
-              "</button>",
-          )
-          .join("") +
-        '</div></div><div id="content10"></div></div><div class="prefBottom">' +
-        button10("reset10", "Reset all") +
-        "<span>" +
-        t10("Changes apply instantly") +
-        "</span>" +
-        button10("load10", "Import JSON") +
-        button10("export10", "Export JSON") +
-        '<input type="file" hidden id="in10" accept=".json"></div>';
-      $("search10").value = q;
-      content10();
-      $("content10").scrollTop = top;
-      $("cats10")
-        .querySelector("[aria-pressed=true]")
-        ?.scrollIntoView({ block: "nearest", inline: "nearest" });
-      $("exit10").onclick = () => prefDlg.close();
-      $("back10").onclick = () => undoCfg();
-      $("forward10").onclick = () => undoCfg(true);
-      $("reset10").onclick = () => {
-        ws.ui.noL = false;
-        ws.ui.noR = false;
-        changeCfg(base10);
-        layout();
-      };
-      $("export10").onclick = () =>
-        download8(
-          new Blob(
-            [
-              JSON.stringify(
-                { format: "bsscomb-settings", version: 1, settings: cfg },
-                null,
-                2,
-              ),
-            ],
-            { type: "application/json" },
-          ),
-          "bsscomb-settings.json",
-        );
-      $("load10").onclick = () => $("in10").click();
-      $("in10").onchange = async (e) => {
-        try {
-          const file = e.target.files[0];
-          if (!file) return;
-          if (file.size > 100000) throw Error();
-          const x = JSON.parse(await file.text());
-          if (x.format !== "bsscomb-settings" || x.version !== 1) throw Error();
-          changeCfg(x.settings);
-        } catch {
-          prefDlg.querySelector(".prefBottom span").textContent = tr10(
-            "Invalid settings file",
-          );
-          e.target.value = "";
-        }
-      };
-      $("search10").oninput = () => {
-        content10();
-        $("content10").scrollTop = 0;
-      };
-      $("cats10").onclick = (e) => {
-        if (!e.target.dataset.tab10) return;
-        cat10 = +e.target.dataset.tab10;
-        $("search10").value = "";
-        content10();
-        $("content10").scrollTop = 0;
-      };
-    }
-    function prefRow([k, n, type]) {
-      const x = cfg[k],
-        id = "opt-" + k;
-      const ctrl = !type
-        ? '<input type="checkbox" role="switch" ' + (x ? "checked" : "")
-        : type === "color" || type === "text"
-          ? '<input type="' + type + '" maxlength="60" value="' + esc(x) + '"'
-          : typeof type[0] === "number"
-            ? '<input type="number" min="' +
-              type[0] +
-              '" max="' +
-              type[1] +
-              '" step="' +
-              type[2] +
-              '" value="' +
-              x +
-              '"'
-            : "<select";
-      return (
-        '<div class="pRow"><label for="' +
-        id +
-        '">' +
-        t10(n) +
-        "</label>" +
-        ctrl +
-        ' id="' +
-        id +
-        '" data-opt="' +
-        k +
-        '">' +
-        (ctrl === "<select"
-          ? type
-              .map(
-                (v) =>
-                  '<option value="' +
-                  esc(v) +
-                  '" ' +
-                  (x === v ? "selected" : "") +
-                  ">" +
-                  t10(
-                    k === "defaultTool"
-                      ? tools.find((t) => t[0] === v)[1]
-                      : v || "None",
-                  ) +
-                  "</option>",
-              )
-              .join("") + "</select>"
-          : "") +
-        '<button data-default="' +
-        k +
-        '" title="' +
-        t10("Reset") +
-        '" aria-label="' +
-        t10("Reset") +
-        " " +
-        t10(n) +
-        '" ' +
-        (x === base10[k] ? "disabled" : "") +
-        ">↺</button></div>"
+      renderSettings(
+        {
+          $,
+          base10,
+          button10,
+          cat10,
+          cfg,
+          cfgFuture,
+          cfgPast,
+          changeCfg,
+          comboKey,
+          commands,
+          download8,
+          esc,
+          groups10,
+          hot,
+          layout,
+          prefDlg,
+          recipes,
+          releaseLabel,
+          t10,
+          tools,
+          tr10,
+          undoCfg,
+          ws,
+          selectTab: (tab) => {
+            cat10 = tab;
+          },
+        },
+        keep,
       );
-    }
-    function content10() {
-      const q = $("search10").value.trim().toLowerCase(),
-        matches = (n) => [n, tr10(n)].some((v) => v.toLowerCase().includes(q));
-      const root = $("content10");
-      $("cats10")
-        .querySelectorAll("button")
-        .forEach((b, i) => b.setAttribute("aria-pressed", !q && i === cat10));
-      root.innerHTML =
-        groups10
-          .map(([n, fields], i) => {
-            if (!q && cat10 !== i) return "";
-            const all = !q || matches(n),
-              rows = fields
-                .filter(([, s]) => all || matches(s))
-                .map(prefRow)
-                .join("");
-            let body = "";
-            if (i === 5)
-              body = tools
-                .filter(([, s]) => all || matches(s))
-                .map(
-                  ([k, s]) =>
-                    '<label class="pRow"><span>' +
-                    t10(s) +
-                    '</span><input type="checkbox" data-show="' +
-                    k +
-                    '" ' +
-                    (cfg.hidden.includes(k) ? "" : "checked") +
-                    " " +
-                    (k === "v" || cfg.defaultTool === k ? "disabled" : "") +
-                    "></label>",
-                )
-                .join("");
-            if (i === 6)
-              body = commands
-                .filter(([k, s]) => all || matches(s) || matches(hot(k)))
-                .map(
-                  ([k, n]) =>
-                    '<div class="pRow"><span>' +
-                    t10(n) +
-                    '</span><button data-key10="' +
-                    k +
-                    '">' +
-                    esc(hot(k).toUpperCase()) +
-                    "</button></div>",
-                )
-                .join("");
-            if (!all && !body && !rows) return "";
-            const hint = {
-              0: "Site preferences stay on this device. Import and export them separately from your hive.",
-              2: "Defaults apply only to newly added bees.",
-              4: "Strict counts only qualified combos. Planning also tracks unfinished patterns. Only active combos give bonuses.",
-              5: "Select and your default tool stay visible.",
-              6: "Choose a shortcut, then press a letter or number. Esc cancels.",
-              7: "Turning off autosave keeps the last local recovery copy.",
-              10:
-                releaseLabel +
-                " · " +
-                recipes.length +
-                " " +
-                tr10("Test Realm patterns"),
-            }[i];
-            return (
-              '<section class="prefSection"><h3>' +
-              t10(n) +
-              "</h3>" +
-              (hint ? "<p>" + t10(hint) + "</p>" : "") +
-              rows +
-              body +
-              (i === 10
-                ? "<p>" +
-                  t10(
-                    "Gifted and mutation rules are provisional. Mutation amounts are not validated.",
-                  ) +
-                  '</p><a target="_blank" rel="noopener" href="https://hive-combos.netlify.app/">' +
-                  t10("Bee artwork and layout reference") +
-                  '</a> · <a target="_blank" rel="noopener" href="https://dachazeyna.com/bss/combos">' +
-                  t10("Combo reference") +
-                  '</a> · <a target="_blank" rel="noopener" href="https://github.com/Stempyx3D/bsscomb">GitHub</a>'
-                : "") +
-              "</section>"
-            );
-          })
-          .join("") || "<p>" + t10("No results") + "</p>";
-      root.onchange = (e) => {
-        const b = e.target,
-          k = b.dataset.opt,
-          h = b.dataset.show;
-        if (h) {
-          changeCfg({
-            ...cfg,
-            hidden: b.checked
-              ? cfg.hidden.filter((v) => v !== h)
-              : [...cfg.hidden, h],
-          });
-          return;
-        }
-        if (!k) return;
-        if (!b.checkValidity() || (b.type === "text" && !b.value.trim())) {
-          b.value = cfg[k];
-          return;
-        }
-        changeCfg({
-          ...cfg,
-          [k]:
-            b.type === "checkbox"
-              ? b.checked
-              : b.type === "number"
-                ? b.valueAsNumber
-                : b.value,
-        });
-      };
-      root.onclick = (e) => {
-        const b = e.target,
-          k = b.dataset.default,
-          key = b.dataset.key10;
-        if (k) changeCfg({ ...cfg, [k]: base10[k] });
-        if (key) {
-          b.textContent = t10("Press key");
-          b.focus();
-          b.onkeydown = (ev) => {
-            ev.preventDefault();
-            ev.stopPropagation();
-            if (ev.key === "Escape") {
-              content10();
-              return;
-            }
-            if (!/^[a-z0-9]$/i.test(ev.key)) return;
-            try {
-              changeCfg({ ...cfg, keys: { ...cfg.keys, [key]: comboKey(ev) } });
-              b.textContent = hot(key).toUpperCase();
-            } catch {
-              b.textContent = t10("In use");
-            }
-          };
-          b.onblur = () => {
-            b.onkeydown = null;
-            b.textContent = hot(key).toUpperCase();
-          };
-        }
-      };
     }
     prefDlg.onkeydown = (e) => {
       e.stopPropagation();
@@ -7891,7 +7720,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
           }),
       };
     }
-    function projectView8() {
+    function projectView8(redraw = true) {
       const v = doc()?.display;
       if (!v) return;
       for (const k of flag8)
@@ -7909,6 +7738,10 @@ Settings could not be saved|Не вдалося зберегти налашту�
           const j = recipes.findIndex((r) => r.id === id);
           if (j >= 0) saved.add(j);
         });
+      }
+      if (!redraw) {
+        if (Number.isFinite(v.zoom)) zoom = Math.max(1, Math.min(3, v.zoom));
+        return;
       }
       if (Number.isFinite(v.zoom)) changeZoom(v.zoom);
       board();
@@ -8075,912 +7908,50 @@ Settings could not be saved|Не вдалося зберегти налашту�
       };
     }
 
-    function image8(config, badges) {
-      const {
-        bg,
-        gifts,
-        levels,
-        mutations,
-        lines,
-        info,
-        title,
-        ids,
-        width,
-        ratio,
-        roster,
-        combos,
-        solid,
-        second,
-      } = config;
-      const { kpi, active, g } = stats(snapshot());
-      const { qty, mark, hb, cb, sortBee } = config;
-      const custom = ratio === "Custom",
-        target = custom
-          ? width / config.height
-          : { Square: 1, Landscape: 16 / 9, Portrait: 4 / 5 }[ratio];
-      const top = title ? 76 : 22,
-        footer = 54,
-        stat = info ? 90 : 0,
-        boardW = 442,
-        limit = 932 + stat;
-      const ctx = document.createElement("canvas").getContext("2d");
-      function wrap(t, w, size) {
-        ctx.font = "600 " + size + 'px "Segoe UI",Arial,sans-serif';
-        const out = [];
-        for (const word of t.split(/\s+/)) {
-          const last = out.at(-1);
-          if (last && ctx.measureText(last + " " + word).width < w - 10)
-            out[out.length - 1] += " " + word;
-          else out.push(word);
-        }
-        return out;
-      }
-      const bees15 = (roster ? species.filter((s) => counts[s.code]) : []).sort(
-        (a, b) =>
-          (sortBee === "Quantity"
-            ? counts[b.code] - counts[a.code]
-            : sortBee === "Rarity"
-              ? rarities.indexOf(a.rarity) - rarities.indexOf(b.rarity)
-              : 0) || a.name.localeCompare(b.name),
-      );
-      const beeRows = bees15.map((s) => {
-        const gifted = g.includes(s.code),
-          bonus = hb
-            ? wrap(gifted ? tr10(bonuses[abc.indexOf(s.code)]) : "—", 246, 16)
-            : [];
-        return { s, gifted, bonus, h: Math.max(44, bonus.length * 21 + 14) };
-      });
-      const comboRows = (combos ? active : []).map((r) => {
-        const bonus = cb ? wrap(tr10(r.effect), 403, 17) : [];
-        return { r, bonus, h: 39 + bonus.length * 23 };
-      });
-      const columns = [];
-      const tw = 194 + (qty ? 60 : 0) + (hb ? 250 : 0);
-
-      function nextColumn() {
-        const c = { w: 0, h: 0, blocks: [] };
-        columns.push(c);
-        return c;
-      }
-      for (const [kind, items, head, wide] of [
-        ["bees", beeRows, 84, tw],
-        ["combos", comboRows, 56, 408],
-      ]) {
-        if (!items.length) continue;
-        let c = columns.at(-1);
-        if (!c || c.h + head + items.reduce((v, i) => v + i.h, 0) + 14 > limit)
-          c = nextColumn();
-        let block = null;
-        for (const item of items) {
-          if (block && c.h + item.h > limit) {
-            c = nextColumn();
-            block = null;
-          }
-          if (!block) {
-            c.w = Math.max(c.w, wide);
-            if (c.h) c.h += 14;
-            block = { kind, y: c.h, rows: [] };
-            c.blocks.push(block);
-            c.h += head;
-          }
-          block.rows.push({ ...item, y: c.h });
-          c.h += item.h;
-        }
-      }
-      let W = 462,
-        H = top + limit + footer;
-      const narrow = target && target < 0.72;
-      if (narrow) {
-        W = Math.max(W, ...columns.map((c) => c.w + 52));
-        for (const c of columns) {
-          c.x = (W - c.w) / 2;
-          c.y = H - footer + 12;
-          H += c.h + 18;
-        }
-      } else
-        for (const c of columns) {
-          c.x = W + 12;
-          c.y = top;
-          W += c.w + 42;
-        }
-      const side = columns.length && !narrow;
-      const height = custom
-        ? config.height
-        : Math.round(width / (target || W / H));
-      const scale = Math.min(width / W, height / H);
-      const vw = width / scale,
-        vh = height / scale;
-      const background =
-        bg === "White"
-          ? "#ffffff"
-          : bg === "Dark"
-            ? "#0c1018"
-            : bg === "Transparent"
-              ? "#121925"
-              : solid;
-      const lum = (c) =>
-        [0.299, 0.587, 0.114].reduce(
-          (v, k, i) => v + k * parseInt(c.slice(1 + 2 * i, 3 + 2 * i), 16),
-          0,
-        );
-      const light = lum(background) > 150,
-        ink8 = light ? "#152034" : "#f7f9ff",
-        muted = light ? "#3b506e" : "#cedbf0";
-      const text8 = (x, y, t, size, col = ink8, w = 600, anchor = "start") =>
-        '<text x="' +
-        x +
-        '" y="' +
-        y +
-        '" text-anchor="' +
-        anchor +
-        '" fill="' +
-        col +
-        '" font-size="' +
-        size +
-        '" font-weight="' +
-        w +
-        '" font-family="Segoe UI,Arial,sans-serif" ' +
-        (bg === "Transparent" || bg === "Gradient"
-          ? 'paint-order="stroke" stroke="' +
-            background +
-            '" stroke-width="3" stroke-linejoin="round"'
-          : "") +
-        ">" +
-        esc(String(t)) +
-        "</text>";
-      const rect = (x, y, w, h, c, rx = 0) =>
-        '<rect x="' +
-        x +
-        '" y="' +
-        y +
-        '" width="' +
-        w +
-        '" height="' +
-        h +
-        '" rx="' +
-        rx +
-        '" fill="' +
-        c +
-        '"/>';
-      let art = "";
-      if (bg !== "Transparent") art += rect(0, 0, vw, vh, background);
-      if (bg === "Gradient")
-        art +=
-          '<defs><linearGradient id="wash13" x2="1" y2="1"><stop stop-color="' +
-          solid +
-          '"/><stop offset="1" stop-color="' +
-          second +
-          '"/></linearGradient></defs>' +
-          rect(0, 0, vw, vh, "url(#wash13)");
-      if (bg === "Dots")
-        art +=
-          '<defs><pattern id="grid13" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="' +
-          muted +
-          '" opacity=".24"/></pattern></defs>' +
-          rect(0, 0, vw, vh, "url(#grid13)");
-      art +=
-        '<g transform="translate(' + (vw - W) / 2 + " " + (vh - H) / 2 + ')">';
-      if (title)
-        art += text8(
-          W / 2,
-          48,
-          hiveTitle,
-          Math.min(32, ((W - 50) / Math.max(1, hiveTitle.length)) * 1.32),
-          ink8,
-          750,
-          "middle",
-        );
-      const group = (i, s) =>
-        '<g transform="translate(' + point(i) + ')">' + s + "</g>";
-      art +=
-        '<g transform="translate(' +
-        ((side ? boardW : W) / 2 - 150) +
-        " " +
-        (top + 50) +
-        ')">';
-      art += hive
-        .map((v, i) =>
-          group(
-            i,
-            v === "-"
-              ? '<polygon points="46,0 23,39 -23,39 -46,0 -23,-39 23,-39" fill="#354462" fill-opacity=".3" stroke="#53617c" stroke-width="2"/>'
-              : face(v) +
-                  (gifts && traits[i].gifted
-                    ? '<polygon points="46,0 23,39 -23,39 -46,0 -23,-39 23,-39" fill="none" stroke="#ffed30" stroke-width="5" stroke-linejoin="round"/>'
-                    : ""),
-          ),
-        )
-        .join("");
-      if (lines)
-        art += recipes
-          .map((r) => r.hits.map((p) => outline(r, p)).join(""))
-          .join("");
-      art += hive
-        .map((v, i) =>
-          group(
-            i,
-            (ids
-              ? '<rect x="-21" y="-34" width="42" height="19" rx="6" fill="#0d1627"/><text fill="white" font-size="14" font-family="Arial,sans-serif" text-anchor="middle" y="-20">' +
-                label(i) +
-                "</text>"
-              : "") +
-              (levels && v !== "-" ? numberArt(traits[i], mutations) : "") +
-              (config.beequips ? badges[i] : ""),
-          ),
-        )
-        .join("");
-      art += "</g>";
-
-      if (info) {
-        art += rect(
-          (side ? 0 : (W - 462) / 2) + 14,
-          top + 932,
-          boardW - 15,
-          74,
-          light ? "#e8eef8" : "#1d293c",
-          13,
-        );
-        ["Bees", "Gifted", "Avg level", "Combos"].forEach(
-          (k, i) =>
-            (art +=
-              text8(
-                (side ? 0 : (W - 462) / 2) + 68 + i * 104,
-                top + 963,
-                kpi[k],
-                24,
-                ink8,
-                700,
-                "middle",
-              ) +
-              text8(
-                (side ? 0 : (W - 462) / 2) + 68 + i * 104,
-                top + 988,
-                tr10(k),
-                14,
-                muted,
-                500,
-                "middle",
-              )),
-        );
-      }
-      const inkBonus = (() => {
-        const luminance = (hex) =>
-          [0.2126, 0.7152, 0.0722].reduce((s, k, i) => {
-            const c = parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16) / 255;
-            return (
-              s + k * (c < 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
-            );
-          }, 0);
-        const a = luminance(background),
-          b = luminance(config.bonus);
-        if (
-          !config.autoInk ||
-          (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 4.5
-        )
-          return config.bonus;
-        const dest = a > 0.179 ? 0 : 255;
-        for (let i = 1; i <= 20; i++) {
-          const adjusted =
-            "#" +
-            [1, 3, 5]
-              .map((j) =>
-                Math.round(
-                  parseInt(config.bonus.slice(j, j + 2), 16) * (1 - i / 20) +
-                    (dest * i) / 20,
-                )
-                  .toString(16)
-                  .padStart(2, "0"),
-              )
-              .join("");
-          const t = luminance(adjusted);
-          if ((Math.max(a, t) + 0.05) / (Math.min(a, t) + 0.05) >= 4.5)
-            return adjusted;
-        }
-        return light ? "#000000" : "#ffffff";
-      })();
-      for (const col of columns) {
-        const x = col.x,
-          bx = x + 194 + (qty ? 60 : 0);
-        for (const block of col.blocks) {
-          const y = col.y + block.y,
-            table = block.kind === "bees";
-          if (block.y)
-            art += '<g opacity=".32">' + rect(x, y, col.w, 1.5, muted) + "</g>";
-          art += text8(
-            x,
-            y + 33,
-            tr10(table ? "Bee composition" : "Active combos"),
-            23,
-            ink8,
-            700,
-          );
-          if (table) {
-            art += text8(x, y + 68, tr10("Bee"), 15, muted);
-            if (qty)
-              art += text8(
-                x + 211,
-                y + 68,
-                tr10("Qty"),
-                15,
-                muted,
-                600,
-                "middle",
-              );
-            if (hb) art += text8(bx, y + 68, tr10("Hive bonus"), 15, muted);
-          }
-          for (const item of block.rows) {
-            const yy = col.y + item.y;
-            if (table) {
-              const { s, gifted, bonus, h } = item,
-                cy = yy + h / 2;
-              art +=
-                '<g transform="translate(' +
-                (x + 19) +
-                " " +
-                cy +
-                ') scale(.36)">' +
-                face(s.code) +
-                (gifted && mark
-                  ? '<polygon points="48,0 24,41 -24,41 -48,0 -24,-41 24,-41" fill="none" stroke="#ffcf38" stroke-width="6"/>'
-                  : "") +
-                "</g>";
-              art += text8(x + 47, cy + 6, s.name, 17, ink8, 600);
-              ctx.font = "600 17px Segoe UI,Arial,sans-serif";
-              if (gifted && mark)
-                art += text8(
-                  x + Math.min(179, 63 + ctx.measureText(s.name).width),
-                  cy + 6,
-                  "★",
-                  17,
-                  light ? "#926000" : "#ffcf66",
-                  700,
-                  "middle",
-                );
-              if (qty)
-                art += text8(
-                  x + 211,
-                  cy + 6,
-                  counts[s.code],
-                  17,
-                  muted,
-                  600,
-                  "middle",
-                );
-              bonus.forEach(
-                (t, i) =>
-                  (art += text8(
-                    bx,
-                    cy + 6 + 21 * (i - (bonus.length - 1) / 2),
-                    t,
-                    16,
-                    gifted ? inkBonus : muted,
-                  )),
-              );
-            } else {
-              art += text8(
-                x,
-                yy + 18,
-                item.r.title,
-                Math.min(19, 550 / item.r.title.length),
-                ink8,
-                700,
-              );
-              item.bonus.forEach(
-                (t, i) =>
-                  (art += text8(x, yy + 43 + i * 23, t, 17, inkBonus, 500)),
-              );
-            }
-          }
-        }
-      }
-      art += "</g>";
-      art += text8(vw / 2, vh - 19, "⬢  bsscomb", 21, ink8, 750, "middle");
-      return {
-        markup:
-          '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="' +
-          width +
-          '" height="' +
-          height +
-          '" viewBox="0 0 ' +
-          vw +
-          " " +
-          vh +
-          '"><title>' +
-          esc(title ? hiveTitle : "bsscomb") +
-          "</title>" +
-          faceDefs +
-          art +
-          "</svg>",
-        height,
-      };
-    }
-    function imagePanel8(type = cfg.image) {
-      const layers = {
-        lines: "Combo outlines",
-        gifts: "Gifted outlines",
-        levels: "Bee levels",
-        mutations: "Mutation colors",
-        ids: "Slot IDs",
-        beequips: "Equipped Beequips",
-      };
-      const content = {
-        title: "Hive name",
-        info: "Statistics",
-        roster: "Bee composition",
-        combos: "Active combos",
-      };
-      const detail15 = {
-        qty: "Quantity",
-        mark: "Gifted indicators",
-        hb: "Hive bonuses",
-        cb: "Combo bonuses",
-        autoInk: "Auto contrast",
-      };
-      const extra15 = {
-        beequips: false,
-        qty: true,
-        mark: true,
-        hb: true,
-        cb: true,
-        autoInk: true,
-        bonus: "#ffcf66",
-        sortBee: "Quantity",
-      };
-      const defaults = {
-        ...extra15,
-        type,
-        width: +cfg.width,
-        height: 1440,
-        ratio: "Auto",
-        bg: cfg.bg,
-        solid: "#111b30",
-        second: "#534770",
-        title: cfg.title,
-        info: cfg.info,
-        roster: false,
-        combos: false,
-        lines: overlays,
-        gifts: prefs.gifts,
-        levels: prefs.levels,
-        mutations: prefs.mutations,
-        ids: coords,
-      };
-      const built = [
-        ["Editor view", defaults],
-        [
-          "Clean hive",
-          {
-            ...defaults,
-            title: false,
-            info: false,
-            levels: false,
-            lines: false,
-            gifts: false,
-            ids: false,
-          },
-        ],
-        [
-          "Detailed hive",
-          {
-            ...defaults,
-            info: true,
-            levels: true,
-            beequips: true,
-            lines: true,
-            gifts: true,
-            mutations: true,
-            ids: true,
-          },
-        ],
-        [
-          "Combo showcase",
-          { ...defaults, lines: true, combos: true, info: false, ids: false },
-        ],
-        [
-          "Hive statistics",
-          { ...defaults, title: true, info: true, roster: true, combos: true },
-        ],
-      ];
-      const key = "bsscomb.image.presets.v1";
-      let mine = [];
+    async function imagePanel8(arg) {
+      let show;
       try {
-        mine = JSON.parse(store.getItem(key) || "[]")
-          .map((x) =>
-            Array.isArray(x) && x[1] ? [x[0], { ...extra15, ...x[1] }] : x,
-          )
-          .filter(
-            (x) =>
-              Array.isArray(x) &&
-              typeof x[0] === "string" &&
-              x[1] &&
-              Object.keys(defaults).every(
-                (k) => typeof x[1][k] === typeof defaults[k],
-              ),
-          );
+        show = (await import("./exportPanel")).default;
       } catch {
-        /* Optional browser preference is unavailable. */
+        notice8("Panel unavailable. Reload and try again.");
+        return;
       }
-      const select = (k, n, values) =>
-        "<label>" +
-        tr10(n) +
-        '<select id="' +
-        k +
-        '">' +
-        values
-          .map((v) => '<option value="' + v + '">' + tr10(v) + "</option>")
-          .join("") +
-        "</select></label>";
-      const check = (fields) =>
-        Object.entries(fields)
-          .map(
-            ([k, n]) =>
-              '<label><input type="checkbox" id="img' +
-              k +
-              '">' +
-              tr10(n) +
-              "</label>",
-          )
-          .join("");
-      const button = (id, n) =>
-        '<button type="button" id="' + id + '">' + tr10(n) + "</button>";
-      modal(
-        tr10("Export image"),
-        `<div id="export13">
- <div id="proof13"><div id="stage13"><img id="art13" draggable="false" alt="Live hive preview"></div>
- <div id="zoom13"><button id="less13" aria-label="Zoom out">−</button><output id="pct13"></output><button id="more13" aria-label="Zoom in">+</button>${button("fit13", "Fit")}${button("actual13", "100%")}<button id="full13" aria-label="Full screen" title="Full screen">⛶</button></div></div>
- <div id="right13"><div id="options13">
- <div class="seg13">${button("png8", "PNG")}${button("svg8", "SVG")}</div>
- <div class="row"><select id="preset13" aria-label="Preset"></select>${button("save13", "Save preset")}<button hidden id="delete13" aria-label="Delete preset">×</button></div>
- <div hidden id="name13" class="row"><input id="text13" placeholder="Preset name" maxlength="36">${button("ok13", "Save")}${button("cancel13", "Cancel")}</div>
- <h3>Canvas</h3>
- ${select("ratio13", "Aspect ratio", ["Auto", "Square", "Landscape", "Portrait", "Custom"])}
- <div id="dims13"><label><span id="unit13">Width (px)</span><input id="width13" type="number" min="64" max="8192" required></label><label hidden id="heightLabel13">Height (px)<input id="height13" type="number" min="64" max="8192" required></label></div>
- ${select("bg13", "Background", ["Dark", "White", "Transparent", "Solid", "Gradient", "Dots"])}
- <div class="row" id="colors13"><input type="color" aria-label="Color" id="solid13"><input type="color" aria-label="Second color" id="second13"></div>
- <h3>Content</h3><div class="checks13">${check(content)}</div>
- <div id="extras15"><div class="checks13">${check(detail15)}</div>
- ${select("sortBee13", "Sort bees by", ["Quantity", "Name", "Rarity"])}
- <label id="bonusRow15">Bonus color<input type="color" id="bonus13"></label></div>
- <h3>Hive appearance</h3><div class="checks13">${check(layers)}</div>
- </div><div id="actions13"><output id="size13" role="status"></output><div class="row"><button class="gold6" id="download13"></button>${button("copy13", "Copy PNG")}${button("share13", "Share")}</div></div></div></div>`,
-        true,
-      );
-      const img = $("art13"),
-        stage = $("stage13"),
-        preset = $("preset13"),
-        msg = $("size13"),
-        dl = $("download13"),
-        copy = $("copy13"),
-        share = $("share13");
-      const fields = Object.keys(defaults).filter((k) => k !== "type");
-      const node = (k) =>
-        $(k in layers || k in content || k in detail15 ? "img" + k : k + "13");
-      let url = "",
-        svg = "",
-        outH = 0,
-        mode = "fit",
-        z = 1,
-        x = 0,
-        y = 0,
-        drag = null,
-        valid = false;
-      function position() {
-        const fit = Math.min(
-          (stage.clientWidth - 24) / state.width,
-          (stage.clientHeight - 24) / outH,
-        );
-        if (mode === "fit") {
-          z = Math.max(0.001, fit);
-          x = y = 0;
-        }
-        const w = state.width * z,
-          h = outH * z;
-        x =
-          Math.sign(x) *
-          Math.min(Math.abs(x), Math.max(0, (w - stage.clientWidth) / 2 + 12));
-        y =
-          Math.sign(y) *
-          Math.min(Math.abs(y), Math.max(0, (h - stage.clientHeight) / 2 + 12));
-        Object.assign(img.style, {
-          width: w + "px",
-          height: h + "px",
-          transform: "translate(-50%,-50%) translate(" + x + "px," + y + "px)",
-        });
-        $("pct13").textContent = Math.round(z * 100) + "%";
-      }
-      let state = { ...defaults };
-      const observer = new ResizeObserver(position);
-      observer.observe(stage);
-      function zoom13(f) {
-        mode = "zoom";
-        const old = z;
-        z = Math.min(8, Math.max(0.005, z * f));
-        x *= z / old;
-        y *= z / old;
-        position();
-      }
-      $("fit13").onclick = () => {
-        mode = "fit";
-        position();
-      };
-      $("actual13").onclick = () => zoom13(1 / z);
-      $("more13").onclick = () => zoom13(1.3);
-      $("less13").onclick = () => zoom13(1 / 1.3);
-      stage.onwheel = (e) => {
-        e.preventDefault();
-        zoom13(e.deltaY < 0 ? 1.14 : 1 / 1.14);
-      };
-      stage.onpointerdown = (e) => {
-        stage.setPointerCapture(e.pointerId);
-        drag = [e.clientX - x, e.clientY - y];
-      };
-      stage.onpointermove = (e) => {
-        if (drag) {
-          x = e.clientX - drag[0];
-          y = e.clientY - drag[1];
-          position();
-        }
-      };
-      stage.onlostpointercapture = () => (drag = null);
-      function expand() {
-        const on = dlg.classList.toggle("big13");
-        $("full13").textContent = on ? "↙" : "⛶";
-        $("full13").setAttribute(
-          "aria-label",
-          tr10(on ? "Exit full screen" : "Full screen"),
-        );
-        mode = "fit";
-        position();
-      }
-      $("full13").onclick = expand;
-      const cancel = (e) => {
-        if (dlg.classList.contains("big13")) {
-          e.preventDefault();
-          expand();
-        }
-      };
-      dlg.addEventListener("cancel", cancel);
-      let badges = null,
-        loading = false;
-      function render() {
-        const s = state;
-        pressed("png8", s.type === "PNG");
-        pressed("svg8", s.type === "SVG");
-        $("heightLabel13").hidden = s.ratio !== "Custom";
-        $("unit13").textContent = tr10(
-          s.type === "SVG" ? "Default width (px)" : "Width (px)",
-        );
-        $("colors13").hidden = !["Solid", "Gradient", "Dots"].includes(s.bg);
-        $("second13").hidden = s.bg !== "Gradient";
-        $("extras15").hidden = !s.roster && !s.combos;
-        for (const k of ["qty", "mark", "hb"])
-          node(k).parentElement.hidden = !s.roster;
-        node("cb").parentElement.hidden = !s.combos;
-        node("sortBee").parentElement.hidden = !s.roster;
-        node("autoInk").parentElement.hidden = $("bonusRow15").hidden = !(
-          (s.roster && s.hb) ||
-          (s.combos && s.cb)
-        );
-        $("imgmutations").disabled = !s.levels;
-        dl.textContent = tr10("Download " + s.type);
-        copy.hidden = !(navigator.clipboard?.write && window.ClipboardItem);
-        share.hidden = !(
-          navigator.share &&
-          navigator.canShare?.({
-            files: [
-              new File(["x"], "hive." + s.type.toLowerCase(), {
-                type: s.type === "PNG" ? "image/png" : "image/svg+xml",
-              }),
-            ],
-          })
-        );
-        if (s.beequips && !badges) {
-          valid = false;
-          for (const b of [dl, share, copy, $("save13"), $("ok13")])
-            b.disabled = true;
-          msg.textContent = tr10("Loading Beequips…");
-          if (!loading) {
-            loading = true;
-            equipment
-              .exportBadges()
-              .then((result) => {
-                badges = result;
-                if (img.isConnected && state.beequips) render();
-              })
-              .catch(() => {
-                loading = false;
-                if (img.isConnected && state.beequips)
-                  msg.textContent = tr10(
-                    "Cannot load Beequips. Retry or turn off this layer.",
-                  );
-              });
-          }
-          return;
-        }
-        const im = image8(s, badges);
-        valid =
-          $("width13").checkValidity() &&
-          (s.ratio !== "Custom" || $("height13").checkValidity()) &&
-          im.height >= 64 &&
-          im.height <= 8192 &&
-          s.width * im.height <= 32000000;
-        for (const b of [dl, share, copy, $("save13"), $("ok13")])
-          b.disabled = !valid;
-        if (!valid) {
-          msg.textContent = tr10("Choose 64–8192 px per side, up to 32 MP.");
-          return;
-        }
-        svg = im.markup;
-        outH = im.height;
-        msg.textContent = s.width + " × " + outH + " px · bsscomb";
-        stage.classList.toggle("alpha13", s.bg === "Transparent");
-        URL.revokeObjectURL(url);
-        url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
-        img.src = url;
-        position();
-      }
-      function populate() {
-        preset.innerHTML =
-          [...built, ...mine]
-            .map(
-              ([n], i) =>
-                '<option value="' +
-                i +
-                '">' +
-                esc(i < built.length ? tr10(n) : n) +
-                "</option>",
-            )
-            .join("") +
-          '<option value="-1" disabled>' +
-          tr10("Custom") +
-          "</option>";
-      }
-      function use(i) {
-        const source = [...built, ...mine][i][1];
-        state = { ...defaults };
-        preset.value = i;
-        $("delete13").hidden = i < built.length;
-        state.type = source.type === "SVG" ? "SVG" : "PNG";
-        for (const k of fields) {
-          const e = node(k);
-          if (e.type === "checkbox") e.checked = source[k];
-          else {
-            e.value = source[k];
-            if (!e.value || !e.checkValidity()) e.value = defaults[k];
-          }
-          state[k] =
-            e.type === "checkbox"
-              ? e.checked
-              : e.type === "number"
-                ? +e.value
-                : e.value;
-        }
-        mode = "fit";
-        render();
-      }
-      preset.onchange = () => use(+preset.value);
-      function changed() {
-        for (const k of fields) {
-          const e = node(k);
-          state[k] =
-            e.type === "checkbox"
-              ? e.checked
-              : e.type === "number"
-                ? e.checkValidity()
-                  ? +e.value
-                  : defaults[k]
-                : e.value;
-        }
-        preset.value = -1;
-        $("delete13").hidden = true;
-        render();
-      }
-      $("options13").oninput = (e) => {
-        if (fields.some((k) => node(k) === e.target)) changed();
-      };
-      $("png8").onclick = () => {
-        state.type = "PNG";
-        changed();
-      };
-      $("svg8").onclick = () => {
-        state.type = "SVG";
-        changed();
-      };
-      $("save13").onclick = () => {
-        $("name13").hidden = false;
-        $("text13").value = "";
-        $("text13").focus();
-      };
-      $("cancel13").onclick = () => ($("name13").hidden = true);
-      $("text13").onkeydown = (e) => {
-        if (e.key === "Enter") $("ok13").click();
-      };
-      function persist(items, i) {
-        try {
-          store.setItem(key, JSON.stringify(items));
-        } catch {
-          msg.textContent = tr10("Could not save presets");
-          return;
-        }
-        mine = items;
-        populate();
-        use(i);
-        $("name13").hidden = true;
-      }
-      $("ok13").onclick = () => {
-        const name = $("text13").value.trim();
-        if (
-          !name ||
-          [...built, ...mine].some(
-            ([v]) => v.toLowerCase() === name.toLowerCase(),
-          )
-        ) {
-          msg.textContent = tr10("Enter a unique preset name");
-          return;
-        }
-        persist([...mine, [name, { ...state }]], built.length + mine.length);
-      };
-      $("delete13").onclick = () => {
-        if (confirm(tr10("Delete preset") + "?"))
-          persist(
-            mine.filter((v, i) => i !== +preset.value - built.length),
-            0,
-          );
-      };
-      async function png() {
-        const pic = new Image();
-        pic.src = url;
-        await pic.decode();
-        const c = document.createElement("canvas");
-        c.width = pic.naturalWidth;
-        c.height = pic.naturalHeight;
-        c.getContext("2d").drawImage(pic, 0, 0);
-        return new Promise((ok, no) =>
-          c.toBlob((b) => (b ? ok(b) : no()), "image/png"),
-        );
-      }
-      async function send(action) {
-        const ext = state.type.toLowerCase(),
-          name = fileName8(hiveTitle) + "." + ext;
-        try {
-          if (action === "copy") {
-            await navigator.clipboard.write([
-              new ClipboardItem({ "image/png": png() }),
-            ]);
-            msg.textContent = tr10("PNG copied");
-            return;
-          }
-          const blob =
-            ext === "svg"
-              ? new Blob([svg], { type: "image/svg+xml" })
-              : await png();
-          if (action === "share")
-            await navigator.share({
-              files: [new File([blob], name, { type: blob.type })],
-            });
-          else download8(blob, name);
-        } catch (e) {
-          if (e.name !== "AbortError")
-            msg.textContent = tr10(
-              "Action unavailable. Try downloading instead.",
-            );
-        }
-      }
-      dl.onclick = () => send("download");
-      copy.onclick = () => send("copy");
-      share.onclick = () => send("share");
-      dlg.addEventListener(
-        "close",
-        () => {
-          dlg.classList.remove("big13");
-          dlg.removeEventListener("cancel", cancel);
-          observer.disconnect();
-          URL.revokeObjectURL(url);
+      show(
+        {
+          $,
+          abc,
+          bonuses,
+          cfg,
+          coords,
+          counts,
+          dlg,
+          download8,
+          equipment,
+          esc,
+          face,
+          faceDefs,
+          fileName8,
+          hive,
+          hiveTitle,
+          label,
+          modal,
+          numberArt,
+          outline,
+          overlays,
+          point,
+          prefs,
+          pressed,
+          rarities,
+          recipes,
+          snapshot,
+          species,
+          stats,
+          store,
+          tr10,
+          traits,
         },
-        { once: true },
+        arg,
       );
-      populate();
-      use(0);
     }
     const menus8 = {
       File: [
@@ -9208,235 +8179,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
       );
     }
 
-    const releases17 = [
-      releaseEntry,
-      release022,
-      release021,
-      release020,
-      release010,
-      [
-        "0.13",
-        "Changelog & updates",
-        "Журнал змін та оновлення",
-        [
-          [
-            0,
-            "Open Changelog next to Settings to search release notes in English or Ukrainian.",
-            "Відкрийте «Журнал змін» поруч із налаштуваннями та шукайте оновлення українською або англійською.",
-          ],
-          [
-            0,
-            "Choose which updates open automatically in Settings → General.",
-            "Виберіть, які оновлення показувати автоматично, у розділі «Налаштування → Загальні».",
-          ],
-          [
-            1,
-            "Catch up on changes since your last visit in one summary.",
-            "Переглядайте всі зміни з часу останнього візиту в одному вікні.",
-          ],
-        ],
-      ],
-      [
-        "0.12.1",
-        "Faster combo placement",
-        "Швидше розміщення комбінацій",
-        [
-          [
-            1,
-            "Confirm a valid position immediately, even on a full hive. Undo restores the original bees.",
-            "Одразу підтверджуйте розміщення навіть у повному вулику. Скасування повертає початкових бджіл.",
-          ],
-          [
-            1,
-            "The M marker uses the color of the required mutation.",
-            "Позначка M має колір потрібної мутації.",
-          ],
-        ],
-      ],
-      [
-        "0.12",
-        "Bonus exports & matching",
-        "Експорт бонусів і комбінації",
-        [
-          [
-            0,
-            "Include hive bonuses, combo effects and gifted markers in PNG and SVG exports.",
-            "Додавайте бонуси вулика, ефекти комбінацій та позначки обдарованих бджіл до PNG і SVG.",
-          ],
-          [
-            2,
-            "Each combo activates once. A valid placement stays active until you move it or break it.",
-            "Кожна комбінація діє один раз. Розміщення зберігається, поки ви його не зміните або не порушите.",
-          ],
-        ],
-      ],
-      [
-        "0.11.1",
-        "Selection fixes",
-        "Виправлення вибору",
-        [
-          [
-            2,
-            "Selected bee names are readable again. Courage activates once per hive.",
-            "Назви вибраних бджіл знову читабельні. Courage діє один раз на вулик.",
-          ],
-        ],
-      ],
-      [
-        "0.11",
-        "Image studio",
-        "Експорт зображень",
-        [
-          [
-            0,
-            "Preview your hive at full size, save presets and customize the background.",
-            "Переглядайте вулик у повному розмірі, зберігайте шаблони та змінюйте фон.",
-          ],
-          [
-            0,
-            "Start with five gifted Basic Bees or create an empty hive.",
-            "Почніть із п’яти обдарованих Basic Bee або створіть порожній вулик.",
-          ],
-        ],
-      ],
-      [
-        "0.10.1",
-        "Icon alignment",
-        "Вирівнювання значків",
-        [
-          [
-            2,
-            "Centered the add buttons in both catalogs.",
-            "Значки додавання в обох каталогах вирівняно по центру.",
-          ],
-        ],
-      ],
-      [
-        "0.10",
-        "Brush & eyedropper",
-        "Пензель і піпетка",
-        [
-          [
-            0,
-            "Sample a species with the eyedropper, then drag across empty slots to paint.",
-            "Виберіть вид піпеткою й проведіть по порожніх комірках пензлем.",
-          ],
-          [
-            3,
-            "Removed the combo count button from bee cards.",
-            "Прибрано кнопку кількості комбінацій із карток бджіл.",
-          ],
-        ],
-      ],
-      [
-        "0.09",
-        "Editor preferences",
-        "Налаштування редактора",
-        [
-          [
-            0,
-            "Choose a language, theme, toolbar and combo validation mode.",
-            "Виберіть мову, тему, панель інструментів та режим перевірки комбінацій.",
-          ],
-        ],
-      ],
-      [
-        "0.08",
-        "Combo controls",
-        "Керування комбінаціями",
-        [
-          [
-            1,
-            "Move, confirm or cancel a placement directly on the hive.",
-            "Переміщуйте, підтверджуйте або скасовуйте розміщення на вулику.",
-          ],
-        ],
-      ],
-      [
-        "0.07",
-        "Local projects",
-        "Локальні проєкти",
-        [
-          [
-            0,
-            "Save and open hive projects and export images from the File menu.",
-            "Зберігайте й відкривайте проєкти та експортуйте зображення через меню «Файл».",
-          ],
-        ],
-      ],
-      [
-        "0.06",
-        "Hive workspace",
-        "Робочий простір",
-        [
-          [
-            0,
-            "Use tabs, snapshots and comparisons to explore layouts.",
-            "Використовуйте вкладки, знімки й порівняння для роботи з різними схемами.",
-          ],
-        ],
-      ],
-      [
-        "0.05",
-        "Gift painting",
-        "Обдарування пензлем",
-        [
-          [
-            0,
-            "Drag across multiple bees to change gifted status in one stroke.",
-            "Змінюйте статус обдарованості кількох бджіл одним рухом.",
-          ],
-        ],
-      ],
-      [
-        "0.04",
-        "Mutation colors",
-        "Кольори мутацій",
-        [
-          [
-            1,
-            "Read mutation types from the color of the level number.",
-            "Визначайте тип мутації за кольором рівня.",
-          ],
-        ],
-      ],
-      [
-        "0.03",
-        "Individual bee traits",
-        "Властивості бджіл",
-        [
-          [
-            0,
-            "Edit bee levels, mutations and gifted status.",
-            "Змінюйте рівень, мутацію та обдарованість бджоли.",
-          ],
-        ],
-      ],
-      [
-        "0.02",
-        "Canvas controls",
-        "Керування полотном",
-        [
-          [
-            1,
-            "Fit the entire hive into the available space.",
-            "Умістіть увесь вулик на полотні.",
-          ],
-        ],
-      ],
-      [
-        "0.01",
-        "First editor design",
-        "Перший дизайн редактора",
-        [
-          [
-            0,
-            "Build a hive with bees and combos from Catalog.",
-            "Створюйте вулик із бджіл і комбінацій у каталозі.",
-          ],
-        ],
-      ],
-    ];
+    let releases17 = [releaseEntry];
     const news17 = document.createElement("dialog"),
       readKey17 = "bsscomb.changelog.read",
       latest17 = releases17[0][0];
@@ -9468,7 +8211,17 @@ Settings could not be saved|Не вдалося зберегти налашту�
       }
       badge17();
     }
-    function open17(mode = "all") {
+    async function open17(mode = "all") {
+      if (mode !== "welcome" && releases17.length === 1) {
+        try {
+          releases17 = [
+            releaseEntry,
+            ...(await import("./pastReleases")).default,
+          ];
+        } catch {
+          notice8("Older releases unavailable. Reload and try again.");
+        }
+      }
       hideMenus8();
       const uk = cfg.lang !== "English",
         L = (en, ua) => (uk ? ua : en);
@@ -9652,22 +8405,13 @@ Settings could not be saved|Не вдалося зберегти налашту�
         return;
       }
       if (cfg.updates === "Disabled") return;
-      const index = releases17.findIndex((r) => r[0] === last17);
-      if (
-        cfg.updates === "All updates" ||
-        releases17
-          .slice(0, index > 0 ? index : 1)
-          .some((r) => r[0] === alphaVersion || r[0].split(".").length === 2)
-      )
-        open17("summary");
+      open17("summary");
     }
     menusInit8();
     init6();
     renderPrefs();
-    draw();
     panel(pane);
     sizeBoard();
-    projectView8();
     watch10();
     localize10(document.body);
     start17();

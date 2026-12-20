@@ -1,3 +1,4 @@
+import { windowedList } from "./windowedList";
 import { templateFor } from "./beequipTemplates";
 import { beequipIcons } from "./beequipIcons";
 import { storeChoices, deposit } from "./inventory";
@@ -25,6 +26,7 @@ export function inventoryView({
     dialog = $("inventoryDialog"),
     select = $("selectStored"),
     remove = $("deleteStored");
+  const windowed = windowedList(list);
   const folded = new Set(),
     selected = new Set();
   let confirming = null,
@@ -80,20 +82,29 @@ export function inventoryView({
     const total = items.length;
     $("stockCount").textContent = total + (total === 1 ? " item" : " items");
     $("stockCount").hidden = selecting;
-    list.innerHTML = Object.entries(groups)
-      .map(([kind, name]) => {
-        const entries = items.filter((i) => i.kind === kind),
-          open = !folded.has(kind);
-        return (
-          `<button class="group fold" data-section="${kind}" aria-expanded="${open}">${tr(name)} <b>${entries.length}</b></button>` +
-          (!open
-            ? ""
-            : entries.length
-              ? entries.map(card).join("")
-              : `<p class="stockEmpty">${tr("No stored " + name.toLowerCase())}</p>`)
-        );
-      })
-      .join("");
+    const rows = [];
+    for (const [kind, name] of Object.entries(groups)) {
+      const entries = items.filter((i) => i.kind === kind),
+        open = !folded.has(kind);
+      rows.push({
+        key: "heading:" + kind,
+        full: true,
+        html: () =>
+          `<button class="group fold" data-section="${kind}" aria-expanded="${open}">${tr(name)} <b>${entries.length}</b></button>`,
+      });
+      if (!open) continue;
+      if (entries.length)
+        for (const item of entries)
+          rows.push({ key: "item:" + item.id, html: () => card(item) });
+      else
+        rows.push({
+          key: "empty:" + kind,
+          full: true,
+          html: () =>
+            `<p class="stockEmpty">${tr("No stored " + name.toLowerCase())}</p>`,
+        });
+    }
+    windowed.set(rows);
   }
   function mode(enabled = false, id = null) {
     confirming = null;
@@ -157,9 +168,7 @@ export function inventoryView({
     }
     render();
     if (d.section)
-      list
-        .querySelector('[data-section="' + d.section + '"]')
-        .focus({ preventScroll: true });
+      windowed.reveal("heading:" + d.section)?.focus({ preventScroll: true });
   };
   $("storeFrom").onclick = () => {
     const frame = snapshot(),
@@ -302,6 +311,7 @@ export function inventoryView({
       true,
     );
   return {
+    refresh: windowed.refresh,
     reset: () => mode(),
     art,
     hold: (id) => mode(true, id),

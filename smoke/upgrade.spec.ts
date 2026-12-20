@@ -117,6 +117,10 @@ test("a complete update reloads independently offline without interrupting anoth
     await context.setOffline(true);
     await p.reload();
     await expect(p.locator('[data-cell="45"]')).toHaveAccessibleName(/Empty/i);
+    // A feature never opened online must still have its lazy chunk offline.
+    await p.click("#openPrefs10");
+    await expect(p.locator("#cats10")).toBeVisible();
+    await p.keyboard.press("Escape");
     await context.setOffline(false);
     const other = await context.newPage();
     await other.goto(u);

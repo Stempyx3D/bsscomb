@@ -42,6 +42,7 @@ for (const [width, height] of [
       const fixture = (await readFile(alpha, "utf8"))
         .replace("13 Dec 2026", releaseEntry[4][0])
         .replace("'Removed']", "'Removed','Performance update']")
+        .replace("['About',[]]", "['About',[]],['Performance',[]]")
         .replace(".tag1{", ".tag1,.tag4{")
         .replaceAll("Alpha 0.13", "Alpha " + alphaVersion)
         .replace(

@@ -1,5 +1,13 @@
 # Development handoff
 
+## Performance overhaul v2 pending review, 20 December 2026
+
+Branch `performance-overhaul-v2` targets dev and keeps Alpha 0.2.3. Combos, Stored and History use measured rows and overscan. Small fixed Bees and Beequips grids use browser paint skipping and keep all keyboard targets mounted. Try End, Home, clearing a search at the bottom and switching Grid/Rows. Performance settings control effects, previews, motion, diagnostics and the undo limit. Automatic mode uses browser hardware hints and viewport size. FPS measures animation callbacks while visible.
+
+Local saves now keep per-hive undo and redo in IndexedDB records. Multi-hive workspaces also separate hive data. The editor reads legacy saves and checkpoints the original record under `studio13.before-parts` on migration. The previous revision and its records remain available for recovery. Older builds cannot reliably read the split layout. Use a separate preview origin and save each hive as a .bssc file before switching builds. Do not downgrade a live origin without restoring the checkpoint or exporting current edits first.
+
+Run `corepack pnpm test`, `corepack pnpm build` and `corepack pnpm exec playwright test` with Chromium. The new performance tests check bounded mounting, scroll navigation, persisted overrides and independent undo after reload. Check real phone scrolling, large saves and offline upgrades before release. The existing diagnostic benchmark below measures synchronous work only.
+
 ## Alpha 0.2.3 performance update pending review, 20 December 2026
 
 Run `corepack pnpm build` and then `node scripts/performance.mjs` with Playwright Chromium installed. The script uses local previews and disposable browser contexts. It measures synchronous event handling plus a forced layout with one warmup and 20 samples per action. The phone profile uses a 390 × 844 viewport and 4× CPU throttling. The 20-tab case adds 19 empty hives and returns to the starter hive. The numbers exclude paint, input delivery, asynchronous saves and network time. They are diagnostic, not pass/fail thresholds or physical-device measurements.
