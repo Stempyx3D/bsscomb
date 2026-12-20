@@ -2226,6 +2226,10 @@ section:has(#brushStrip:not([hidden])) footer {
 #canvas:is(.panning, .twoFingerPan) #board {
   will-change: transform;
 }
+#stage:has(#canvas.twoFingerPan) :is(#slotActions, #placeActions) {
+  opacity: 0;
+  pointer-events: none;
+}
 #canvas.panning,
 #canvas.panning * {
   cursor: grabbing !important;
@@ -5065,19 +5069,69 @@ body #catalog .species button.arm[aria-pressed="true"] :is(div, span) {
   }
 }
 
-header small:has(#saveState[data-saved="false"][data-failed="true"]) {
-  display: block !important;
+header #savePanel:has(#saveActions:not([hidden])) {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
   position: fixed;
-  bottom: 66px;
+  top: calc(88px + env(safe-area-inset-top, 0px));
   left: 50%;
   transform: translateX(-50%);
+  width: max-content;
+  max-width: min(440px, calc(100vw - 20px));
   background: #202839;
-  padding: 6px 10px;
-  border: 1px solid #ffb397;
-  border-radius: 8px;
+  color: #ffb397;
+  text-align: center;
+  padding: 8px 10px;
+  border: 1px solid currentColor;
+  border-radius: 10px;
   z-index: 145;
-  pointer-events: none;
-  white-space: nowrap;
+  pointer-events: auto;
+  white-space: normal;
+  font-size: 14px;
+  line-height: 1.35;
+  margin: 0;
+}
+#savePanel:has(#saveActions:not([hidden])) .saveVersion,
+#saveActions [hidden],
+#saveActions[hidden] {
+  display: none !important;
+}
+#saveActions:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+#draftPrompt {
+  width: 100%;
+}
+#saveActions button:not([hidden]) {
+  display: block;
+  width: auto;
+  min-height: 36px;
+  padding: 5px 10px;
+  font-size: 14px;
+  background: #354359;
+  color: white;
+}
+#saveActions :is(#keepBoth, #restoreDraft):not([hidden]) {
+  background: var(--gold);
+  color: #161821;
+}
+
+header #savePanel[data-compact="true"]:has(#saveActions:not([hidden])) {
+  top: auto;
+  bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  padding: 0;
+}
+#savePanel[data-compact="true"] #saveState,
+#savePanel[data-compact="true"] #saveActions > :not(#toggleWarning) {
+  display: none !important;
+}
+#savePanel[data-compact="true"] #toggleWarning {
+  color: #ffb397;
 }
 
 /* Catalog and Inventory share the editor's surfaces and responsive scale. */

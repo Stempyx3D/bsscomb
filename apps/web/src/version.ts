@@ -1,7 +1,31 @@
-export const alphaVersion = "0.2.4";
+export const alphaVersion = "0.2.5";
 export const releaseLabel = "Alpha " + alphaVersion;
 export const releaseEntry = [
   alphaVersion,
+  "Autosave recovery and smoother mobile zoom",
+  "Відновлення чернеток і плавніше масштабування на телефоні",
+  [
+    [
+      0,
+      "If a local save fails, use Retry or download the current hive as a .bssc file. After a reload, choose Restore draft if your browser kept a recovery copy.",
+      "Якщо не вдалося зберегти зміни, натисніть «Повторити» або завантажте поточний вулик у файлі .bssc. Якщо браузер зберіг копію, після перезавантаження сторінки натисніть «Відновити чернетку».",
+    ],
+    [
+      1,
+      "Autosave retries temporary failures after 1, 3 and 9 seconds. If another tab saved a different version, choose Keep both to open the two hives in separate tabs.",
+      "Після тимчасової помилки редактор повторює спробу збереження через 1, 3 і 9 секунд. Якщо в іншій вкладці збережено іншу версію, натисніть «Зберегти обидві», щоб відкрити вулики в окремих вкладках.",
+    ],
+    [
+      4,
+      "Pinch to zoom more smoothly on full hives. The hive stays in place when you lift your fingers after dragging to the edge.",
+      "Масштабування двома пальцями стало плавнішим навіть у повному вулику. Якщо перетягнути вулик до краю й відпустити пальці, він залишиться на місці.",
+    ],
+  ],
+  ["20 Dec 2026", "20 груд. 2026"],
+] as const;
+
+export const release024 = [
+  "0.2.4",
   "Smoother full hives and 204 Test Realm combos",
   "Плавніша робота з повним вуликом і 204 комбінації Test Realm",
   [
