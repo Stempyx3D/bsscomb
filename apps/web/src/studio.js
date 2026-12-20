@@ -173,13 +173,21 @@ export function mount(store, png) {
       )
       .join("") +
     "</defs>";
+  let faceScale = cfg.face;
+  const faceCache = new Map();
   function face(b) {
-    return (
+    if (faceScale !== cfg.face) {
+      faceScale = cfg.face;
+      faceCache.clear();
+    }
+    if (faceCache.has(b)) return faceCache.get(b);
+    const markup =
       '<polygon points="46,0 23,39 -23,39 -46,0 -23,-39 23,-39" stroke="#293950" stroke-width="2.5" fill="' +
       colors[rarity(b)] +
       '"/>' +
-      decal(b)
-    );
+      decal(b);
+    faceCache.set(b, markup);
+    return markup;
   }
   const icons = Object.fromEntries([...abc].map((b) => [b, face(b)])),
     svgFace = (b) => '<svg viewBox="-49 -43 98 86">' + icons[b] + "</svg>";
@@ -429,6 +437,8 @@ export function mount(store, png) {
         type: g.length && m.length ? 5 : g.length ? 3 : 4,
       };
     }
+    // Skip recipes with absent species, without changing priority or path order.
+    const requiredSpecies = recipes.map((r) => Object.keys(r.req));
     function resolvePatterns(
       values,
       priority = preferred,
@@ -467,8 +477,18 @@ export function mount(store, png) {
         )
           test(r, p);
       }
-      for (const r of recipes)
-        for (const p of r.paths) if (priority?.p !== p) test(r, p);
+      const present = new Set(values);
+      for (const r of recipes) {
+        if (
+          hits[r.i].length ||
+          !requiredSpecies[r.i].every((v) => present.has(v))
+        )
+          continue;
+        for (const p of r.paths) {
+          if (priority?.p !== p) test(r, p);
+          if (hits[r.i].length) break;
+        }
+      }
       return { hits, blocked, pending };
     }
     function pending10(r) {
@@ -752,7 +772,9 @@ export function mount(store, png) {
         .map((v, i) =>
           v === "-"
             ? ""
-            : '<g transform="translate(' +
+            : '<g data-level-slot="' +
+              i +
+              '" transform="translate(' +
               point(i) +
               ')" opacity="' +
               (values === hive ? cell(i).getAttribute("opacity") : 1) +
@@ -799,15 +821,17 @@ export function mount(store, png) {
         s = cell(first).getBoundingClientRect();
       const x = s.left + s.width / 2,
         y = s.top + s.height / 2;
+      const width = canvas.clientWidth,
+        height = canvas.clientHeight;
       for (const side of [-1, 1]) {
         const el = $(side < 0 ? "lockSlot" : "bin");
-        el.style.width = el.style.height =
-          (mobile.matches
-            ? 42
-            : Math.max(uiPx(30), Math.min(uiPx(42), s.height * 0.75))) + "px";
-        const w = el.offsetWidth;
+        const size = mobile.matches
+          ? 42
+          : Math.max(uiPx(30), Math.min(uiPx(42), s.height * 0.75));
+        el.style.width = el.style.height = size + "px";
+        const w = Math.round(size);
         const a = b.left + 4,
-          z = b.left + canvas.clientWidth - w - 4;
+          z = b.left + width - w - 4;
         el.style.visibility =
           !b.width ||
           (!mobile.matches &&
@@ -825,7 +849,7 @@ export function mount(store, png) {
         el.style.left = left + "px";
         el.style.top =
           (mobile.matches
-            ? b.top + (canvas.clientHeight - w) / 2
+            ? b.top + (height - w) / 2
             : Math.max(b.top + 2, Math.min(b.bottom - w - 2, y - w / 2))) +
           "px";
       }
@@ -1212,8 +1236,33 @@ export function mount(store, png) {
       if (Object.keys(v).every((k) => v[k] === old[k])) return;
       remember();
       applyTraits(i, v);
-      if (advanced()) catalog();
-      draw(label(i) + " · " + nameOf(hive[i]) + statText(v));
+      // Only species, gifted status and mutation type affect combo membership.
+      const message = label(i) + " · " + nameOf(hive[i]) + statText(v);
+      if (old.gifted !== v.gifted || old.mutation !== v.mutation) draw(message);
+      else if (
+        first === i &&
+        !adding &&
+        !old.beequip &&
+        !advanced() &&
+        $("map6").value === "Off" &&
+        !$("highlight6").checked
+      ) {
+        // A numeric edit leaves the face, combo outlines and selection in place.
+        updateSlotLabel(i);
+        updateSlotTitle(i);
+        const level = $("levelLayer")?.querySelector(
+          '[data-level-slot="' + i + '"] .levelTag',
+        );
+        if (level) level.textContent = String(traits[i].level);
+        $("status").textContent = message;
+        $("undo").disabled = !hist.length;
+        $("redo").disabled = !later.length;
+        record();
+        analysis();
+      } else {
+        board(message);
+        if (advanced()) catalog();
+      }
     }
     function statInput(e) {
       const el = e.target,
@@ -1406,6 +1455,17 @@ export function mount(store, png) {
       equip(b.dataset.tool);
     };
     function equip(k) {
+      const idle =
+        ready &&
+        !adding &&
+        !gesture &&
+        !painting &&
+        !bee &&
+        showing() < 0 &&
+        first < 0 &&
+        !group.size &&
+        target < 0 &&
+        !pickup;
       closeBee();
       const focused =
         document.activeElement?.closest("[data-cell]")?.dataset.cell;
@@ -1415,17 +1475,21 @@ export function mount(store, png) {
       space = false;
       closeStat();
       renderStrip();
-      board();
+      if (idle) {
+        paintTools();
+        hive.forEach((v, i) => {
+          if (v !== "-") updateSlotTitle(i);
+        });
+      } else board();
       sizeBoard();
       $("belt")
         .querySelector("[aria-pressed=true]")
         ?.scrollIntoView({ block: "nearest", inline: "nearest" });
-      catalog();
       if (focused !== undefined) goCell(+focused);
     }
     function paintTools(msg) {
       for (const b of $("belt").querySelectorAll("[data-tool]"))
-        b.setAttribute("aria-pressed", b.dataset.tool === tool);
+        setAttr(b, "aria-pressed", String(b.dataset.tool === tool));
       $("canvas").classList.toggle("pan", tool === "h" || space);
       selectChips();
       $("canvas").classList.toggle("hasGroup", group.size > 0);
@@ -1436,8 +1500,10 @@ export function mount(store, png) {
           : mobile.matches && tool === "q"
             ? tr10("Drag to paint. Tap the bee to change species.")
             : tools.find((t) => t[0] === tool)[3];
-      boxEl.dataset.mode = tool;
-      $("modeName").textContent = tools.find((t) => t[0] === tool)[1];
+      if (boxEl.dataset.mode !== tool) boxEl.dataset.mode = tool;
+      const title = tools.find((t) => t[0] === tool)[1];
+      if ($("modeName").textContent !== title)
+        $("modeName").textContent = title;
     }
     function view(on) {
       $("viewOptions").hidden = !on;
@@ -1580,15 +1646,12 @@ export function mount(store, png) {
       view(false);
       alignPicker();
     });
+    // Build both indexes in recipe order so changing Planning mode is immediate.
+    const slots = () => Array.from({ length: 50 }, () => []);
+    let activeSlots = slots(),
+      plannedSlots = slots();
     function matchesAt(i) {
-      return recipes.flatMap((r) =>
-        (cfg.mode === "Planning" && !r.hits.length && r.need
-          ? [r.need.p]
-          : r.hits
-        )
-          .filter((p) => p.includes(i))
-          .map((p) => ({ r, p })),
-      );
+      return (cfg.mode === "Planning" ? plannedSlots : activeSlots)[i];
     }
     let ignoreGroupClick = false,
       busy11 = new Set();
@@ -1825,6 +1888,10 @@ export function mount(store, png) {
     }
     function endPan(e) {
       if (!pan || (e.pointerId != null && e.pointerId !== pan.id)) return;
+      if (pan.frame != null) {
+        window.cancelAnimationFrame(pan.frame);
+        if (e.type === "pointerup") panTo(pan.nextX, pan.nextY);
+      }
       const { moved, tapSlot } = pan;
       pan = null;
       boxEl.classList.remove("panning");
@@ -1915,7 +1982,13 @@ export function mount(store, png) {
           pan.moved = true;
           const x = pan.l + ((pan.x - e.clientX) * cfg.pan) / 100,
             y = pan.t + ((pan.y - e.clientY) * cfg.pan) / 100;
-          panTo(x, y);
+          const drag = pan;
+          drag.nextX = x;
+          drag.nextY = y;
+          drag.frame ??= requestAnimationFrame(() => {
+            drag.frame = null;
+            if (pan === drag) panTo(drag.nextX, drag.nextY);
+          });
         }
       },
       true,
@@ -2053,6 +2126,7 @@ export function mount(store, png) {
       $("holdRing").hidden = true;
     }
     function clearGesture() {
+      if (gesture?.frame != null) window.cancelAnimationFrame(gesture.frame);
       stopHold();
       if (gesture?.gear) dragFace.hidden = true;
       gesture = null;
@@ -2061,7 +2135,7 @@ export function mount(store, png) {
       clearFeedback();
     }
     function activeAt(i) {
-      return recipes.find((r) => r.hits.some((path) => path.includes(i)));
+      return activeSlots[i]?.[0]?.r;
     }
     function startGesture(e, i, mode) {
       clearGesture();
@@ -2296,7 +2370,8 @@ export function mount(store, png) {
     function endGesture(e) {
       const d = gesture;
       if (!d || d.id !== e.pointerId) return;
-      if (e.type === "pointerup" && d.started) gestureMove(e);
+      if (e.type === "pointerup" && (d.started || d.frame != null))
+        gestureMove(e);
       clearGesture();
       ignoreGroupClick = true;
       if (e.type !== "pointerup") {
@@ -2349,10 +2424,31 @@ export function mount(store, png) {
       }
     });
 
-    boxEl.addEventListener("pointermove", gestureMove);
+    boxEl.addEventListener("pointermove", (e) => {
+      const d = gesture;
+      if (!d || d.id !== e.pointerId || d.remove) return;
+      if (!d.started && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6)
+        return;
+      stopHold();
+      d.latest = e;
+      d.frame ??= requestAnimationFrame(() => {
+        d.frame = null;
+        if (gesture === d) gestureMove(d.latest);
+      });
+    });
     for (const ev of ["pointerup", "pointercancel", "lostpointercapture"])
       boxEl.addEventListener(ev, endGesture);
+    let wheelFrame = null,
+      wheelZoom,
+      wheelX,
+      wheelY;
+    // Wheel bursts share one layout pass. Direct zoom commands take precedence.
+    function cancelWheel() {
+      if (wheelFrame != null) window.cancelAnimationFrame(wheelFrame);
+      wheelFrame = null;
+    }
     function changeZoom(n, x, y) {
+      cancelWheel();
       const r = svg.getBoundingClientRect(),
         b = boxEl.getBoundingClientRect();
       if (!r.width) return;
@@ -2374,23 +2470,26 @@ export function mount(store, png) {
         if (pan || e.ctrlKey || e.metaKey || !e.deltaY || e.shiftKey || gesture)
           return;
         e.preventDefault();
-        changeZoom(
-          zoom *
-            Math.exp(
-              (-cfg.wheel / 100) *
-                Math.sign(e.deltaY) *
-                Math.min(
-                  0.2,
-                  Math.abs(e.deltaY) * (e.deltaMode ? 0.05 : 0.002),
-                ),
-            ),
-          e.clientX,
-          e.clientY,
+        const factor = Math.exp(
+          (-cfg.wheel / 100) *
+            Math.sign(e.deltaY) *
+            Math.min(0.2, Math.abs(e.deltaY) * (e.deltaMode ? 0.05 : 0.002)),
         );
+        wheelZoom = Math.min(
+          3,
+          Math.max(1, (wheelFrame == null ? zoom : wheelZoom) * factor),
+        );
+        wheelX = e.clientX;
+        wheelY = e.clientY;
+        wheelFrame ??= requestAnimationFrame(() => {
+          wheelFrame = null;
+          changeZoom(wheelZoom, wheelX, wheelY);
+        });
       },
       { passive: false },
     );
     $("fit").onclick = () => {
+      cancelWheel();
       placeView(0, 0);
       zoom = 1;
       sizeBoard();
@@ -2576,7 +2675,8 @@ export function mount(store, png) {
       positionActions();
     }
     new ResizeObserver(sizeBoard).observe($("canvas"));
-    const cell = (i) => $("board").querySelector(`[data-cell="${i}"]`);
+    const cellsByIndex = [];
+    const cell = (i) => cellsByIndex[i];
     function goCell(i = current) {
       cell(current)?.setAttribute("tabindex", "-1");
       current = i;
@@ -2796,30 +2896,32 @@ export function mount(store, png) {
           top += `<g transform="translate(${x} ${y - 23})"><rect x="-26" y="-11" width="52" height="22" rx="6" fill="${lock ? "#812c45" : "#0a1426"}"/>${lock}<text x="${lock ? 8 : 0}" y="6" font-size="16" font-weight="700" text-anchor="middle" fill="white">${label(i)}</text></g>`;
         }
       }
-      $("board").insertAdjacentHTML(
-        "beforeend",
-        '<g pointer-events="none" aria-hidden="true">' + top + "</g>",
-      );
+      const layer = $("selectionLayer");
+      if (layer) layer.innerHTML = top;
+      else
+        svg.insertAdjacentHTML(
+          "beforeend",
+          '<g id="selectionLayer" pointer-events="none" aria-hidden="true">' +
+            top +
+            "</g>",
+        );
       positionActions();
     }
-    function focusRows() {
-      for (const id of ["list", "catalog"]) {
-        const root = $(id),
-          items = root.querySelectorAll("button");
-        if (!items.length) continue;
-        let active = root.contains(document.activeElement)
-          ? document.activeElement
-          : items[0];
-        items.forEach((b) => (b.tabIndex = b === active ? 0 : -1));
+    function focusRows(root) {
+      const active = root.contains(document.activeElement)
+        ? document.activeElement
+        : root.querySelector("button");
+      for (const button of root.querySelectorAll("button")) {
+        const index = button === active ? 0 : -1;
+        if (button.tabIndex !== index) button.tabIndex = index;
       }
     }
     for (const id of ["list", "catalog"]) {
-      let root = $(id);
-      new MutationObserver(focusRows).observe(root, {
+      const root = $(id);
+      new MutationObserver(() => focusRows(root)).observe(root, {
         childList: true,
-        subtree: true,
       });
-      root.onfocusin = focusRows;
+      root.onfocusin = () => focusRows(root);
       root.onkeydown = (e) => {
         if (
           ![
@@ -2848,7 +2950,7 @@ export function mount(store, png) {
       for (const b of document.querySelectorAll("[data-favorites]")) {
         const on = $(b.dataset.favorites).value === "Favorites";
         b.setAttribute("aria-pressed", on);
-        b.innerHTML = favoriteIcon;
+        if (!b.firstElementChild) b.innerHTML = favoriteIcon;
       }
     }
     for (const b of document.querySelectorAll("[data-favorites]")) {
@@ -2897,6 +2999,8 @@ export function mount(store, png) {
         const gear = button.dataset.category === "equipPane";
         const list = combos ? $("list") : gear ? $("equipList") : $("catalog");
         if (gear) gearCatalog.render();
+        else if (combos && combosDirty) library();
+        else if (!combos && beesDirty) catalog();
         $("grid").setAttribute("aria-controls", list.id);
         bindView($("grid"), list);
       };
@@ -2962,7 +3066,7 @@ export function mount(store, png) {
     }
 
     function pressed(id, b) {
-      $(id).setAttribute("aria-pressed", b);
+      setAttr($(id), "aria-pressed", String(b));
     }
     function panel(p) {
       if (mobile.matches) wide = false;
@@ -2985,6 +3089,8 @@ export function mount(store, png) {
       counts = frequencies(hive);
       let n = 0;
       const resolved = resolvePatterns(hive);
+      activeSlots = slots();
+      plannedSlots = slots();
       kept = recipes.flatMap((r) =>
         resolved.hits[r.i].map((p) => [r.i, r.paths.indexOf(p)]),
       );
@@ -3015,6 +3121,13 @@ export function mount(store, png) {
               ? "#8aecd0"
               : "#ffab95";
         if (r.hits.length) n++;
+        for (const p of r.hits.length ? r.hits : r.need ? [r.need.p] : []) {
+          const hit = { r, p };
+          for (const j of p) {
+            plannedSlots[j].push(hit);
+            if (r.hits.length) activeSlots[j].push(hit);
+          }
+        }
       }
     }
     function star(k, title, on) {
@@ -3023,7 +3136,12 @@ export function mount(store, png) {
     function empty(name, msg) {
       return `<div class="empty">No ${name} found.<p>${msg}</p><button data-empty>Clear filters</button></div>`;
     }
+    let beesDirty = false,
+      combosDirty = false;
+    let lastCatalog;
     function catalog() {
+      beesDirty = $("beePane").hidden;
+      if (beesDirty) return;
       $("bt").value = bt;
       filters();
       const q = query($("query").value),
@@ -3058,7 +3176,7 @@ export function mount(store, png) {
       );
       $("bc").textContent = list.length + " of 46 species";
       let group = "";
-      $("catalog").innerHTML =
+      const markup =
         list
           .map(({ code: v, name, rarity, color }) => {
             const title =
@@ -3091,12 +3209,19 @@ export function mount(store, png) {
               ? "Choose a bee to add it here."
               : "Try a different name, rarity or color.",
         );
+      if (markup !== lastCatalog) {
+        $("catalog").innerHTML = markup;
+        lastCatalog = markup;
+      }
     }
     function showing() {
       return candidate?.recipe.i ?? lit;
     }
+    let lastHighlight;
     function syncHighlight() {
       const id = showing();
+      if (id === lastHighlight) return;
+      lastHighlight = id;
       document.querySelectorAll("[data-view],[data-shape]").forEach((b) => {
         const isShape = b.hasAttribute("data-shape"),
           active = Number(b.dataset.shape ?? b.dataset.view) === id;
@@ -3174,7 +3299,49 @@ export function mount(store, png) {
               : "Rearrange";
       return `<article class="card recipe" data-combo="${r.i}" style="--tone:${r.tint}"><div class="comboHead"><button class="comboOpen" data-recipe="${r.i}" aria-label="${esc(r.title)}" aria-haspopup="dialog">${r.icon}<span><b>${esc(r.title)}</b><small>${esc(r.cells.map(([v]) => nameOf(v)).join(" · "))}</small><small>${t10(r.effect)}</small></span></button><button class="add8" data-op="add8:${r.i}" title="Place on hive" aria-label="Place ${esc(r.title)} on hive">${icon("M12 2l9 5v10l-9 5-9-5V7zM8 12h8m-4-4 4 4-4 4")}</button><div class="pair8">${star(r.i, r.title, saved.has(r.i))}<button class="lens" data-${matched ? "view" : "shape"}="${r.i}" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button></div></div><p>${esc(r.effect)}</p><div class="summary"><span class="info">${info}</span><span class="badge" style="color:${matched ? "#87ebc9" : r.need ? ["", "", "", "#ffda62", "#cf9afa", "#ff995a"][r.state] : !missing ? "#90ceff" : missing === 1 ? "#ffd475" : missing === 2 ? "#ffb074" : "#ff988a"}">${status}</span></div>${reqCard10(r)}</article>`;
     }
+    // Reuse unchanged cards by recipe ID, even when matches change sort order.
+    const cardMarkup = new WeakMap();
+    function renderCombos(list, folded) {
+      const root = $("list");
+      let heading = root.querySelector(".comboGroup");
+      if (!heading) {
+        root.innerHTML =
+          '<button class="group fold comboGroup" data-group="-1"></button>';
+        heading = root.firstElementChild;
+      }
+      heading.textContent = tr10("Combos");
+      heading.dataset.count = list.length;
+      heading.setAttribute("aria-expanded", String(!folded));
+      const old = new Map(
+        [...root.querySelectorAll(".recipe")].map((el) => [
+          Number(el.dataset.combo),
+          el,
+        ]),
+      );
+      let cursor = heading.nextElementSibling;
+      if (!folded)
+        for (const r of list) {
+          const html = comboCard(r);
+          let el = old.get(r.i);
+          if (!el || cardMarkup.get(el) !== html) {
+            const template = document.createElement("template");
+            template.innerHTML = html;
+            el = template.content.firstElementChild;
+            cardMarkup.set(el, html);
+          }
+          if (el !== cursor) root.insertBefore(el, cursor);
+          else cursor = cursor.nextElementSibling;
+        }
+      while (cursor) {
+        const next = cursor.nextElementSibling;
+        cursor.remove();
+        cursor = next;
+      }
+      root.querySelectorAll(".noFit").forEach((el) => el.remove());
+    }
     function library() {
+      combosDirty = $("comboPane").hidden;
+      if (combosDirty && showing() < 0 && opened < 0) return;
       $("ct").options[1].textContent = tr10(
         cfg.mode === "Planning" ? "Placed" : "Active",
       );
@@ -3210,12 +3377,10 @@ export function mount(store, png) {
       if (candidate && !list.includes(candidate.recipe)) untrace();
       if (lit >= 0 && !list.includes(recipes[lit])) untrace();
       if (opened >= 0 && !list.includes(recipes[opened])) opened = -1;
+      if (combosDirty) return;
       $("cc").textContent = list.length + " of " + recipes.length + " patterns";
       if (list.length) {
-        const folded = collapsedGroups.has(-1);
-        $("list").innerHTML =
-          `<button class="group fold comboGroup" data-group="-1" data-count="${list.length}" aria-expanded="${!folded}">${tr10("Combos")}</button>` +
-          (folded ? "" : list.map(comboCard).join(""));
+        renderCombos(list, collapsedGroups.has(-1));
       } else {
         $("list").innerHTML = empty(
           "combos",
@@ -3224,7 +3389,53 @@ export function mount(store, png) {
             : "Try fewer filters or another bee.",
         );
       }
+      lastHighlight = undefined;
       syncHighlight();
+    }
+    const cellArt = [];
+    const emptyArt =
+      '<polygon points="46,0 23,39 -23,39 -46,0 -23,-39 23,-39" fill="#354462"/><text fill="white" font-size="24" text-anchor="middle" y="7">+</text>';
+    let hadMap = false;
+    function setAttr(el, name, value) {
+      if (el.getAttribute(name) !== value) el.setAttribute(name, value);
+    }
+    function setTitle(el, text) {
+      if (el.firstElementChild.textContent !== text)
+        el.firstElementChild.textContent = text;
+    }
+    function updateSlotLabel(i) {
+      const el = cell(i),
+        v = hive[i],
+        t = traits[i];
+      const desc =
+        tr10(nameOf(v)) +
+        (v === "-"
+          ? ""
+          : tr10(statText(t)) + (t.beequip ? " · " + t.beequip.name : ""));
+      setAttr(
+        el,
+        "aria-label",
+        label(i) + " " + desc + (locked.has(i) ? " " + tr10("locked") : ""),
+      );
+      return desc;
+    }
+    function updateSlotTitle(i) {
+      const el = cell(i),
+        v = hive[i],
+        t = traits[i];
+      setTitle(
+        el,
+        label(i) +
+          " · " +
+          nameOf(v) +
+          tr10(statText(t)) +
+          " · " +
+          matchesAt(i)
+            .map((x) => x.r.title)
+            .join(", ") +
+          " · " +
+          tr10(tools.find((x) => x[0] === tool)[3]),
+      );
     }
     function board(msg = "") {
       clearFeedback();
@@ -3235,13 +3446,46 @@ export function mount(store, png) {
         : lit < 0
           ? []
           : recipes[lit].hits.flat();
-      $("board").innerHTML =
-        preview
-          .map(
-            (v, i) =>
-              `<g role="button" tabindex="${i === current ? 0 : -1}" data-cell="${i}" aria-label="${label(i)} ${esc(tr10(nameOf(v)))}${v === "-" ? "" : esc(tr10(statText(traits[i])) + (traits[i].beequip ? " · " + traits[i].beequip.name : ""))}${locked.has(i) ? " " + esc(tr10("locked")) : ""}" class="${i === first ? "chosen" : ""}" transform="translate(${point(i)})" opacity="${selected.length ? (selected.includes(i) ? 1 : 0.3) : prefs.dim && !matchesAt(i).length ? 0.42 : 1}"><title>${label(i)} · ${esc(tr10(nameOf(v)))}${v === "-" ? "" : esc(tr10(statText(traits[i])) + (traits[i].beequip ? " · " + traits[i].beequip.name : ""))}</title>${v === "-" ? '<polygon points="46,0 23,39 -23,39 -46,0 -23,-39 23,-39" fill="#354462"/><text fill="white" font-size="24" text-anchor="middle" y="7">+</text>' : face(v)}</g>`,
-          )
-          .join("") +
+      // Cells stay mounted. Transient outlines, previews and badges follow them.
+      while (svg.childElementCount > cellsByIndex.length)
+        svg.lastElementChild.remove();
+      for (let i = 0; i < preview.length; i++) {
+        const v = preview[i],
+          t = traits[i];
+        let el = cell(i);
+        if (!el) {
+          el = document.createElementNS(svg.namespaceURI, "g");
+          el.dataset.cell = i;
+          el.setAttribute("role", "button");
+          el.setAttribute("transform", "translate(" + point(i) + ")");
+          svg.append(el);
+          cellsByIndex.push(el);
+        }
+        const desc = updateSlotLabel(i);
+        setAttr(el, "tabindex", i === current ? "0" : "-1");
+        setAttr(el, "class", i === first ? "chosen" : "");
+        setAttr(
+          el,
+          "opacity",
+          selected.length
+            ? selected.includes(i)
+              ? "1"
+              : "0.3"
+            : prefs.dim && !matchesAt(i).length
+              ? "0.42"
+              : "1",
+        );
+        if (el.style.opacity) el.style.opacity = "";
+        const art = v === "-" ? emptyArt : face(v) + statArt(t);
+        if (cellArt[i] !== art) {
+          el.innerHTML = "<title></title>" + art;
+          cellArt[i] = art;
+        } else if (hadMap) el.querySelector(".mapMark")?.remove();
+        if (v === "-" || !ready || adding)
+          setTitle(el, label(i) + " · " + desc);
+      }
+      hadMap = $("map6").value !== "Off";
+      const outlines =
         recipes
           .filter(
             (r) =>
@@ -3251,16 +3495,16 @@ export function mount(store, png) {
           )
           .filter((r) => lit >= 0 || !prefs.favOnly || saved.has(r.i))
           .flatMap((r) => r.hits.map((p) => outline(r, p)))
-          .join("") +
-        recipes.map(pending10).join("");
+          .join("") + recipes.map(pending10).join("");
       let badges = "";
       hive.forEach((v, i) => {
         if (v === "-") return;
-        cell(i).insertAdjacentHTML("beforeend", statArt(traits[i]));
+
         if (traits[i].beequip)
           badges += `<g transform="translate(${point(i)})" opacity="${cell(i).getAttribute("opacity")}">${equipment.badge(traits[i].beequip, i)}</g>`;
       });
-      $("board").insertAdjacentHTML("beforeend", badges);
+      if (outlines || badges)
+        svg.insertAdjacentHTML("beforeend", outlines + badges);
       $("undo").disabled = !hist.length;
       $("cancel").hidden = first < 0 && !bee && lit < 0;
       pressed("outlines", overlays);
@@ -3427,7 +3671,13 @@ export function mount(store, png) {
         $("findBee").focus({ preventScroll: true });
       } else {
         first = i;
-        board();
+        // A plain selection changes no hive data, combo matches or saved history.
+        for (const el of cellsByIndex) {
+          setAttr(el, "class", el === cell(i) ? "chosen" : "");
+          setAttr(el, "tabindex", el === cell(i) ? "0" : "-1");
+        }
+        $("cancel").hidden = false;
+        decorate();
         if (details) showBee(hive[i], cell(i), i);
       }
     }
@@ -4316,6 +4566,7 @@ export function mount(store, png) {
         toggle(saved, +star);
         if (prefs.favOnly) board();
         if (ct !== "Favorites") {
+          cardMarkup.delete(card);
           c.setAttribute("aria-pressed", saved.has(+star));
           return;
         }
@@ -4507,6 +4758,12 @@ export function mount(store, png) {
         preferred,
       };
     }
+    // Undo frames are immutable. Reuse their packed representation across saves.
+    const packedHistory = new WeakMap();
+    function packHistory(frame) {
+      if (!packedHistory.has(frame)) packedHistory.set(frame, pack(frame));
+      return packedHistory.get(frame);
+    }
     function storeAll() {
       if (!ready) return;
       $("saveState").dataset.autosave = cfg.autosave ? "on" : "off";
@@ -4516,8 +4773,8 @@ export function mount(store, png) {
         return;
       }
       if (doc() && lastState) {
-        doc().history = hist.slice(-30).map(pack);
-        doc().redo = later.slice(-30).map(pack);
+        doc().history = hist.slice(-30).map(packHistory);
+        doc().redo = later.slice(-30).map(packHistory);
       }
       ws.favs = [...fav];
       ws.gearFavorites = [...gearCatalog.favorites];
@@ -4601,8 +4858,8 @@ export function mount(store, png) {
     function activate(id) {
       if (ready && lastState && doc()) stash8();
       if (ready && lastState && doc()) {
-        doc().history = hist.slice(-30).map(pack);
-        doc().redo = later.slice(-30).map(pack);
+        doc().history = hist.slice(-30).map(packHistory);
+        doc().redo = later.slice(-30).map(packHistory);
       }
       ws.active = id;
       const d = doc();
@@ -5021,19 +5278,9 @@ export function mount(store, png) {
           el = cell(i),
           used = matchesAt(i).length;
         if (!el) return;
-        if (v !== "-")
-          el.querySelector("title").textContent =
-            label(i) +
-            " · " +
-            nameOf(v) +
-            tr10(statText(t)) +
-            " · " +
-            matchesAt(i)
-              .map((x) => x.r.title)
-              .join(", ") +
-            " · " +
-            tr10(tools.find((x) => x[0] === tool)[3]);
+        if (v !== "-") updateSlotTitle(i);
         const pass =
+          highlight &&
           matchSlot(i) &&
           (!$("rar").value || rarity(v) === $("rar").value) &&
           (!$("col").value || tone(v) === $("col").value) &&
@@ -5078,7 +5325,7 @@ export function mount(store, png) {
         keys.set(s, color);
         el.insertAdjacentHTML(
           "beforeend",
-          '<path pointer-events="none" d="M-17 -30H17" stroke="' +
+          '<path class="mapMark" pointer-events="none" d="M-17 -30H17" stroke="' +
             color +
             '" stroke-width="9" style="filter:drop-shadow(0 1px 2px black)" stroke-linecap="round"/>',
         );
@@ -9226,8 +9473,14 @@ Settings could not be saved|Не вдалося зберегти налашту�
       const uk = cfg.lang !== "English",
         L = (en, ua) => (uk ? ua : en);
       const names = uk
-        ? ["Додано", "Покращено", "Виправлено", "Видалено"]
-        : ["Added", "Improved", "Fixed", "Removed"];
+        ? [
+            "Додано",
+            "Покращено",
+            "Виправлено",
+            "Видалено",
+            "Оновлення продуктивності",
+          ]
+        : ["Added", "Improved", "Fixed", "Removed", "Performance update"];
       const history = mode === "all",
         welcome = mode === "welcome";
       const num = releases17.findIndex((r) => r[0] === last17);
@@ -9330,6 +9583,8 @@ Settings could not be saved|Не вдалося зберегти налашту�
                 (
                   "Alpha " +
                   r.slice(0, 3).join(" ") +
+                  " " +
+                  entries.map(([k]) => names[k]).join(" ") +
                   " " +
                   entries.flat().join(" ")
                 )

@@ -20,6 +20,16 @@ export const releaseEntry = [
       "Flower Power now needs a Gifted Baby Bee in the center. Older hives keep their Shy Bee. Stored copies of the old combo return to Inventory as five bees.",
       "Тепер у центрі Flower Power потрібна обдарована Baby Bee. У старих вуликах залишається Shy Bee. Збережена стара комбінація стає п’ятьма окремими бджолами в інвентарі.",
     ],
+    [
+      4,
+      "Dragging, panning and zooming now update once per frame on phones and computers.",
+      "Перетягування, переміщення полотна й масштабування тепер оновлюються раз за кадр на телефонах і комп’ютерах.",
+    ],
+    [
+      4,
+      "Editing a bee reuses unchanged hive slots and combo cards. Hidden Catalog tabs wait until you open them to load their lists.",
+      "Під час редагування бджоли незмінені комірки та картки комбінацій не перемальовуються. Списки на прихованих вкладках каталогу завантажуються під час відкриття.",
+    ],
   ],
   ["18 Dec 2026", "18 груд. 2026"],
 ] as const;
