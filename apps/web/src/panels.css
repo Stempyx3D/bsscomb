@@ -900,3 +900,57 @@ body .boardHead #selection {
     left: 0;
   }
 }
+
+.virtualSpace {
+  grid-column: 1 / -1;
+  flex: none;
+  pointer-events: none;
+}
+#stored {
+  overflow-anchor: none;
+}
+
+/* Small fixed catalogs keep every keyboard target in the document. */
+:is(#catalog, #equipList).grid .card,
+#studio .entry6 {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 70px;
+}
+:is(#catalog, #equipList).grid .card {
+  contain-intrinsic-block-size: none;
+}
+
+body.backgroundTab *,
+body.backgroundTab *::before,
+body.backgroundTab *::after {
+  animation-play-state: paused !important;
+}
+body.shortMotion :is(.card, button, dialog, .catalogPane, #links, #bees) {
+  transition-duration: 50ms !important;
+  animation-duration: 50ms !important;
+}
+body.noShadows :is(.card, button, dialog, #belt, #beeDetail, #links, #bees) {
+  box-shadow: none !important;
+}
+body.noShadows dialog::backdrop {
+  backdrop-filter: none !important;
+}
+body.noGlow #board .traits polygon.giftStroke {
+  filter: none;
+}
+body.noComboMotion :is(.recipe, .recipe *, #board .pending10, #board .bounce) {
+  animation: none !important;
+  transition: none !important;
+}
+#performanceReadout {
+  position: fixed;
+  bottom: env(safe-area-inset-bottom, 0);
+  right: 0;
+  padding: 4px 8px;
+  border-radius: 7px 0 0 0;
+  pointer-events: none;
+  z-index: 120;
+  background: var(--panel);
+  color: var(--text);
+  font: 12px monospace;
+}

@@ -1,3 +1,10 @@
+import {
+  frameWriter,
+  inflate,
+  prefix,
+  type LocalSave,
+  type PackedSave,
+} from "./localFrames";
 import { patterns, defaults, type Frame, type Doc } from "./editor";
 import { decode, verify, type Workspace } from "./workspace";
 import { readJson } from "../../../packages/shared/src";
@@ -141,8 +148,12 @@ export function migrate(w: Workspace) {
   };
   return { ws, cfg };
 }
-type Stored = { revision: number; raw: string };
+type Stored = LocalSave & { revision: number };
 export async function storage() {
+  let pack = frameWriter();
+  let pending: PackedSave | undefined,
+    previousKeys: string[] = [],
+    damagedKeys: string[] = [];
   const cache = new Map<string, string>();
   let previous: Stored | undefined,
     recovering = false;
@@ -167,14 +178,38 @@ export async function storage() {
         r.onsuccess = () => resolve(r.result);
         r.onerror = () => reject(r.error);
       });
-    const saved = await read<Stored>(studioKey);
+    const [saved, backup, damaged] = await Promise.all([
+      read<Stored>(studioKey),
+      read<Stored>("studio13.previous"),
+      read<Stored>("studio13.damaged"),
+    ]);
     if (saved !== undefined) {
-      previous = await read<Stored>("studio13.previous");
+      previousKeys = Array.isArray(backup?.parts) ? backup.parts : [];
+      damagedKeys = Array.isArray(damaged?.parts) ? damaged.parts : [];
+      const parts = new Map<string, string>();
+      const keys = new Set([
+        ...(Array.isArray(saved.parts) ? saved.parts : []),
+        ...previousKeys,
+      ]);
+      await Promise.all(
+        [...keys]
+          .filter((key) => typeof key === "string" && key.startsWith(prefix))
+          .map(async (key) => {
+            const value = await read<string>(key);
+            if (typeof value === "string") parts.set(key, value);
+          }),
+      );
+      if (Array.isArray(saved.parts))
+        pack = frameWriter({ ...saved, records: parts });
+      if (backup) previous = { ...backup, raw: inflate(backup, parts) };
       if (!Number.isSafeInteger(saved.revision) || saved.revision < 0)
         throw Error("Invalid workspace");
       revision = saved.revision;
       // Invalid payloads must still reach the editor's recovery path.
-      cache.set(workspaceKey, typeof saved.raw === "string" ? saved.raw : "");
+      cache.set(
+        workspaceKey,
+        typeof saved.raw === "string" ? inflate(saved, parts) : "",
+      );
     } else {
       // Leave the original IDB record untouched as a migration checkpoint.
       const old = await read<{ data: Workspace }>("active");
@@ -209,7 +244,12 @@ export async function storage() {
   };
   function flush() {
     if (writing || failed || !db || !dirty) return;
-    const raw = cache.get(workspaceKey)!;
+    const next = pending;
+    if (!next) return;
+    const { raw, parts, records } = next;
+    const recover = recovering;
+    let advanced = false,
+      rotated = previousKeys;
     dirty = false;
     writing = true;
     function error() {
@@ -228,15 +268,42 @@ export async function storage() {
           tx.abort();
           return;
         }
-        if (read.result) {
-          if (recovering) table.put(read.result, "studio13.damaged");
-          else if (read.result.raw !== raw)
-            table.put(read.result, "studio13.previous");
+        const old: Stored | undefined = read.result;
+        const oldKeys = Array.isArray(old?.parts) ? old.parts : [];
+        if (
+          old &&
+          !recover &&
+          old.raw === raw &&
+          JSON.stringify(parts) === JSON.stringify(oldKeys)
+        )
+          return;
+        if (old) {
+          if (recover) {
+            table.put(old, "studio13.damaged");
+            damagedKeys = oldKeys;
+          } else {
+            if (!old.parts) table.put(old, "studio13.before-parts");
+            table.put(old, "studio13.previous");
+            rotated = oldKeys;
+          }
         }
-        table.put({ revision: revision + 1, raw }, studioKey);
+        const keep = new Set([...records.keys(), ...rotated, ...damagedKeys]);
+        for (const key of previousKeys)
+          if (
+            typeof key === "string" &&
+            key.startsWith(prefix) &&
+            !keep.has(key)
+          )
+            table.delete(key);
+        const persisted = new Set(oldKeys);
+        for (const [key, value] of records)
+          if (!persisted.has(key)) table.put(value, key);
+        table.put({ revision: revision + 1, raw, parts }, studioKey);
+        advanced = true;
       };
       tx.oncomplete = () => {
-        revision++;
+        if (advanced) revision++;
+        previousKeys = rotated;
         recovering = false;
         writing = false;
         if (dirty) flush();
@@ -284,18 +351,21 @@ export async function storage() {
       return localStorage.getItem(k);
     },
     setItem(k: string, v: string) {
-      if (k !== workspaceKey) {
-        localStorage.setItem(k, v);
-        cache.set(k, v);
-        return;
-      }
+      if (k === workspaceKey) throw Error("Use saveWorkspace");
+      localStorage.setItem(k, v);
+      cache.set(k, v);
+    },
+    saveWorkspace(ws: Parameters<typeof pack>[0]) {
       if (failed) throw Error("Storage unavailable");
-      if (cache.get(k) !== v) {
+      const next = pack(ws);
+      if (
+        pending?.raw !== next.raw ||
+        JSON.stringify(pending?.parts) !== JSON.stringify(next.parts)
+      ) {
+        pending = next;
         dirty = true;
-        cache.set(k, v);
       }
-      flush();
-      if (failed) throw Error("Storage unavailable");
+      if (dirty && !writing) queueMicrotask(flush);
     },
     get saving() {
       return writing || dirty;

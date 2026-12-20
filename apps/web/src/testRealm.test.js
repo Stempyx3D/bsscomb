@@ -81,3 +81,34 @@ test("legacy Flower Power keeps all bees and discards only obsolete membership",
     "Invalid combo members",
   );
 });
+
+import { pathIndex } from "./pathIndex";
+test("Indexed matches agree with exhaustive paths through species and trait changes", () => {
+  const rs = patterns.map((r, i) => ({
+    ...r,
+    i,
+    cells: r.codes.map((c) => [c]),
+  }));
+  const values = Array(50).fill("-"),
+    traits = values.map(() => ({ gifted: false, mutation: "" }));
+  const requirements = (_, p, data) =>
+    p.map((i) => [data[i].gifted, data[i].mutation]);
+  const index = pathIndex(rs, requirements);
+  for (let i = 0; i < 40; i++) {
+    const r = rs[(i * 17) % rs.length],
+      path = r.paths[i % r.paths.length];
+    path.forEach((j, k) => (values[j] = r.codes[k]));
+    index(values, traits);
+    traits[path[0]].gifted = !traits[path[0]].gifted;
+    traits[path.at(-1)].mutation = "Attack %";
+    if (i % 3 === 0) values[i] = "-";
+    const expected = rs.map((r) =>
+      r.paths.flatMap((p, order) =>
+        p.every((j, k) => values[j] === r.codes[k])
+          ? [{ order, p, req: requirements(r, p, traits) }]
+          : [],
+      ),
+    );
+    expect(index(values, traits)).toEqual(expected);
+  }
+});

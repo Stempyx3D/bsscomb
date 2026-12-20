@@ -47,7 +47,8 @@ export function beequipCatalog({
     category = $("gearCategory"),
     color = $("gearColor");
   const favorites = new Set();
-  let folded = false;
+  let folded = false,
+    previous = "";
   function render() {
     hint.hidden = true;
     const q = search.value.trim().toLowerCase();
@@ -65,19 +66,27 @@ export function beequipCatalog({
     $("gearCount").textContent =
       `${matches.length} of ${templates.length} Beequips`;
     if (!matches.length) {
+      previous = "";
       list.innerHTML = '<p class="empty">No matching Beequips</p>';
       return;
     }
-    list.innerHTML = `<button class="group fold" data-gear-fold data-count="${matches.length}" aria-expanded="${!folded}">Beequips</button>`;
-    if (folded) return;
-    list.innerHTML += matches
-      .map((t) => {
-        const on = favorites.has(t.id);
-        return `<div class="card species">
+    const heading = `<button class="group fold" data-gear-fold data-count="${matches.length}" aria-expanded="${!folded}">Beequips</button>`;
+    const html =
+      heading +
+      (folded
+        ? ""
+        : matches
+            .map((t) => {
+              const on = favorites.has(t.id);
+              return `<div class="card species">
      <button class="arm" data-template="${t.id}" aria-label="${esc(t.name)}" aria-haspopup="dialog">${art(t)}<div>${esc(t.name)}<span>Lv ${t.minLevel}+ · ${t.color} color · Limit ${t.hiveLimit}</span><span>${esc(names(t, "hive"))}</span></div></button>
      <button class="star" data-gear-star="${t.id}" aria-pressed="${on}" aria-label="Favorite ${esc(t.name)}">${favoriteIcon}</button></div>`;
-      })
-      .join("");
+            })
+            .join(""));
+    if (html !== previous) {
+      previous = html;
+      list.innerHTML = html;
+    }
   }
   function refresh() {
     folded = false;
