@@ -389,7 +389,12 @@ test("selection and level changes keep slots mounted and defer hidden combo card
   expect(await original!.evaluate((el) => el.isConnected)).toBe(true);
   await expect(combos).toHaveCount(0);
   await p.click("[data-category=comboPane]");
-  await expect(combos).toHaveCount(200);
+  await expect(combos.first()).toBeVisible();
+  expect(await combos.count()).toBeLessThan(60);
+  await expect(p.locator("#list .comboGroup")).toHaveAttribute(
+    "data-count",
+    "200",
+  );
   const last = await combos.last().elementHandle();
   await p.click("#undo");
   await expect(p.locator(cell(45))).toHaveAccessibleName(/Level 17/);
@@ -397,7 +402,12 @@ test("selection and level changes keep slots mounted and defer hidden combo card
   await p.click("[data-category=beePane]");
   await p.click("#redo");
   await p.click("[data-category=comboPane]");
-  await expect(combos).toHaveCount(200);
+  await expect(combos.first()).toBeVisible();
+  expect(await combos.count()).toBeLessThan(60);
+  await expect(p.locator("#list .comboGroup")).toHaveAttribute(
+    "data-count",
+    "200",
+  );
   await expect(p.locator(cell(45))).toHaveAccessibleName(/Level 22/);
 });
 
