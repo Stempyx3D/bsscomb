@@ -1,5 +1,15 @@
 import { mutations } from "./rules";
 
+// HC356 kept its ID but changed its center from Shy to Baby.
+// Preserve all five original bees without claiming the retired pattern.
+function retiredFlower(recipe, members) {
+  return (
+    recipe === "variant-m02O00m11O22m20" &&
+    members.length === 5 &&
+    members.every((code, i) => code === "mOmOm"[i])
+  );
+}
+
 // One identity namespace per frame, including nested and equipped items.
 export function readRoster(state, codes, recipes, newId) {
   const ids = new Set();
@@ -77,10 +87,22 @@ export function readRoster(state, codes, recipes, newId) {
   const slots = state.traits.map((t, i) => traits(t, state.h[i] === "-", true));
   const items = state.inventory === undefined ? [] : state.inventory;
   if (!Array.isArray(items)) throw Error("Invalid inventory.");
-  const inventory = items.map((item) => {
+  const inventory = items.flatMap((item) => {
     if (item?.kind === "bees") return bee(item);
     if (item?.kind === "beequips") return gear(item);
     const r = recipes.find((r) => r.id === item?.recipe);
+    if (
+      r &&
+      item.kind === "combos" &&
+      Array.isArray(item.members) &&
+      retiredFlower(
+        r.id,
+        item.members.map((b) => b.code),
+      )
+    ) {
+      identity(item.id);
+      return item.members.map(bee);
+    }
     if (
       item?.kind !== "combos" ||
       !r ||
@@ -237,12 +259,21 @@ export function workspaceFrame(state, recipes) {
     const index = r.paths.findIndex((p) =>
       p.every((j, k) => slots[k] === j && state.h[j] === r.cells[k][0]),
     );
+    if (
+      index < 0 &&
+      retiredFlower(
+        r.id,
+        slots.map((j) => state.h[j]),
+      ) &&
+      r.paths.some((p) => p.every((j, k) => slots[k] === j))
+    )
+      return null;
     if (index < 0) throw Error("Invalid combo members.");
     return [r.i, index];
   }
   return {
     ...state,
-    kept: state.combos.map(path),
+    kept: state.combos.map(path).filter(Boolean),
     p: state.preferred ? path(state.preferred) : null,
   };
 }

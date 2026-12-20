@@ -1,0 +1,4083 @@
+[
+  {
+    "id": "variant-X04L02l00",
+    "familyId": "family-X04L02l00",
+    "sourceId": "HC301",
+    "name": "Battle Momentum",
+    "effect": "+2% bee attack speed per Haste stack",
+    "cells": [
+      ["X", 0, 0],
+      ["L", 0, 2],
+      ["l", 0, 4]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Stinger",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-V04S02V00",
+    "familyId": "family-V04S02V00",
+    "sourceId": "HC302",
+    "name": "Jugglers",
+    "effect": "Fetch throws a Buzz Bomb",
+    "cells": [
+      ["V", 0, 0],
+      ["S", 0, 2],
+      ["V", 0, 4]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "AtomicTreat",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-I01a12V10",
+    "familyId": "family-I01a12V10",
+    "sourceId": "HC303",
+    "name": "Detonation Team",
+    "effect": "Bomb Combo limit +1",
+    "cells": [
+      ["I", 0, 0],
+      ["a", 1, -1],
+      ["V", 1, 1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Micro-Converter",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-j03F12e10",
+    "familyId": "family-j03F12e10",
+    "sourceId": "HC304",
+    "name": "Honey Fountain",
+    "effect": "New Honey Marks throw Honey Gift",
+    "cells": [
+      ["j", 0, 0],
+      ["F", 1, 1],
+      ["e", 1, 3]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Oil",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-r01a12l10q21",
+    "familyId": "family-r01a12l10q21",
+    "sourceId": "HC305",
+    "name": "Colors Of The World Unite",
+    "effect": "Red and Blue Pulse each throw Colorless Pulse. +25% pulse pollen and +25% instant pulse conversion",
+    "cells": [
+      ["r", 0, 0],
+      ["a", 1, -1],
+      ["l", 1, 1],
+      ["q", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "SuperSmoothie",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-N00p11o20",
+    "familyId": "family-N00p11o20",
+    "sourceId": "HC306",
+    "name": "Mythic Trio",
+    "effect": "+5% mythic bee pollen",
+    "cells": [
+      ["N", 0, 0],
+      ["p", 1, -1],
+      ["o", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "SuperSmoothie",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-C01d10L21",
+    "familyId": "family-C01d10L21",
+    "sourceId": "HC307",
+    "name": "Snowball Fighters",
+    "effect": "+20% chance of an extra Blue Bomb from Blue Bomb",
+    "cells": [
+      ["C", 0, 0],
+      ["d", 1, 1],
+      ["L", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "BlueExtract",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-Z00a11k20",
+    "familyId": "family-Z00a11k20",
+    "sourceId": "HC308",
+    "name": "Molotovers",
+    "effect": "+20% chance of an extra Red Bomb from Red Bomb",
+    "cells": [
+      ["Z", 0, 0],
+      ["a", 1, -1],
+      ["k", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "LoadedDice",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-J02t00m11",
+    "familyId": "family-J02t00m11",
+    "sourceId": "HC309",
+    "name": "Limit Breakers",
+    "effect": "Color Boost limit +1",
+    "cells": [
+      ["J", 0, 0],
+      ["t", 0, 2],
+      ["m", 1, 1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Glitter",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-E02s11n20",
+    "familyId": "family-E02s11n20",
+    "sourceId": "HC310",
+    "name": "Locked In",
+    "effect": "Focus limit +1",
+    "cells": [
+      ["E", 0, 0],
+      ["s", 1, 1],
+      ["n", 2, 2]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "TropicalDrink",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-K00I11E22",
+    "familyId": "family-K00I11E22",
+    "sourceId": "HC311",
+    "name": "Flow State",
+    "effect": "Focus lasts 10% longer",
+    "cells": [
+      ["K", 0, 0],
+      ["I", 1, -1],
+      ["E", 2, -2]
+    ],
+    "gift": "KIE",
+    "mutation": "Energy",
+    "level": 1,
+    "reward": {
+      "type": "PurplePotion",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-F03b01T10",
+    "familyId": "family-F03b01T10",
+    "sourceId": "HC312",
+    "name": "Cat Nap",
+    "effect": "+25% Tabby Bee pollen. Tabby Love throws two Inspires",
+    "cells": [
+      ["F", 0, 0],
+      ["b", 0, 2],
+      ["T", 1, 3]
+    ],
+    "gift": "FbT",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "NightBell",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-k02U00k13",
+    "familyId": "family-k02U00k13",
+    "sourceId": "HC313",
+    "name": "Malice",
+    "effect": "+25% unique instant bomb conversion",
+    "cells": [
+      ["k", 0, 0],
+      ["U", 0, 2],
+      ["k", 1, -1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Stinger",
+      "amount": 10,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-W01D10F21Y30E41",
+    "familyId": "family-W01D10F21Y30E41",
+    "sourceId": "HC314",
+    "name": "Rare Squad",
+    "effect": "+20% rare bee pollen",
+    "cells": [
+      ["W", 0, 0],
+      ["D", 1, 1],
+      ["F", 2, 0],
+      ["Y", 3, 1],
+      ["E", 4, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "StarJelly",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-G01g10e21H30c41",
+    "familyId": "family-G01g10e21H30c41",
+    "sourceId": "HC315",
+    "name": "Epic Squad",
+    "effect": "+20% epic bee pollen",
+    "cells": [
+      ["G", 0, 0],
+      ["g", 1, 1],
+      ["e", 2, 0],
+      ["H", 3, 1],
+      ["c", 4, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "StarJelly",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-K01l10i21L30j41",
+    "familyId": "family-K01l10i21L30j41",
+    "sourceId": "HC316",
+    "name": "Legendary Squad",
+    "effect": "+20% legendary bee pollen",
+    "cells": [
+      ["K", 0, 0],
+      ["l", 1, 1],
+      ["i", 2, 0],
+      ["L", 3, 1],
+      ["j", 4, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "StarJelly",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-B01B10B21B30B41",
+    "familyId": "family-B01B10B21B30B41",
+    "sourceId": "HC317",
+    "name": "Basic Squad",
+    "effect": "+20% Basic Bee pollen",
+    "cells": [
+      ["B", 0, 0],
+      ["B", 1, 1],
+      ["B", 2, 0],
+      ["B", 3, 1],
+      ["B", 4, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "StarJelly",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-I03n01V14R10",
+    "familyId": "family-I03n01V14R10",
+    "sourceId": "HC318",
+    "name": "Gummy Force",
+    "effect": "Bombs throw Globs and +5% honey per goo",
+    "cells": [
+      ["I", 0, 0],
+      ["n", 0, 2],
+      ["V", 1, -1],
+      ["R", 1, 3]
+    ],
+    "gift": "InVR",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Glue",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-Y04Y02Y00g11",
+    "familyId": "family-Y04Y02Y00g11",
+    "sourceId": "HC319",
+    "name": "The Radicals",
+    "effect": "Red Boost limit +1",
+    "cells": [
+      ["Y", 0, 0],
+      ["Y", 0, 2],
+      ["Y", 0, 4],
+      ["g", 1, 3]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "RedExtract",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-H03D14D12D10",
+    "familyId": "family-H03D14D12D10",
+    "sourceId": "HC320",
+    "name": "The Non-Chalanters",
+    "effect": "Blue Boost limit +1",
+    "cells": [
+      ["H", 0, 0],
+      ["D", 1, -1],
+      ["D", 1, 1],
+      ["D", 1, 3]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "BlueExtract",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-k01c12O10k21",
+    "familyId": "family-k01c12O10k21",
+    "sourceId": "HC321",
+    "name": "Hot Potato",
+    "effect": "Fuzz Bombs throw Inferno",
+    "cells": [
+      ["k", 0, 0],
+      ["c", 1, -1],
+      ["O", 1, 1],
+      ["k", 2, 0]
+    ],
+    "gift": "kcOk",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "RedExtract",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-O04s02O00",
+    "familyId": "family-O04s02O00",
+    "sourceId": "HC322",
+    "name": "Ray Of Light",
+    "effect": "Beamstorm fully pollinates every flower hit",
+    "cells": [
+      ["O", 0, 0],
+      ["s", 0, 2],
+      ["O", 0, 4]
+    ],
+    "gift": "s",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Glue",
+      "amount": 2,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-B02E00E11",
+    "familyId": "family-B02E00E11",
+    "sourceId": "HC323",
+    "name": "The Observed",
+    "effect": "+10% critical power",
+    "cells": [
+      ["B", 0, 0],
+      ["E", 0, 2],
+      ["E", 1, 1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Oil",
+      "amount": 2,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-W01B12W10",
+    "familyId": "family-W01B12W10",
+    "sourceId": "HC324",
+    "name": "The Defenders",
+    "effect": "+2 rare bee attack",
+    "cells": [
+      ["W", 0, 0],
+      ["B", 1, -1],
+      ["W", 1, 1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Stinger",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-h00i11E22",
+    "familyId": "family-h00i11E22",
+    "sourceId": "HC325",
+    "name": "Peekaboo",
+    "effect": "Baby Love throws Buzz Bomb",
+    "cells": [
+      ["h", 0, 0],
+      ["i", 1, -1],
+      ["E", 2, -2]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "FieldDice",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-f01F12F10",
+    "familyId": "family-f01F12F10",
+    "sourceId": "HC326",
+    "name": "Traffic Jam",
+    "effect": "Rage limit +1",
+    "cells": [
+      ["f", 0, 0],
+      ["F", 1, -1],
+      ["F", 1, 1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Strawberry",
+      "amount": 50,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-k03c01M10c21",
+    "familyId": "family-k03c01M10c21",
+    "sourceId": "HC327",
+    "name": "Hot Air Balloon",
+    "effect": "×1.2 hive balloon convert rate",
+    "cells": [
+      ["k", 0, 0],
+      ["c", 0, 2],
+      ["M", 1, 3],
+      ["c", 2, 2]
+    ],
+    "gift": "kcc",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "RedBalloon",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-S04N02i00",
+    "familyId": "family-S04N02i00",
+    "sourceId": "HC328",
+    "name": "The Infants",
+    "effect": "Baby Love lasts 10% longer",
+    "cells": [
+      ["S", 0, 0],
+      ["N", 0, 2],
+      ["i", 0, 4]
+    ],
+    "gift": "SNi",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "StarJelly",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-P00K13K11D24",
+    "familyId": "family-P00K13K11D24",
+    "sourceId": "HC329",
+    "name": "The Synthesizers",
+    "effect": "Melody lasts 10% longer",
+    "cells": [
+      ["P", 0, 0],
+      ["K", 1, -3],
+      ["K", 1, -1],
+      ["D", 2, -4]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Micro-Converter",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-p03U12p10p23",
+    "familyId": "family-p03U12p10p23",
+    "sourceId": "HC330",
+    "name": "Triangle Trap",
+    "effect": "Triangulate impales trapped enemies",
+    "cells": [
+      ["p", 0, 0],
+      ["U", 1, 1],
+      ["p", 1, 3],
+      ["p", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Stinger",
+      "amount": 10,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-k03t12c10o23",
+    "familyId": "family-k03t12c10o23",
+    "sourceId": "HC331",
+    "name": "Pyronado",
+    "effect": "Tornado makes flames throw Red Bombs",
+    "cells": [
+      ["k", 0, 0],
+      ["t", 1, 1],
+      ["c", 1, 3],
+      ["o", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "AtomicTreat",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-D00V11D20",
+    "familyId": "family-D00V11D20",
+    "sourceId": "HC332",
+    "name": "Explosively Cool",
+    "effect": "+10% chance for Blue Boost to throw a Buzz Bomb",
+    "cells": [
+      ["D", 0, 0],
+      ["V", 1, -1],
+      ["D", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "BlueExtract",
+      "amount": 2,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-l02T11l20",
+    "familyId": "family-l02T11l20",
+    "sourceId": "HC333",
+    "name": "Call of The Pride",
+    "effect": "Scratch makes each Lion throw Buzz Bomb+",
+    "cells": [
+      ["l", 0, 0],
+      ["T", 1, 1],
+      ["l", 2, 2]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "SmoothDice",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-d01d12Q10d21",
+    "familyId": "family-d01d12Q10d21",
+    "sourceId": "HC334",
+    "name": "Tis The Season",
+    "effect": "Festive Gift throws snowflakes during Beesmas",
+    "cells": [
+      ["d", 0, 0],
+      ["d", 1, -1],
+      ["Q", 1, 1],
+      ["d", 2, 0]
+    ],
+    "gift": "ddQd",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Snowflake",
+      "amount": 10,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-K02K00K13",
+    "familyId": "family-K02K00K13",
+    "sourceId": "HC336",
+    "name": "Wish Upon A Star",
+    "effect": "25% chance of a Shooting Star from Melody",
+    "cells": [
+      ["K", 0, 0],
+      ["K", 0, 2],
+      ["K", 1, -1]
+    ],
+    "gift": "KKK",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Glitter",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-l03l12l10",
+    "familyId": "family-l03l12l10",
+    "sourceId": "HC337",
+    "name": "Timmy's Wish",
+    "effect": "Lion has a 10% chance of a Shooting Star while gathering",
+    "cells": [
+      ["l", 0, 0],
+      ["l", 1, 1],
+      ["l", 1, 3]
+    ],
+    "gift": "lll",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "StarJelly",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-e02e11e20",
+    "familyId": "family-e02e11e20",
+    "sourceId": "HC338",
+    "name": "Wishful Wealth",
+    "effect": "Honey Gift creates a Shooting Star",
+    "cells": [
+      ["e", 0, 0],
+      ["e", 1, 1],
+      ["e", 2, 2]
+    ],
+    "gift": "eee",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Honeysuckle",
+      "amount": 50,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-c02o00J13o22",
+    "familyId": "family-c02o00J13o22",
+    "sourceId": "HC339",
+    "name": "Fervent Wish",
+    "effect": "New Dark Flames have a 5–10% Shooting Star chance, increasing with bee level",
+    "cells": [
+      ["c", 0, 0],
+      ["o", 0, 2],
+      ["J", 1, -1],
+      ["o", 2, 0]
+    ],
+    "gift": "coJo",
+    "mutation": "Ability Rate",
+    "level": 1,
+    "reward": {
+      "type": "CausticWax",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-N04M00C13h11",
+    "familyId": "family-N04M00C13h11",
+    "sourceId": "HC340",
+    "name": "Floating Wish",
+    "effect": "A Tidal Wave hitting a balloon creates a Shooting Star",
+    "cells": [
+      ["N", 0, 0],
+      ["M", 0, 4],
+      ["C", 1, 1],
+      ["h", 1, 3]
+    ],
+    "gift": "NMCh",
+    "mutation": "Ability Rate",
+    "level": 1,
+    "reward": {
+      "type": "BlackBalloon",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-j03H01I10l23g21",
+    "familyId": "family-j03H01I10l23g21",
+    "sourceId": "HC341",
+    "name": "Leader's Wish",
+    "effect": "Every 40 collector swings create a Shooting Star",
+    "cells": [
+      ["j", 0, 0],
+      ["H", 0, 2],
+      ["I", 1, 3],
+      ["l", 2, 0],
+      ["g", 2, 2]
+    ],
+    "gift": "jHIlg",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Glue",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-C00C11C20",
+    "familyId": "family-C00C11C20",
+    "sourceId": "HC342",
+    "name": "Chubby Cheeks",
+    "effect": "+25% capacity",
+    "cells": [
+      ["C", 0, 0],
+      ["C", 1, -1],
+      ["C", 2, 0]
+    ],
+    "gift": "CCC",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "BlueExtract",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-Z02Z00Z11",
+    "familyId": "family-Z02Z00Z11",
+    "sourceId": "HC343",
+    "name": "Mischief Maker",
+    "effect": "Defeating a field enemy throws a Red Bomb",
+    "cells": [
+      ["Z", 0, 0],
+      ["Z", 0, 2],
+      ["Z", 1, 1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "RedBalloon",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-X00X13X11",
+    "familyId": "family-X00X13X11",
+    "sourceId": "HC344",
+    "name": "Swift Scooper",
+    "effect": "+10% collector speed",
+    "cells": [
+      ["X", 0, 0],
+      ["X", 1, -3],
+      ["X", 1, -1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Oil",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-b01a10b21a30",
+    "familyId": "family-b01a10b21a30",
+    "sourceId": "HC345",
+    "name": "Crater Conversion",
+    "effect": "+50% unique instant Buzz Bomb conversion",
+    "cells": [
+      ["b", 0, 0],
+      ["a", 1, 1],
+      ["b", 2, 0],
+      ["a", 3, 1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Enzymes",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-n03N01O14p10M23o21",
+    "familyId": "family-n03N01O14p10M23o21",
+    "sourceId": "HC346",
+    "name": "Myth-O-Logy",
+    "effect": "×1.1 capacity. Mythic bees have a 5% chance to throw an ability copy when creating its token",
+    "cells": [
+      ["n", 0, 0],
+      ["N", 0, 2],
+      ["O", 1, -1],
+      ["p", 1, 3],
+      ["M", 2, 0],
+      ["o", 2, 2]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "SuperSmoothie",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-k00g11G22",
+    "familyId": "family-k00g11G22",
+    "sourceId": "HC347",
+    "name": "Traitor",
+    "effect": "10% chance for bubbles to throw Red Bomb",
+    "cells": [
+      ["k", 0, 0],
+      ["g", 1, -1],
+      ["G", 2, -2]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "HardWax",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-o04C02o00",
+    "familyId": "family-o04C02o00",
+    "sourceId": "HC348",
+    "name": "Cayennester",
+    "effect": "×1.1 red field capacity",
+    "cells": [
+      ["o", 0, 0],
+      ["C", 0, 2],
+      ["o", 0, 4]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "RedBalloon",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-E02I11f20",
+    "familyId": "family-E02I11f20",
+    "sourceId": "HC349",
+    "name": "Tough Crowd",
+    "effect": "20% chance of Rage from Focus",
+    "cells": [
+      ["E", 0, 0],
+      ["I", 1, 1],
+      ["f", 2, 2]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Stinger",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-D00B11Y20",
+    "familyId": "family-D00B11Y20",
+    "sourceId": "HC350",
+    "name": "Microboosters",
+    "effect": "+5% pollen",
+    "cells": [
+      ["D", 0, 0],
+      ["B", 1, -1],
+      ["Y", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "FieldDice",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-C01B10C21",
+    "familyId": "family-C01B10C21",
+    "sourceId": "HC351",
+    "name": "Bumble Buddies",
+    "effect": "+10% capacity",
+    "cells": [
+      ["C", 0, 0],
+      ["B", 1, 1],
+      ["C", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "PinkBalloon",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-Z02B11C22G20",
+    "familyId": "family-Z02B11C22G20",
+    "sourceId": "HC352",
+    "name": "Sillies",
+    "effect": "+25% capacity",
+    "cells": [
+      ["Z", 0, 0],
+      ["B", 1, 1],
+      ["C", 2, 0],
+      ["G", 2, 2]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "JellyBeans",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-V00V13a11",
+    "familyId": "family-V00V13a11",
+    "sourceId": "HC353",
+    "name": "TNT Time",
+    "effect": "+20% bomb pollen",
+    "cells": [
+      ["V", 0, 0],
+      ["V", 1, -3],
+      ["a", 1, -1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Oil",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-C02m00m11",
+    "familyId": "family-C02m00m11",
+    "sourceId": "HC354",
+    "name": "Red Handed",
+    "effect": "+20% red field capacity",
+    "cells": [
+      ["C", 0, 0],
+      ["m", 0, 2],
+      ["m", 1, 1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "RedExtract",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-j02C11V20",
+    "familyId": "family-j02C11V20",
+    "sourceId": "HC355",
+    "name": "Big Jug",
+    "effect": "+20% white field capacity",
+    "cells": [
+      ["j", 0, 0],
+      ["C", 1, 1],
+      ["V", 2, 2]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "TropicalDrink",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-m02O00m11O22m20",
+    "familyId": "family-m02O00m11O22m20",
+    "sourceId": "HC356",
+    "name": "Flower Power",
+    "effect": "Blooms can create a Shooting Star more often at higher Bloom levels",
+    "cells": [
+      ["m", 0, 0],
+      ["O", 0, 2],
+      ["i", 1, 1],
+      ["O", 2, 0],
+      ["m", 2, 2]
+    ],
+    "gift": "mOiOm",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "BloomShaker",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-m01b12A10i21",
+    "familyId": "family-m01b12A10i21",
+    "sourceId": "HC358",
+    "name": "Teddy Toss",
+    "effect": "Bear Morph throws Inspire",
+    "cells": [
+      ["m", 0, 0],
+      ["b", 1, -1],
+      ["A", 1, 1],
+      ["i", 2, 0]
+    ],
+    "gift": "mbAi",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "JellyBeans",
+      "amount": 10,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-O01A10l21",
+    "familyId": "family-O01A10l21",
+    "sourceId": "HC359",
+    "name": "Furry Frenzy",
+    "effect": "+20% chance of an extra Buzz Bomb from Buzz Bomb",
+    "cells": [
+      ["O", 0, 0],
+      ["A", 1, 1],
+      ["l", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "BloomShaker",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-H01I10S21",
+    "familyId": "family-H01I10S21",
+    "sourceId": "HC360",
+    "name": "Frisbee Team",
+    "effect": "+20% chance of Buzz Bomb from Blue Boost",
+    "cells": [
+      ["H", 0, 0],
+      ["I", 1, 1],
+      ["S", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "AtomicTreat",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-E01d12d10",
+    "familyId": "family-E01d12d10",
+    "sourceId": "HC361",
+    "name": "Big Snowman",
+    "effect": "+20% blue field capacity",
+    "cells": [
+      ["E", 0, 0],
+      ["d", 1, -1],
+      ["d", 1, 1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "SoftWax",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-C01k12k10",
+    "familyId": "family-C01k12k10",
+    "sourceId": "HC362",
+    "name": "Hateful Heart",
+    "effect": "+20% red field capacity",
+    "cells": [
+      ["C", 0, 0],
+      ["k", 1, -1],
+      ["k", 1, 1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Micro-Converter",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-L03L01L10",
+    "familyId": "family-L03L01L10",
+    "sourceId": "HC363",
+    "name": "Secret Assault",
+    "effect": "Ninja has a 50% Blue Bomb chance while gathering",
+    "cells": [
+      ["L", 0, 0],
+      ["L", 0, 2],
+      ["L", 1, 3]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Stinger",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-h01C12C10h21",
+    "familyId": "family-h01C12C10h21",
+    "sourceId": "HC364",
+    "name": "Unbelievable Bloat",
+    "effect": "+20% capacity",
+    "cells": [
+      ["h", 0, 0],
+      ["C", 1, -1],
+      ["C", 1, 1],
+      ["h", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "PinkBalloon",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-W01L10W21",
+    "familyId": "family-W01L10W21",
+    "sourceId": "HC365",
+    "name": "Sensei's Speed",
+    "effect": "Brave gets +100% attack speed, +25% movespeed and +2 attack",
+    "cells": [
+      ["W", 0, 0],
+      ["L", 1, 1],
+      ["W", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Stinger",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-m00M11h20",
+    "familyId": "family-m00M11h20",
+    "sourceId": "HC366",
+    "name": "Unexpected Surprise",
+    "effect": "+25% capacity",
+    "cells": [
+      ["m", 0, 0],
+      ["M", 1, -1],
+      ["h", 2, 0]
+    ],
+    "gift": "mh",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "WhiteBalloon",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-k04k02s00",
+    "familyId": "family-k04k02s00",
+    "sourceId": "HC367",
+    "name": "Inciner-Hate",
+    "effect": "+20% unique instant conversion",
+    "cells": [
+      ["k", 0, 0],
+      ["k", 0, 2],
+      ["s", 0, 4]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Micro-Converter",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-G02F00O13",
+    "familyId": "family-G02F00O13",
+    "sourceId": "HC368",
+    "name": "Soda Sippers",
+    "effect": "+5% Refreshing Nectar",
+    "cells": [
+      ["G", 0, 0],
+      ["F", 0, 2],
+      ["O", 1, -1]
+    ],
+    "gift": "",
+    "mutation": "Convert Rate",
+    "level": 1,
+    "reward": {
+      "type": "RefreshingVial",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-O03f12l10",
+    "familyId": "family-O03f12l10",
+    "sourceId": "HC369",
+    "name": "Pre-Workout",
+    "effect": "+5% Invigorating Nectar",
+    "cells": [
+      ["O", 0, 0],
+      ["f", 1, 1],
+      ["l", 1, 3]
+    ],
+    "gift": "",
+    "mutation": "Attack",
+    "level": 1,
+    "reward": {
+      "type": "InvigoratingVial",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-Y03e01O10",
+    "familyId": "family-Y03e01O10",
+    "sourceId": "HC370",
+    "name": "Meal Replacement",
+    "effect": "+5% Satisfying Nectar",
+    "cells": [
+      ["Y", 0, 0],
+      ["e", 0, 2],
+      ["O", 1, 3]
+    ],
+    "gift": "",
+    "mutation": "Convert Rate",
+    "level": 1,
+    "reward": {
+      "type": "SatisfyingVial",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-O00I13J11",
+    "familyId": "family-O00I13J11",
+    "sourceId": "HC371",
+    "name": "Brilliant Blend",
+    "effect": "+5% Motivating Nectar",
+    "cells": [
+      ["O", 0, 0],
+      ["I", 1, -3],
+      ["J", 1, -1]
+    ],
+    "gift": "",
+    "mutation": "Ability Rate",
+    "level": 1,
+    "reward": {
+      "type": "MotivatingVial",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-b04O02i00",
+    "familyId": "family-b04O02i00",
+    "sourceId": "HC372",
+    "name": "Sleepy-Time Tea",
+    "effect": "+5% Comforting Nectar",
+    "cells": [
+      ["b", 0, 0],
+      ["O", 0, 2],
+      ["i", 0, 4]
+    ],
+    "gift": "",
+    "mutation": "Convert Rate",
+    "level": 1,
+    "reward": {
+      "type": "NightBell",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-m01O10m21",
+    "familyId": "family-m01O10m21",
+    "sourceId": "HC373",
+    "name": "Nectar Of The Gods",
+    "effect": "+5% nectar",
+    "cells": [
+      ["m", 0, 0],
+      ["O", 1, 1],
+      ["m", 2, 0]
+    ],
+    "gift": "mOm",
+    "mutation": "Convert Rate",
+    "level": 1,
+    "reward": {
+      "type": "NectarShowerVial",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-W04f02l00",
+    "familyId": "family-W04f02l00",
+    "sourceId": "HC374",
+    "name": "King Of Fighters",
+    "effect": "+1 bee attack",
+    "cells": [
+      ["W", 0, 0],
+      ["f", 0, 2],
+      ["l", 0, 4]
+    ],
+    "gift": "Wfl",
+    "mutation": "Attack",
+    "level": 1,
+    "reward": {
+      "type": "Stinger",
+      "amount": 10,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-Y00Z11g20",
+    "familyId": "family-Y00Z11g20",
+    "sourceId": "HC375",
+    "name": "Red Team Go!",
+    "effect": "+15% red pollen",
+    "cells": [
+      ["Y", 0, 0],
+      ["Z", 1, -1],
+      ["g", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "BlueExtract",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-H01C10D21",
+    "familyId": "family-H01C10D21",
+    "sourceId": "HC376",
+    "name": "Blue Team Go!",
+    "effect": "+15% blue pollen",
+    "cells": [
+      ["H", 0, 0],
+      ["C", 1, 1],
+      ["D", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "BlueExtract",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-X00W11V20",
+    "familyId": "family-X00W11V20",
+    "sourceId": "HC377",
+    "name": "The Undyed",
+    "effect": "+10% white pollen",
+    "cells": [
+      ["X", 0, 0],
+      ["W", 1, -1],
+      ["V", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Gumdrops",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-e00e11e22",
+    "familyId": "family-e00e11e22",
+    "sourceId": "HC378",
+    "name": "The Handsome",
+    "effect": "Honey Gift has a 75% chance to throw another Honey Gift",
+    "cells": [
+      ["e", 0, 0],
+      ["e", 1, -1],
+      ["e", 2, -2]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Honeysuckle",
+      "amount": 25,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-J02J11g20",
+    "familyId": "family-J02J11g20",
+    "sourceId": "HC379",
+    "name": "Red Riches",
+    "effect": "+10% red pollen and +10% honey from tokens. Honey Gift throws Red Boost",
+    "cells": [
+      ["J", 0, 0],
+      ["J", 1, 1],
+      ["g", 2, 2]
+    ],
+    "gift": "",
+    "mutation": "Convert Rate",
+    "level": 1,
+    "reward": {
+      "type": "RedBalloon",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-J02J00d11",
+    "familyId": "family-J02J00d11",
+    "sourceId": "HC380",
+    "name": "Crystal Snowballs",
+    "effect": "+10% convert rate and +10% blue pollen. Honey Gift throws Blue Bomb+",
+    "cells": [
+      ["J", 0, 0],
+      ["J", 0, 2],
+      ["d", 1, 1]
+    ],
+    "gift": "",
+    "mutation": "Convert Rate",
+    "level": 1,
+    "reward": {
+      "type": "Glitter",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-e04t02J00",
+    "familyId": "family-e04t02J00",
+    "sourceId": "HC381",
+    "name": "Winds Of Wealth",
+    "effect": "Honey Gift throws White Boost",
+    "cells": [
+      ["e", 0, 0],
+      ["t", 0, 2],
+      ["J", 0, 4]
+    ],
+    "gift": "etJ",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Glitter",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-k02r11n20",
+    "familyId": "family-k02r11n20",
+    "sourceId": "HC382",
+    "name": "Hot Shot",
+    "effect": "+20% unique instant red conversion",
+    "cells": [
+      ["k", 0, 0],
+      ["r", 1, 1],
+      ["n", 2, 2]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "RedExtract",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-F00a11F22",
+    "familyId": "family-F00a11F22",
+    "sourceId": "HC383",
+    "name": "Stuck In Our Ways",
+    "effect": "New Pollen Marks throw Buzz Bomb+",
+    "cells": [
+      ["F", 0, 0],
+      ["a", 1, -1],
+      ["F", 2, -2]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Glue",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-D02D11q20",
+    "familyId": "family-D02D11q20",
+    "sourceId": "HC384",
+    "name": "Popular Pupil",
+    "effect": "+20% instant blue bomb conversion",
+    "cells": [
+      ["D", 0, 0],
+      ["D", 1, 1],
+      ["q", 2, 2]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "BlueExtract",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-o02c00K13",
+    "familyId": "family-o02c00K13",
+    "sourceId": "HC385",
+    "name": "My Mixtape",
+    "effect": "5% chance of Inferno from Melody",
+    "cells": [
+      ["o", 0, 0],
+      ["c", 0, 2],
+      ["K", 1, -1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "RedBalloon",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-J01B10s21Y30",
+    "familyId": "family-J01B10s21Y30",
+    "sourceId": "HC386",
+    "name": "Chain Of Stars",
+    "effect": "25% chance of a Shooting Star from Inspire",
+    "cells": [
+      ["J", 0, 0],
+      ["B", 1, 1],
+      ["s", 2, 0],
+      ["Y", 3, 1]
+    ],
+    "gift": "JBsY",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "StarJelly",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-T01Z12O10",
+    "familyId": "family-T01Z12O10",
+    "sourceId": "HC387",
+    "name": "Happy Cat",
+    "effect": "Scratch pollinates flowers and throws Inspire",
+    "cells": [
+      ["T", 0, 0],
+      ["Z", 1, -1],
+      ["O", 1, 1]
+    ],
+    "gift": "TZO",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "AtomicTreat",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-M02C00K13",
+    "familyId": "family-M02C00K13",
+    "sourceId": "HC388",
+    "name": "Emboldening Song",
+    "effect": "Melody grants +25% capacity",
+    "cells": [
+      ["M", 0, 0],
+      ["C", 0, 2],
+      ["K", 1, -1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Whirligig",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-X08F06V04C02W00",
+    "familyId": "family-X08F06V04C02W00",
+    "sourceId": "HC389",
+    "name": "Normies",
+    "effect": "+10% pollen and +10% capacity",
+    "cells": [
+      ["X", 0, 0],
+      ["F", 0, 2],
+      ["V", 0, 4],
+      ["C", 0, 6],
+      ["W", 0, 8]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "FieldDice",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-k01A10c21",
+    "familyId": "family-k01A10c21",
+    "sourceId": "HC390",
+    "name": "Forest Fire",
+    "effect": "+25% unique instant conversion during Bear Morphs",
+    "cells": [
+      ["k", 0, 0],
+      ["A", 1, 1],
+      ["c", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "HardWax",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-N02F00K13",
+    "familyId": "family-N02F00K13",
+    "sourceId": "HC391",
+    "name": "Hyper Pop",
+    "effect": "Melody creates 3 bubbles",
+    "cells": [
+      ["N", 0, 0],
+      ["F", 0, 2],
+      ["K", 1, -1]
+    ],
+    "gift": "NFK",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "PinkBalloon",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-k00k11k20",
+    "familyId": "family-k00k11k20",
+    "sourceId": "HC392",
+    "name": "Melting Malice",
+    "effect": "+20% unique instant conversion",
+    "cells": [
+      ["k", 0, 0],
+      ["k", 1, -1],
+      ["k", 2, 0]
+    ],
+    "gift": "kkk",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "HardWax",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-g04Y02m00",
+    "familyId": "family-g04Y02m00",
+    "sourceId": "HC393",
+    "name": "Red Buds",
+    "effect": "Blooms throw Red Boost",
+    "cells": [
+      ["g", 0, 0],
+      ["Y", 0, 2],
+      ["m", 0, 4]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "BloomShaker",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-H04C02m00",
+    "familyId": "family-H04C02m00",
+    "sourceId": "HC394",
+    "name": "Blue Buds",
+    "effect": "Blooms throw Blue Bomb+",
+    "cells": [
+      ["H", 0, 0],
+      ["C", 0, 2],
+      ["m", 0, 4]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "BloomShaker",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-h04a02m00",
+    "familyId": "family-h04a02m00",
+    "sourceId": "HC395",
+    "name": "Buzz Buds",
+    "effect": "Blooms throw Buzz Bomb+",
+    "cells": [
+      ["h", 0, 0],
+      ["a", 0, 2],
+      ["m", 0, 4]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "BloomShaker",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-m00R11m20",
+    "familyId": "family-m00R11m20",
+    "sourceId": "HC396",
+    "name": "Sip Of Life",
+    "effect": "+5% honey per goo. Bees sipping from planters have a 10% chance to throw Inspire",
+    "cells": [
+      ["m", 0, 0],
+      ["R", 1, -1],
+      ["m", 2, 0]
+    ],
+    "gift": "mRm",
+    "mutation": "Gather Amount",
+    "level": 1,
+    "reward": {
+      "type": "TicketPlanter",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-l02l00l11",
+    "familyId": "family-l02l00l11",
+    "sourceId": "HC397",
+    "name": "The Three Kings",
+    "effect": "+10% pollen and +10% capacity",
+    "cells": [
+      ["l", 0, 0],
+      ["l", 0, 2],
+      ["l", 1, 1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Pineapple",
+      "amount": 100,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-X00E11h20l31",
+    "familyId": "family-X00E11h20l31",
+    "sourceId": "HC398",
+    "name": "Safari",
+    "effect": "+10% pollen",
+    "cells": [
+      ["X", 0, 0],
+      ["E", 1, -1],
+      ["h", 2, 0],
+      ["l", 3, -1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "FieldDice",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-F03W12X10V23",
+    "familyId": "family-F03W12X10V23",
+    "sourceId": "HC399",
+    "name": "Little Legion",
+    "effect": "+1 bee attack",
+    "cells": [
+      ["F", 0, 0],
+      ["W", 1, 1],
+      ["X", 1, 3],
+      ["V", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Stinger",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-d01I10e21b30f41",
+    "familyId": "family-d01I10e21b30f41",
+    "sourceId": "HC400",
+    "name": "Epic Winners",
+    "effect": "5% Inspire chance when epic bees gather",
+    "cells": [
+      ["d", 0, 0],
+      ["I", 1, 1],
+      ["e", 2, 0],
+      ["b", 3, 1],
+      ["f", 4, 0]
+    ],
+    "gift": "dIebf",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "StarJelly",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-E04I02S00",
+    "familyId": "family-E04I02S00",
+    "sourceId": "HC401",
+    "name": "Prairie Dogs",
+    "effect": "Fetch throws Focus",
+    "cells": [
+      ["E", 0, 0],
+      ["I", 0, 2],
+      ["S", 0, 4]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "AtomicTreat",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-H01p10g21",
+    "familyId": "family-H01p10g21",
+    "sourceId": "HC402",
+    "name": "Tri-Top Triad",
+    "effect": "Triangulate creates a Shooting Star per red or blue boost collected",
+    "cells": [
+      ["H", 0, 0],
+      ["p", 1, 1],
+      ["g", 2, 0]
+    ],
+    "gift": "Hpg",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "PurplePotion",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-W01W12W10W21",
+    "familyId": "family-W01W12W10W21",
+    "sourceId": "HC403",
+    "name": "Courage",
+    "effect": "+5 Brave Bee attack",
+    "cells": [
+      ["W", 0, 0],
+      ["W", 1, -1],
+      ["W", 1, 1],
+      ["W", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Stinger",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-J01Q12i10e21",
+    "familyId": "family-J01Q12i10e21",
+    "sourceId": "HC404",
+    "name": "Lucky Stars",
+    "effect": "+10% loot luck",
+    "cells": [
+      ["J", 0, 0],
+      ["Q", 1, -1],
+      ["i", 1, 1],
+      ["e", 2, 0]
+    ],
+    "gift": "JQie",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "StarJelly",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-K04o02p00K15K13",
+    "familyId": "family-K04o02p00K15K13",
+    "sourceId": "HC405",
+    "name": "Rock Star",
+    "effect": "Melody grants +25% super-crit power and a 50% Shooting Star chance",
+    "cells": [
+      ["K", 0, 0],
+      ["o", 0, 2],
+      ["p", 0, 4],
+      ["K", 1, -1],
+      ["K", 1, 1]
+    ],
+    "gift": "KopKK",
+    "mutation": "Critical Chance",
+    "level": 1,
+    "reward": {
+      "type": "StarJelly",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-k01i12k10",
+    "familyId": "family-k01i12k10",
+    "sourceId": "HC406",
+    "name": "Baby Hate",
+    "effect": "Baby Love grants +25% unique instant conversion",
+    "cells": [
+      ["k", 0, 0],
+      ["i", 1, -1],
+      ["k", 1, 1]
+    ],
+    "gift": "",
+    "mutation": "Convert Rate",
+    "level": 1,
+    "reward": {
+      "type": "Stinger",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-d00e11k22",
+    "familyId": "family-d00e11k22",
+    "sourceId": "HC407",
+    "name": "Melting Point",
+    "effect": "+20% unique instant conversion",
+    "cells": [
+      ["d", 0, 0],
+      ["e", 1, -1],
+      ["k", 2, -2]
+    ],
+    "gift": "",
+    "mutation": "Convert Rate",
+    "level": 1,
+    "reward": {
+      "type": "SoftWax",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-D02k11H20",
+    "familyId": "family-D02k11H20",
+    "sourceId": "HC408",
+    "name": "Evapor-Hate",
+    "effect": "+5% unique instant conversion per Blue Boost stack",
+    "cells": [
+      ["D", 0, 0],
+      ["k", 1, 1],
+      ["H", 2, 2]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Micro-Converter",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-G01V10c21",
+    "familyId": "family-G01V10c21",
+    "sourceId": "HC409",
+    "name": "Fusion Bomb",
+    "effect": "+20% unique instant bomb conversion and +20% bomb pollen",
+    "cells": [
+      ["G", 0, 0],
+      ["V", 1, 1],
+      ["c", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "SwirledWax",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-V00N11a22M33",
+    "familyId": "family-V00N11a22M33",
+    "sourceId": "HC410",
+    "name": "Lickity Split",
+    "effect": "+25% unique instant bomb conversion. Frog licks on balloons throw Buzz Bomb+",
+    "cells": [
+      ["V", 0, 0],
+      ["N", 1, -1],
+      ["a", 2, -2],
+      ["M", 3, -3]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "BlackBalloon",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-a01X14a12X10",
+    "familyId": "family-a01X14a12X10",
+    "sourceId": "HC411",
+    "name": "Demo Derby",
+    "effect": "Haste throws Buzz Bomb",
+    "cells": [
+      ["a", 0, 0],
+      ["X", 1, -3],
+      ["a", 1, -1],
+      ["X", 1, 1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "FieldDice",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-a04a02E00E13",
+    "familyId": "family-a04a02E00E13",
+    "sourceId": "HC412",
+    "name": "Distraction",
+    "effect": "Focus throws Buzz Bomb",
+    "cells": [
+      ["a", 0, 0],
+      ["a", 0, 2],
+      ["E", 0, 4],
+      ["E", 1, 1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "FieldDice",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-W03a01a12W10",
+    "familyId": "family-W03a01a12W10",
+    "sourceId": "HC413",
+    "name": "Brave Bomber",
+    "effect": "Brave throws Buzz Bomb+ while gathering",
+    "cells": [
+      ["W", 0, 0],
+      ["a", 0, 2],
+      ["a", 1, 1],
+      ["W", 1, 3]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "FieldDice",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-a01G12G10a21",
+    "familyId": "family-a01G12G10a21",
+    "sourceId": "HC414",
+    "name": "Buzzble Buddies",
+    "effect": "5% chance of Buzz Bomb+ from bubbles",
+    "cells": [
+      ["a", 0, 0],
+      ["G", 1, -1],
+      ["G", 1, 1],
+      ["a", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "FieldDice",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-n03g01Y10",
+    "familyId": "family-n03g01Y10",
+    "sourceId": "HC415",
+    "name": "Red Faction",
+    "effect": "Red Boost limit +1",
+    "cells": [
+      ["n", 0, 0],
+      ["g", 0, 2],
+      ["Y", 1, 3]
+    ],
+    "gift": "ngY",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "RedExtract",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-l02O11B20",
+    "familyId": "family-l02O11B20",
+    "sourceId": "HC416",
+    "name": "Static Fur",
+    "effect": "+25% bee gather pollen and instant bee gather conversion",
+    "cells": [
+      ["l", 0, 0],
+      ["O", 1, 1],
+      ["B", 2, 2]
+    ],
+    "gift": "",
+    "mutation": "Gather Amount",
+    "level": 1,
+    "reward": {
+      "type": "Glue",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-W04J02e00",
+    "familyId": "family-W04J02e00",
+    "sourceId": "HC417",
+    "name": "Quick Converters",
+    "effect": "×1.1 convert rate",
+    "cells": [
+      ["W", 0, 0],
+      ["J", 0, 2],
+      ["e", 0, 4]
+    ],
+    "gift": "",
+    "mutation": "Convert Rate",
+    "level": 1,
+    "reward": {
+      "type": "Enzymes",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-h02C11G20",
+    "familyId": "family-h02C11G20",
+    "sourceId": "HC418",
+    "name": "Bloat Buddies",
+    "effect": "+20% capacity",
+    "cells": [
+      ["h", 0, 0],
+      ["C", 1, 1],
+      ["G", 2, 2]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "BlueExtract",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-e00U11e22",
+    "familyId": "family-e00U11e22",
+    "sourceId": "HC419",
+    "name": "Viscous Bee",
+    "effect": "+1 blue bee attack. Honey Mark throws Blue Bomb+",
+    "cells": [
+      ["e", 0, 0],
+      ["U", 1, -1],
+      ["e", 2, -2]
+    ],
+    "gift": "",
+    "mutation": "Attack",
+    "level": 1,
+    "reward": {
+      "type": "Stinger",
+      "amount": 10,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-e04F02e00",
+    "familyId": "family-e04F02e00",
+    "sourceId": "HC420",
+    "name": "Money Mark",
+    "effect": "New Pollen Marks throw Honey Gift",
+    "cells": [
+      ["e", 0, 0],
+      ["F", 0, 2],
+      ["e", 0, 4]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Honeysuckle",
+      "amount": 10,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-a01j12e10V21",
+    "familyId": "family-a01j12e10V21",
+    "sourceId": "HC421",
+    "name": "Detonation Marks",
+    "effect": "New marks throw Buzz Bomb",
+    "cells": [
+      ["a", 0, 0],
+      ["j", 1, -1],
+      ["e", 1, 1],
+      ["V", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Micro-Converter",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-O04k02p00",
+    "familyId": "family-O04k02p00",
+    "sourceId": "HC422",
+    "name": "The Diligent",
+    "effect": "+50% unique instant bee gather conversion",
+    "cells": [
+      ["O", 0, 0],
+      ["k", 0, 2],
+      ["p", 0, 4]
+    ],
+    "gift": "",
+    "mutation": "Gather Amount",
+    "level": 1,
+    "reward": {
+      "type": "Micro-Converter",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-n02p00H11",
+    "familyId": "family-n02p00H11",
+    "sourceId": "HC423",
+    "name": "Getting Revenge",
+    "effect": "+10% white and red pollen, +10% unique instant conversion, −30% blue pollen",
+    "cells": [
+      ["n", 0, 0],
+      ["p", 0, 2],
+      ["H", 1, 1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Stinger",
+      "amount": 10,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-I00h11I22",
+    "familyId": "family-I00h11I22",
+    "sourceId": "HC424",
+    "name": "Chain Of Command",
+    "effect": "Token Link throws Buzz Bomb",
+    "cells": [
+      ["I", 0, 0],
+      ["h", 1, -1],
+      ["I", 2, -2]
+    ],
+    "gift": "IhI",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "TropicalDrink",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-f04E02f00",
+    "familyId": "family-f04E02f00",
+    "sourceId": "HC425",
+    "name": "Anger Unmanagement",
+    "effect": "+10% critical power per Rage stack",
+    "cells": [
+      ["f", 0, 0],
+      ["E", 0, 2],
+      ["f", 0, 4]
+    ],
+    "gift": "",
+    "mutation": "Attack",
+    "level": 1,
+    "reward": {
+      "type": "Stinger",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-n01f12f10",
+    "familyId": "family-n01f12f10",
+    "sourceId": "HC426",
+    "name": "The Furious",
+    "effect": "+1% super-crit chance per Rage stack",
+    "cells": [
+      ["n", 0, 0],
+      ["f", 1, -1],
+      ["f", 1, 1]
+    ],
+    "gift": "nff",
+    "mutation": "Critical Chance",
+    "level": 1,
+    "reward": {
+      "type": "HardWax",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-c04c02c00",
+    "familyId": "family-c04c02c00",
+    "sourceId": "HC427",
+    "name": "Candlestack",
+    "effect": "+10% flame pollen per Bomb Combo stack",
+    "cells": [
+      ["c", 0, 0],
+      ["c", 0, 2],
+      ["c", 0, 4]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "RedBalloon",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC428",
+    "familyId": "family-HC428",
+    "sourceId": "HC428",
+    "name": "Better Off Alone",
+    "effect": "+10% pollen, +10% capacity and +10% convert rate",
+    "cells": [
+      ["J", 0, 0],
+      ["l", 1, -1],
+      ["k", 2, 0]
+    ],
+    "gift": "Jlk",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "StarJelly",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC429",
+    "familyId": "family-HC429",
+    "sourceId": "HC429",
+    "name": "Imploders",
+    "effect": "+10% bomb pollen and +10% bubble pollen",
+    "cells": [
+      ["G", 0, 0],
+      ["X", 1, -1],
+      ["I", 1, 1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "FieldDice",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC430",
+    "familyId": "family-HC430",
+    "sourceId": "HC430",
+    "name": "Tri-Toss",
+    "effect": "+10% white pollen. Triangulate makes collected Buzz Bombs throw Buzz Bomb+",
+    "cells": [
+      ["a", 0, 0],
+      ["p", 0, 2],
+      ["I", 1, 1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "LoadedDice",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC431",
+    "familyId": "family-HC431",
+    "sourceId": "HC431",
+    "name": "Goo Unit",
+    "effect": "+5% honey per goo and +5% honey from tokens",
+    "cells": [
+      ["e", 0, 0],
+      ["W", 1, 1],
+      ["R", 2, 2]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Gumdrops",
+      "amount": 25,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC432",
+    "familyId": "family-HC432",
+    "sourceId": "HC432",
+    "name": "Bounce Brigade",
+    "effect": "+20% lob pollen. Lobs bounce once",
+    "cells": [
+      ["M", 0, 0],
+      ["V", 1, -1],
+      ["a", 1, 1],
+      ["n", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "JellyBeans",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC433",
+    "familyId": "family-HC433",
+    "sourceId": "HC433",
+    "name": "Boundary Bouncers",
+    "effect": "+20% lob ability pollen. Lobs rebound into fields",
+    "cells": [
+      ["Z", 0, 0],
+      ["j", 1, -1],
+      ["b", 2, -2]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "JellyBeans",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC434",
+    "familyId": "family-HC434",
+    "sourceId": "HC434",
+    "name": "The Pluckers",
+    "effect": "+10% bubble pollen. Each caught Bloom Petal creates a bubble",
+    "cells": [
+      ["m", 0, 0],
+      ["N", 1, -3],
+      ["N", 1, -1],
+      ["F", 2, -4]
+    ],
+    "gift": "mF",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "PinkBalloon",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC435",
+    "familyId": "family-HC435",
+    "sourceId": "HC435",
+    "name": "Super Rangers",
+    "effect": "Photon learns Colorless Pulse, which throws Red and Blue Pulse. +25% instant pulse conversion",
+    "cells": [
+      ["r", 0, 0],
+      ["s", 1, -1],
+      ["q", 2, 0]
+    ],
+    "gift": "rsq",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "SuperSmoothie",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC436",
+    "familyId": "family-HC436",
+    "sourceId": "HC436",
+    "name": "Big Brothers",
+    "effect": "+10% pollen and +10% bee attack",
+    "cells": [
+      ["L", 0, 0],
+      ["i", 1, -1],
+      ["W", 2, -2]
+    ],
+    "gift": "LiW",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Stinger",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC437",
+    "familyId": "family-HC437",
+    "sourceId": "HC437",
+    "name": "Feel The Force",
+    "effect": "+25% bomb pollen and +25% unique instant bomb conversion",
+    "cells": [
+      ["l", 0, 0],
+      ["V", 1, 1],
+      ["L", 1, 3]
+    ],
+    "gift": "",
+    "mutation": "Gather Amount",
+    "level": 1,
+    "reward": {
+      "type": "Micro-Converter",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC438",
+    "familyId": "family-HC438",
+    "sourceId": "HC438",
+    "name": "The Kindlers",
+    "effect": "A caught Bloom Petal creates a flame on the field",
+    "cells": [
+      ["m", 0, 0],
+      ["j", 1, -3],
+      ["c", 1, -1]
+    ],
+    "gift": "mjc",
+    "mutation": "Gather Amount",
+    "level": 1,
+    "reward": {
+      "type": "RedBalloon",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC439",
+    "familyId": "family-HC439",
+    "sourceId": "HC439",
+    "name": "Rest Azured",
+    "effect": "+10% blue pollen, +10% blue bomb pollen and +10% bee energy",
+    "cells": [
+      ["L", 0, 0],
+      ["J", 0, 2],
+      ["b", 0, 4]
+    ],
+    "gift": "",
+    "mutation": "Gather Amount",
+    "level": 1,
+    "reward": {
+      "type": "NightBell",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC440",
+    "familyId": "family-HC440",
+    "sourceId": "HC440",
+    "name": "Spelunky Pup",
+    "effect": "Puppy Love throws treats",
+    "cells": [
+      ["e", 0, 0],
+      ["S", 1, 1],
+      ["Z", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "AtomicTreat",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC441",
+    "familyId": "family-HC441",
+    "sourceId": "HC441",
+    "name": "Petals in the Wind",
+    "effect": "Blooms throw White Boost with a 10–100% chance, increasing with Bloom level",
+    "cells": [
+      ["O", 0, 0],
+      ["m", 0, 2],
+      ["t", 1, 3]
+    ],
+    "gift": "Omt",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "BloomShaker",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC442",
+    "familyId": "family-HC442",
+    "sourceId": "HC442",
+    "name": "Natural Disaster",
+    "effect": "Tornado throws Buzz Bomb+",
+    "cells": [
+      ["a", 0, 0],
+      ["k", 1, 1],
+      ["t", 1, 3]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Stinger",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC443",
+    "familyId": "family-HC443",
+    "sourceId": "HC443",
+    "name": "Brilliant Bombs",
+    "effect": "+10% blue pollen and +10% bomb pollen. Honey Gift throws Buzz Bomb+",
+    "cells": [
+      ["a", 0, 0],
+      ["H", 1, -1],
+      ["J", 1, 1]
+    ],
+    "gift": "aHJ",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Glitter",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC444",
+    "familyId": "family-HC444",
+    "sourceId": "HC444",
+    "name": "Flames of Fury",
+    "effect": "+10% flame pollen, plus +10% per Rage stack. Inferno throws Rage",
+    "cells": [
+      ["o", 0, 0],
+      ["f", 1, 1],
+      ["o", 2, 0]
+    ],
+    "gift": "ofo",
+    "mutation": "Critical Chance",
+    "level": 1,
+    "reward": {
+      "type": "RedBalloon",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC445",
+    "familyId": "family-HC445",
+    "sourceId": "HC445",
+    "name": "Bet It All On Boosts",
+    "effect": "Color Boost limit +3, duration ×0.5",
+    "cells": [
+      ["g", 0, 0],
+      ["X", 1, 1],
+      ["e", 1, 3],
+      ["H", 2, 0]
+    ],
+    "gift": "gXeH",
+    "mutation": "Ability Rate",
+    "level": 1,
+    "reward": {
+      "type": "AtomicTreat",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC446",
+    "familyId": "family-HC446",
+    "sourceId": "HC446",
+    "name": "Fleeting Focus",
+    "effect": "Focus limit +2, duration ×0.5",
+    "cells": [
+      ["i", 0, 0],
+      ["E", 1, 1],
+      ["X", 1, 3]
+    ],
+    "gift": "",
+    "mutation": "Ability Rate",
+    "level": 1,
+    "reward": {
+      "type": "Whirligig",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC447",
+    "familyId": "family-HC447",
+    "sourceId": "HC447",
+    "name": "The Sprinters",
+    "effect": "Haste limit +2, duration ×0.5",
+    "cells": [
+      ["m", 0, 0],
+      ["L", 0, 2],
+      ["X", 1, 3]
+    ],
+    "gift": "",
+    "mutation": "Ability Rate",
+    "level": 1,
+    "reward": {
+      "type": "Whirligig",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC448",
+    "familyId": "family-HC448",
+    "sourceId": "HC448",
+    "name": "Tenuous Collaboration",
+    "effect": "+1% pollen per Color Boost stack. Color Boost duration ×0.75",
+    "cells": [
+      ["H", 0, 0],
+      ["D", 1, -1],
+      ["Y", 1, 1],
+      ["g", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "PurplePotion",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC449",
+    "familyId": "family-HC449",
+    "sourceId": "HC449",
+    "name": "Boosted Bombs",
+    "effect": "+10% bomb pollen. Buzz Bombs throw a random Red or Blue Boost with a 25–75% chance based on bee level",
+    "cells": [
+      ["H", 0, 0],
+      ["a", 1, -1],
+      ["g", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "Ability Rate",
+    "level": 1,
+    "reward": {
+      "type": "SmoothDice",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC450",
+    "familyId": "family-HC450",
+    "sourceId": "HC450",
+    "name": "Balloon Barrage",
+    "effect": "+10% bomb pollen and +10% lob pollen. Every Tidal Wave hit on a balloon throws Buzz Bomb+",
+    "cells": [
+      ["V", 0, 0],
+      ["M", 1, 1],
+      ["b", 2, 2]
+    ],
+    "gift": "",
+    "mutation": "Gather Amount",
+    "level": 1,
+    "reward": {
+      "type": "Whirligig",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC451",
+    "familyId": "family-HC451",
+    "sourceId": "HC451",
+    "name": "Epic Jugglers",
+    "effect": "+10% lob pollen and +10% unique instant lob conversion. Epic bees gain +100% ability rate and throw abilities instead of producing tokens",
+    "cells": [
+      ["h", 0, 0],
+      ["d", 0, 2],
+      ["b", 0, 4],
+      ["I", 0, 6]
+    ],
+    "gift": "",
+    "mutation": "Ability Rate",
+    "level": 1,
+    "reward": {
+      "type": "LoadedDice",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC452",
+    "familyId": "family-HC452",
+    "sourceId": "HC452",
+    "name": "Gotta Go Fast",
+    "effect": "+1% bee movespeed and +5% bee attack speed",
+    "cells": [
+      ["X", 0, 0],
+      ["L", 1, 1],
+      ["l", 2, 2]
+    ],
+    "gift": "",
+    "mutation": "Movespeed",
+    "level": 1,
+    "reward": {
+      "type": "Oil",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC453",
+    "familyId": "family-HC453",
+    "sourceId": "HC453",
+    "name": "Blitzkrieg Pop",
+    "effect": "Haste throws Buzz Bomb and creates a bubble",
+    "cells": [
+      ["a", 0, 0],
+      ["n", 0, 2],
+      ["N", 1, -1],
+      ["L", 1, 1],
+      ["X", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "Movespeed",
+    "level": 1,
+    "reward": {
+      "type": "BlackBalloon",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC454",
+    "familyId": "family-HC454",
+    "sourceId": "HC454",
+    "name": "Fast Fetchers",
+    "effect": "+50% lob pollen and +25% lob speed",
+    "cells": [
+      ["X", 0, 0],
+      ["S", 1, -1],
+      ["a", 2, -2]
+    ],
+    "gift": "",
+    "mutation": "Movespeed",
+    "level": 1,
+    "reward": {
+      "type": "Oil",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC455",
+    "familyId": "family-HC455",
+    "sourceId": "HC455",
+    "name": "Tiny Dancers",
+    "effect": "+50% lob pollen and −40% lob size",
+    "cells": [
+      ["n", 0, 0],
+      ["i", 1, -1],
+      ["V", 2, -2]
+    ],
+    "gift": "",
+    "mutation": "Gather Amount",
+    "level": 1,
+    "reward": {
+      "type": "TropicalDrink",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC456",
+    "familyId": "family-HC456",
+    "sourceId": "HC456",
+    "name": "Rascal Traps",
+    "effect": "+10% red bomb pollen. Blooms throw Red Bomb",
+    "cells": [
+      ["Z", 0, 0],
+      ["m", 0, 2],
+      ["B", 1, 1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "BloomShaker",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC457",
+    "familyId": "family-HC457",
+    "sourceId": "HC457",
+    "name": "Bluems",
+    "effect": "Blooms throw Blue Boost",
+    "cells": [
+      ["B", 0, 0],
+      ["D", 1, -1],
+      ["m", 1, 1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "BloomShaker",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC458",
+    "familyId": "family-HC458",
+    "sourceId": "HC458",
+    "name": "Honey Buds",
+    "effect": "+10% honey from tokens. Blooms throw Honey Gift",
+    "cells": [
+      ["F", 0, 0],
+      ["e", 0, 2],
+      ["m", 0, 4]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Enzymes",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC459",
+    "familyId": "family-HC459",
+    "sourceId": "HC459",
+    "name": "Duping Dippers",
+    "effect": "Bees throw one of their abilities when sipping from planters",
+    "cells": [
+      ["P", 0, 0],
+      ["B", 1, -1],
+      ["m", 1, 1]
+    ],
+    "gift": "",
+    "mutation": "Ability Rate",
+    "level": 1,
+    "reward": {
+      "type": "CausticWax",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC460",
+    "familyId": "family-HC460",
+    "sourceId": "HC460",
+    "name": "Cosmic Coconuts",
+    "effect": "A caught coconut creates a Shooting Star",
+    "cells": [
+      ["E", 0, 0],
+      ["O", 0, 2],
+      ["j", 0, 4]
+    ],
+    "gift": "EOj",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Coconut",
+      "amount": 10,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC461",
+    "familyId": "family-HC461",
+    "sourceId": "HC461",
+    "name": "Lobbing Links",
+    "effect": "Token Link throws Buzz Bomb",
+    "cells": [
+      ["f", 0, 0],
+      ["b", 1, -3],
+      ["K", 1, -1],
+      ["h", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Whirligig",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC462",
+    "familyId": "family-HC462",
+    "sourceId": "HC462",
+    "name": "Blunter Gatherers",
+    "effect": "+10% blue pollen, +10% bee gather pollen and +5% blue bee attack",
+    "cells": [
+      ["D", 0, 0],
+      ["O", 1, 1],
+      ["G", 2, 2]
+    ],
+    "gift": "",
+    "mutation": "Gather Amount",
+    "level": 1,
+    "reward": {
+      "type": "BlueExtract",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC463",
+    "familyId": "family-HC463",
+    "sourceId": "HC463",
+    "name": "Quick Converters",
+    "effect": "×1.2 convert rate at hive",
+    "cells": [
+      ["e", 0, 0],
+      ["Q", 1, -1],
+      ["B", 1, 1]
+    ],
+    "gift": "",
+    "mutation": "Convert Rate",
+    "level": 1,
+    "reward": {
+      "type": "Enzymes",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC464",
+    "familyId": "family-HC464",
+    "sourceId": "HC464",
+    "name": "Loose Tooth",
+    "effect": "+1 Lion Bee attack. Attacks have a tiny chance to throw a Stinger, increasing with Lion Bee level",
+    "cells": [
+      ["h", 0, 0],
+      ["l", 1, -1],
+      ["l", 1, 1]
+    ],
+    "gift": "",
+    "mutation": "Critical Chance",
+    "level": 1,
+    "reward": {
+      "type": "Stinger",
+      "amount": 10,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC465",
+    "familyId": "family-HC465",
+    "sourceId": "HC465",
+    "name": "Extra Oomphers",
+    "effect": "+25% bomb pollen",
+    "cells": [
+      ["L", 0, 0],
+      ["Z", 0, 2],
+      ["d", 1, 1]
+    ],
+    "gift": "LZd",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "HardWax",
+      "amount": 2,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC466",
+    "familyId": "family-HC466",
+    "sourceId": "HC466",
+    "name": "Liquid Gold",
+    "effect": "Golden bubbles throw Honey Gift",
+    "cells": [
+      ["J", 0, 0],
+      ["N", 1, 1],
+      ["e", 1, 3]
+    ],
+    "gift": "JNe",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Oil",
+      "amount": 2,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC467",
+    "familyId": "family-HC467",
+    "sourceId": "HC467",
+    "name": "Leafy Landmines",
+    "effect": "Leaves throw Buzz Bomb",
+    "cells": [
+      ["V", 0, 0],
+      ["E", 0, 2],
+      ["Z", 1, 1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "JellyBeans",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC468",
+    "familyId": "family-HC468",
+    "sourceId": "HC468",
+    "name": "Blue Barrage",
+    "effect": "+10% blue bomb pollen. Balloons hit by lobs throw Blue Bomb",
+    "cells": [
+      ["M", 0, 0],
+      ["a", 0, 2],
+      ["M", 0, 4]
+    ],
+    "gift": "",
+    "mutation": "Gather Amount",
+    "level": 1,
+    "reward": {
+      "type": "BlueExtract",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC469",
+    "familyId": "family-HC469",
+    "sourceId": "HC469",
+    "name": "Instant Gratification",
+    "effect": "+10% white pollen, +10% unique instant conversion and +10% honey from instant conversion",
+    "cells": [
+      ["e", 0, 0],
+      ["p", 1, -1],
+      ["n", 1, 1],
+      ["k", 2, 0]
+    ],
+    "gift": "epnk",
+    "mutation": "Instant Conversion",
+    "level": 1,
+    "reward": {
+      "type": "CausticWax",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC470",
+    "familyId": "family-HC470",
+    "sourceId": "HC470",
+    "name": "Pentamarks",
+    "effect": "+5% mark ability pollen. Triangulate creates a Shooting Star when it catches at least 5 marks",
+    "cells": [
+      ["p", 0, 0],
+      ["F", 0, 2],
+      ["B", 1, 1],
+      ["X", 2, 0],
+      ["p", 2, 2]
+    ],
+    "gift": "pFBXp",
+    "mutation": "Gather Amount",
+    "level": 1,
+    "reward": {
+      "type": "LoadedDice",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC471",
+    "familyId": "family-HC471",
+    "sourceId": "HC471",
+    "name": "Frog's Farewell",
+    "effect": "+10% bubble pollen and +10% bomb pollen. Disappearing frogs throw Blue Bomb+",
+    "cells": [
+      ["N", 0, 0],
+      ["N", 0, 2],
+      ["N", 1, 1],
+      ["V", 1, 3]
+    ],
+    "gift": "",
+    "mutation": "Gather Amount",
+    "level": 1,
+    "reward": {
+      "type": "SwirledWax",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC472",
+    "familyId": "family-HC472",
+    "sourceId": "HC472",
+    "name": "Greyscale",
+    "effect": "+10% white pollen, +10% white field capacity and +10% bomb pollen",
+    "cells": [
+      ["W", 0, 0],
+      ["p", 1, -1],
+      ["m", 2, -2]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "TropicalDrink",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC473",
+    "familyId": "family-HC473",
+    "sourceId": "HC473",
+    "name": "Bullies",
+    "effect": "×1.2 bomb pollen, +10% unique instant conversion, +10% bee attack and −25% Baby Love duration",
+    "cells": [
+      ["Z", 0, 0],
+      ["i", 1, 1],
+      ["Z", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "Attack",
+    "level": 1,
+    "reward": {
+      "type": "Stinger",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC474",
+    "familyId": "family-HC474",
+    "sourceId": "HC474",
+    "name": "Yellow Magic Orchestra",
+    "effect": "Melody grants +10% honey from tokens and a 25% chance to throw Honey Gift",
+    "cells": [
+      ["X", 0, 0],
+      ["e", 0, 2],
+      ["K", 1, -1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Enzymes",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC475",
+    "familyId": "family-HC475",
+    "sourceId": "HC475",
+    "name": "Walk On The Wild Side",
+    "effect": "×1.1 capacity and +5% pollen per Haste stack. Haste duration −50%",
+    "cells": [
+      ["U", 0, 0],
+      ["l", 0, 2],
+      ["o", 0, 4],
+      ["K", 1, -1],
+      ["L", 1, 1]
+    ],
+    "gift": "UloKL",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "CausticWax",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC476",
+    "familyId": "family-HC476",
+    "sourceId": "HC476",
+    "name": "Forever Young",
+    "effect": "Basic Bees throw Inspire while gathering. ×0.75 pollen",
+    "cells": [
+      ["B", 0, 0],
+      ["i", 1, -1],
+      ["B", 1, 1],
+      ["J", 1, 3],
+      ["B", 2, 0]
+    ],
+    "gift": "BiBJB",
+    "mutation": "Ability Rate",
+    "level": 1,
+    "reward": {
+      "type": "SwirledWax",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC477",
+    "familyId": "family-HC477",
+    "sourceId": "HC477",
+    "name": "Boom, Boom, Boom, Boom!!",
+    "effect": "+10% bomb pollen and +10% unique instant bomb conversion. Bombs throw miniature copies",
+    "cells": [
+      ["I", 0, 0],
+      ["M", 1, 1],
+      ["V", 2, 2],
+      ["a", 3, 3]
+    ],
+    "gift": "IVa",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "BlackBalloon",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC478",
+    "familyId": "family-HC478",
+    "sourceId": "HC478",
+    "name": "Puddle Buddies",
+    "effect": "+10% blue field capacity and +10% blue pollen",
+    "cells": [
+      ["C", 0, 0],
+      ["G", 1, -1],
+      ["N", 2, -2],
+      ["D", 3, -3]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "BlueExtract",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC479",
+    "familyId": "family-HC479",
+    "sourceId": "HC479",
+    "name": "Knock On Wood",
+    "effect": "+10% bomb pollen. A caught coconut throws Buzz Bomb+",
+    "cells": [
+      ["j", 0, 0],
+      ["I", 1, 1],
+      ["B", 1, 3]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Coconut",
+      "amount": 10,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC480",
+    "familyId": "family-HC480",
+    "sourceId": "HC480",
+    "name": "Furry Friends",
+    "effect": "+10% event bee pollen and +10% capacity",
+    "cells": [
+      ["T", 0, 0],
+      ["A", 1, -1],
+      ["S", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "SmoothDice",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC481",
+    "familyId": "family-HC481",
+    "sourceId": "HC481",
+    "name": "Wish Upon a Mark",
+    "effect": "+10% white pollen. Staying in a mark for 5 seconds creates a Shooting Star",
+    "cells": [
+      ["F", 0, 0],
+      ["h", 0, 2],
+      ["D", 0, 4],
+      ["j", 0, 6]
+    ],
+    "gift": "FhDj",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Glitter",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC482",
+    "familyId": "family-HC482",
+    "sourceId": "HC482",
+    "name": "Sprout Slayers",
+    "effect": "×2 damage to sprouts",
+    "cells": [
+      ["E", 0, 0],
+      ["g", 0, 2],
+      ["l", 0, 4]
+    ],
+    "gift": "",
+    "mutation": "Gather Amount",
+    "level": 1,
+    "reward": {
+      "type": "MagicBean",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC483",
+    "familyId": "family-HC483",
+    "sourceId": "HC483",
+    "name": "I Want My Honey And I Want It Now",
+    "effect": "+10% honey from tokens and ×1.2 convert rate",
+    "cells": [
+      ["e", 0, 0],
+      ["F", 1, -1],
+      ["J", 1, 1],
+      ["R", 2, 0]
+    ],
+    "gift": "eFJR",
+    "mutation": "Convert Rate",
+    "level": 1,
+    "reward": {
+      "type": "Enzymes",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC484",
+    "familyId": "family-HC484",
+    "sourceId": "HC484",
+    "name": "Fighter Jet",
+    "effect": "+10% white pollen, +10% white field capacity and +10% unique instant conversion. Triangulate throws Buzz Bomb+",
+    "cells": [
+      ["p", 0, 0],
+      ["I", 1, -5],
+      ["j", 1, -3],
+      ["n", 1, -1],
+      ["p", 2, 0]
+    ],
+    "gift": "pIjnp",
+    "mutation": "Movespeed",
+    "level": 1,
+    "reward": {
+      "type": "WhiteBalloon",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC485",
+    "familyId": "family-HC485",
+    "sourceId": "HC485",
+    "name": "Trampoline",
+    "effect": "+10% white pollen. Lobs rebound off Triangulates",
+    "cells": [
+      ["p", 0, 0],
+      ["a", 0, 2],
+      ["p", 0, 4]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Coconut",
+      "amount": 10,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC486",
+    "familyId": "family-HC486",
+    "sourceId": "HC486",
+    "name": "True Blue",
+    "effect": "+10% blue pollen, +10% blue bomb pollen and +10% blue field capacity",
+    "cells": [
+      ["J", 0, 0],
+      ["d", 0, 2],
+      ["D", 1, -1],
+      ["H", 1, 1],
+      ["L", 2, 0],
+      ["G", 2, 2]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "BlueExtract",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC487",
+    "familyId": "family-HC487",
+    "sourceId": "HC487",
+    "name": "Bubblegum Grenades",
+    "effect": "+5% honey per goo. Popping bubbles over goo consumes it for extra pollen, a Buzz Bomb+ throw and damage to nearby enemies",
+    "cells": [
+      ["G", 0, 0],
+      ["F", 1, -1],
+      ["R", 1, 1],
+      ["a", 2, 0]
+    ],
+    "gift": "F",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Glue",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC488",
+    "familyId": "family-HC488",
+    "sourceId": "HC488",
+    "name": "Degunkulation",
+    "effect": "+10% white pollen. Triangulate consumes goo for ×1.1–2 pollen",
+    "cells": [
+      ["p", 0, 0],
+      ["p", 0, 2],
+      ["e", 1, -1]
+    ],
+    "gift": "ppe",
+    "mutation": "Ability Rate",
+    "level": 1,
+    "reward": {
+      "type": "Glue",
+      "amount": 2,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC489",
+    "familyId": "family-HC489",
+    "sourceId": "HC489",
+    "name": "On The Mark",
+    "effect": "Marks throw Buzz Bomb when hit by Petal Shuriken, Gummyball or Tidal Wave",
+    "cells": [
+      ["j", 0, 0],
+      ["j", 1, 1],
+      ["O", 2, 2]
+    ],
+    "gift": "jjO",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Glue",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC490",
+    "familyId": "family-HC490",
+    "sourceId": "HC490",
+    "name": "The Accelerators",
+    "effect": "Each Color Boost stack adds 10% pollen of its color. Color Boost duration ×0.5",
+    "cells": [
+      ["Y", 0, 0],
+      ["X", 1, -1],
+      ["D", 2, 0]
+    ],
+    "gift": "YXD",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "PurplePotion",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC491",
+    "familyId": "family-HC491",
+    "sourceId": "HC491",
+    "name": "Fleeting Tune",
+    "effect": "Melody adds 50% critical power. Melody duration ×0.5",
+    "cells": [
+      ["X", 0, 0],
+      ["b", 0, 2],
+      ["K", 1, -1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Oil",
+      "amount": 2,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC492",
+    "familyId": "family-HC492",
+    "sourceId": "HC492",
+    "name": "The Overclockers",
+    "effect": "×2 duped ability pollen, +50% unique instant duped ability conversion and ×0.5 duped ability token duration",
+    "cells": [
+      ["X", 0, 0],
+      ["P", 0, 2],
+      ["L", 0, 4]
+    ],
+    "gift": "XPL",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "RoboPass",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC493",
+    "familyId": "family-HC493",
+    "sourceId": "HC493",
+    "name": "Aphid Hunters",
+    "effect": "+5% bee attack and ×2 damage to aphids. Aphids drop a Stinger",
+    "cells": [
+      ["E", 0, 0],
+      ["l", 0, 2],
+      ["I", 1, 1]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Stinger",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC494",
+    "familyId": "family-HC494",
+    "sourceId": "HC494",
+    "name": "White Out",
+    "effect": "+10% unique instant Triangulate conversion and +20% unique instant bomb conversion. Caught lobbed bombs have a 10% chance to throw White Boost",
+    "cells": [
+      ["p", 0, 0],
+      ["O", 1, -1],
+      ["V", 2, -2]
+    ],
+    "gift": "",
+    "mutation": "Instant Conversion",
+    "level": 1,
+    "reward": {
+      "type": "Glue",
+      "amount": 2,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC495",
+    "familyId": "family-HC495",
+    "sourceId": "HC495",
+    "name": "Out Of Reach",
+    "effect": "+25% lob ability pollen. Token Link throws Buzz Bomb+ twice and stops collecting tokens",
+    "cells": [
+      ["h", 0, 0],
+      ["b", 0, 2],
+      ["f", 1, 3]
+    ],
+    "gift": "hbf",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "AtomicTreat",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC496",
+    "familyId": "family-HC496",
+    "sourceId": "HC496",
+    "name": "Fertile Fields",
+    "effect": "Field Boost limit +1",
+    "cells": [
+      ["B", 0, 0],
+      ["A", 1, 1],
+      ["Q", 2, 2],
+      ["O", 3, 3]
+    ],
+    "gift": "",
+    "mutation": "Gather Amount",
+    "level": 1,
+    "reward": {
+      "type": "Glitter",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC497",
+    "familyId": "family-HC497",
+    "sourceId": "HC497",
+    "name": "Double Time",
+    "effect": "Ability tokens have a 10% chance to throw copies. Token lifespan ×0.5 for abilities",
+    "cells": [
+      ["F", 0, 0],
+      ["E", 1, -1],
+      ["P", 1, 1]
+    ],
+    "gift": "FEP",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "JellyBeans",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC498",
+    "familyId": "family-HC498",
+    "sourceId": "HC498",
+    "name": "Reaction Time",
+    "effect": "×1.25 capacity and ×0.5 ability token lifespan",
+    "cells": [
+      ["E", 0, 0],
+      ["F", 1, -1],
+      ["H", 1, 1],
+      ["X", 2, 0]
+    ],
+    "gift": "EFHX",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "Whirligig",
+      "amount": 10,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC499",
+    "familyId": "family-HC499",
+    "sourceId": "HC499",
+    "name": "Shuriken Shards",
+    "effect": "Bubbles popped by Petal Shuriken or Tidal Wave throw Blue Bomb",
+    "cells": [
+      ["L", 0, 0],
+      ["G", 1, 1],
+      ["L", 2, 2]
+    ],
+    "gift": "LGL",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "BlueExtract",
+      "amount": 3,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC500",
+    "familyId": "family-HC500",
+    "sourceId": "HC500",
+    "name": "The Main Event",
+    "effect": "×1.05 event bee pollen, ×1.05 pollen, ×1.05 capacity and ×1.05 convert rate",
+    "cells": [
+      ["R", 0, 0],
+      ["T", 0, 2],
+      ["A", 1, -1],
+      ["s", 1, 3],
+      ["Q", 2, 0],
+      ["S", 2, 2]
+    ],
+    "gift": "",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "SuperSmoothie",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC501",
+    "familyId": "family-HC501",
+    "sourceId": "HC501",
+    "name": "Bleached Boosters",
+    "effect": "×1.05 white pollen, ×1.05 bomb pollen and ×1.05 Coconut Field pollen",
+    "cells": [
+      ["l", 0, 0],
+      ["V", 0, 2],
+      ["O", 1, -1],
+      ["i", 1, 1],
+      ["j", 2, 0]
+    ],
+    "gift": "lVOij",
+    "mutation": "",
+    "level": 1,
+    "reward": {
+      "type": "TropicalDrink",
+      "amount": 1,
+      "category": "Eggs"
+    }
+  },
+  {
+    "id": "variant-HC502",
+    "familyId": "family-HC502",
+    "sourceId": "HC502",
+    "name": "Culling Polygons",
+    "effect": "+20% Triangulate pollen. Triangulate consumes each trapped flame or bubble to throw one Buzz Bomb+ per target",
+    "cells": [
+      ["o", 0, 0],
+      ["p", 1, 1],
+      ["G", 2, 0]
+    ],
+    "gift": "",
+    "mutation": "Energy",
+    "level": 1,
+    "reward": {
+      "type": "Micro-Converter",
+      "amount": 5,
+      "category": "Eggs"
+    }
+  }
+]

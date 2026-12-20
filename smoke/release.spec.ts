@@ -226,6 +226,8 @@ test("Alpha release appears once after a 0.13 upgrade and has Ukrainian tool lab
       localStorage.setItem("bsscomb.changelog.read", "0.13");
   });
   await p.goto("/");
+  await expect(p.locator("#news17 .tag4")).toHaveText("Performance update");
+  await expect(p.locator("#news17")).toContainText("Alpha 0.2.3 · 18 Dec 2026");
   await expect(p.locator("#news17")).toContainText("Alpha 0.2.2 · 17 Dec 2026");
   await expect(p.locator("#news17")).toContainText("Alpha 0.2.1 · 16 Dec 2026");
   await expect(p.locator("#news17")).toContainText("Alpha 0.2.0 · 16 Dec 2026");
@@ -245,8 +247,13 @@ test("Alpha release appears once after a 0.13 upgrade and has Ukrainian tool lab
   await p.keyboard.press("Escape");
   await p.click("#change17");
   await expect(p.locator("#detail17")).toContainText(
-    "Alpha 0.2.2 · 17 груд. 2026",
+    "Alpha 0.2.3 · 18 груд. 2026",
   );
+  await p.selectOption("#filter17", "4");
+  await expect(p.locator("#detail17 .tag4")).toHaveText(
+    "Оновлення продуктивності",
+  );
+  await expect(p.locator("#detail17")).toContainText("раз за кадр");
   await p.fill("#search17", "спорядження");
   await p.selectOption("#filter17", "0");
   await expect(p.locator("#detail17")).toContainText("41 предмета");

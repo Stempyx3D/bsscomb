@@ -1,10 +1,20 @@
 # Development handoff
 
-## Performance overhaul (development branch)
+## Alpha 0.2.3 performance update pending review, 20 December 2026
 
 Run `corepack pnpm build` and then `node scripts/performance.mjs` with Playwright Chromium installed. The script uses local previews and disposable browser contexts. It measures synchronous event handling plus a forced layout with one warmup and 20 samples per action. The phone profile uses a 390 × 844 viewport and 4× CPU throttling. The 20-tab case adds 19 empty hives and returns to the starter hive. The numbers exclude paint, input delivery, asynchronous saves and network time. They are diagnostic, not pass/fail thresholds or physical-device measurements.
 
 The editor retains SVG slots, defers hidden catalog panes and indexes resolved combos by slot. Drag previews, pan and wheel zoom coalesce within a frame. Undo snapshots reuse packed data without changing the stored format or delaying saves. Regression coverage is in `smoke/slice3.spec.ts`. Verify full-hive drags, long history and real phone frame times before making release claims.
+
+## Alpha 0.2.3 Test Realm catalog pending review, 18 December 2026
+
+The editor uses a local snapshot of [Mixante](https://hive-combos.mixante.workers.dev/) in `data/combinations/test-realm.json`. This community dataset is provisional. It does not establish live game behavior. The pinned archive remains the baseline. No network access is needed in the app.
+
+- 200 oriented layouts, including 75 additions (HC428–HC502). The first 125 retain their indexes and IDs. Limit Breakers, The Handsome and The Three Kings have new names. Both Quick Converters are searchable by HC ID.
+- 63 require Gifted members, 53 require a mutation and 17 require both. All list level 1. Rewards are separate from hive bonuses. No Beequip or numeric mutation threshold is listed. Apply the mutation category to every member. Accept equivalent flat and percent rolls and default to percent on placement. Convert Rate maps to the editor’s Convert amount.
+- Cells use the first slot as origin. Subtract its column and doubled height from each slot, adding one to doubled rows in even columns before subtraction. Gifted codes cover all copies of each marked species in this snapshot.
+- HC356 now requires a Gifted Baby center. Import keeps existing Shy centers and drops obsolete membership. Stored legacy groups become five individual bees. Back up a project before opening it in a newer editor. Older builds lack the new IDs.
+- Run the standard tests for placement, archived IDs, current requirements, translation coverage, legacy imports and catalog search. Existing overlap rules remain provisional.
 
 ## Alpha 0.2.2 pending review
 

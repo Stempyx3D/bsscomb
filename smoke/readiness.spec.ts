@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import {
   alphaVersion,
   releaseEntry,
+  release022,
   release021,
   release020,
   release010,
@@ -40,6 +41,7 @@ for (const [width, height] of [
       // archive, all CSS, the older notes and the original pixel thresholds.
       const fixture = (await readFile(alpha, "utf8"))
         .replace("13 Dec 2026", releaseEntry[4][0])
+        .replace("'Removed']", "'Removed','Performance update']")
         .replaceAll("Alpha 0.13", "Alpha " + alphaVersion)
         .replace(
           "Pick a bee from the catalog or use Brush to fill empty slots.",
@@ -54,6 +56,8 @@ for (const [width, height] of [
           "const releases17=[",
           "const releases17=[" +
             JSON.stringify(releaseEntry) +
+            "," +
+            JSON.stringify(release022) +
             "," +
             JSON.stringify(release021) +
             "," +

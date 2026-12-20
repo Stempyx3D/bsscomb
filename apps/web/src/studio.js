@@ -16,21 +16,44 @@ import {
   alphaVersion,
   releaseLabel,
   releaseEntry,
+  release022,
   release021,
   release020,
   release010,
 } from "./version";
 /* global Event,queueMicrotask,structuredClone,document,matchMedia,window,innerWidth,innerHeight,requestAnimationFrame,DOMPoint,clearTimeout,setTimeout,performance,MouseEvent,ResizeObserver,MutationObserver,crypto,FormData,Blob,URL,navigator,File,confirm,Image,ClipboardItem */
 import ukExtra from "./uk.json";
-import { bonuses, catalog10, mutations, mut10, mutationColors } from "./rules";
-import { catalog } from "../../../packages/game-data/src";
+import {
+  bonuses,
+  matchesMutation,
+  mutations,
+  mut10,
+  mutationColors,
+} from "./rules";
+import { catalog } from "../../../packages/game-data/src/testRealm";
 import { translateFile } from "./persistence";
 const favoriteIcon =
   '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 3.1 6.5 7.1 1-5.1 5 .98 7.1L12 18.2l-6.08 3.4 1-7.1-5.12-5 7.1-1Z"/></svg>';
 const species = catalog.species;
 export function mount(store, png) {
   const recipes = catalog.variants.map(
-    ({ id, familyId, name, effect, offsets }) => ({
+    ({
+      id,
+      familyId,
+      name,
+      effect,
+      offsets,
+      sourceId,
+      gift,
+      mutation,
+      level,
+      reward,
+    }) => ({
+      sourceId,
+      gift,
+      mutation,
+      level,
+      reward,
       id,
       familyId,
       name,
@@ -265,21 +288,12 @@ export function mount(store, png) {
       "Needs mutation",
       "Needs both",
     ];
-    const familyCounts = frequencies(recipes.map((r) => r.familyId));
+    const nameCounts = frequencies(recipes.map((r) => r.name));
     recipes.forEach((r, i) => {
       r.i = i;
-      if (["variant-e00e11e22", "variant-l02l00l11"].includes(r.id))
-        r.effect += " · Conflicting reports";
       r.tags = Object.keys(effects).filter((k) => effects[k].test(r.effect));
       if (!r.tags.length) r.tags.push("Other");
-      r.title =
-        r.name +
-        (familyCounts[r.familyId] > 1
-          ? " · " +
-            (1 +
-              recipes.slice(0, i).filter((x) => x.familyId === r.familyId)
-                .length)
-          : "");
+      r.title = nameCounts[r.name] > 1 ? r.name + " · " + r.sourceId : r.name;
       r.req = frequencies(r.cells.map((c) => c[0]));
       r.names = Object.entries(r.req)
         .map(([b, n]) => nameOf(b) + (n > 1 ? " ×" + n : ""))
@@ -396,13 +410,14 @@ export function mount(store, png) {
     }
     // One owner per slot. Explicit placement wins, then stable catalog and path order.
 
-    recipes.forEach((r, i) => {
-      const [seq, g, m] = catalog10[i];
-      if (r.cells.map((c) => c[0]).join("") !== seq)
-        throw Error("Catalog mismatch " + i);
-      r.gift = g;
+    recipes.forEach((r) => {
+      const { gift: g, mutation: m } = r;
       r.mut = mut10[m] || "";
       r.search +=
+        " " +
+        r.sourceId.toLowerCase() +
+        " " +
+        m.toLowerCase() +
         " " +
         (g ? "gifted " : "") +
         (m ? "mutation " + r.mut.toLowerCase() : "");
@@ -412,7 +427,7 @@ export function mount(store, png) {
         m = [];
       p.forEach((j, k) => {
         if (r.gift.includes(r.cells[k][0]) && !data[j].gifted) g.push(j);
-        if (r.mut && data[j].mutation !== r.mut) m.push(j);
+        if (r.mut && !matchesMutation(data[j].mutation, r.mut)) m.push(j);
       });
       return {
         g,
@@ -523,6 +538,13 @@ export function mount(store, png) {
       );
     }
     const slotNames10 = (a) => a.map(label).join(", ");
+    function mutationRequirement(r) {
+      if (!r.mut) return tr10("None");
+      const flat = r.mut.replace(/ %$/, "");
+      return mutations.includes(flat)
+        ? tr10(flat) + " / " + tr10(r.mut)
+        : tr10(r.mut);
+    }
     function reqCard10(r) {
       if (!r.gift && !r.mut) return "";
       const d = !r.hits.length && r.need;
@@ -540,7 +562,7 @@ export function mount(store, png) {
           : "",
         r.mut
           ? "M · " +
-            tr10(r.mut) +
+            mutationRequirement(r) +
             " · " +
             (d ? (d.m.length ? slotNames10(d.m) : "✓") : tr10("All bees"))
           : "",
@@ -553,7 +575,7 @@ export function mount(store, png) {
               ? '<span class="mark16" style="color:' +
                 mutationColors[r.mut] +
                 '" title="' +
-                esc(tr10(r.mut)) +
+                esc(mutationRequirement(r)) +
                 '">M</span>' +
                 esc(v.slice(1))
               : esc(v),
@@ -1636,7 +1658,7 @@ export function mount(store, png) {
     // Use the same one-unit default as the manual requirement repair.
     function comboTraits(r, k, t) {
       const gift = r.gift.includes(r.cells[k][0]) && !t.gifted;
-      const mutate = r.mut && t.mutation !== r.mut;
+      const mutate = r.mut && !matchesMutation(t.mutation, r.mut);
       if (!gift && !mutate) return t;
       return {
         ...t,
@@ -1676,7 +1698,7 @@ export function mount(store, png) {
         if (reuse || unique) {
           const rank = (i) =>
             Number(r.gift.includes(v) && !traits[i].gifted) +
-            Number(!!r.mut && traits[i].mutation !== r.mut);
+            Number(!!r.mut && !matchesMutation(traits[i].mutation, r.mut));
           for (let n = 0; n < pool.length; n++)
             if (eligible(pool[n]) && (j < 0 || rank(pool[n]) < rank(pool[j])))
               j = n;
@@ -3356,7 +3378,7 @@ export function mount(store, png) {
       if (lit >= 0 && !list.includes(recipes[lit])) untrace();
       if (opened >= 0 && !list.includes(recipes[opened])) opened = -1;
       if (combosDirty) return;
-      $("cc").textContent = list.length + " of 125 patterns";
+      $("cc").textContent = list.length + " of " + recipes.length + " patterns";
       if (list.length) {
         renderCombos(list, collapsedGroups.has(-1));
       } else {
@@ -4008,7 +4030,10 @@ export function mount(store, png) {
         tr10("Gifted") +
           " · " +
           (r.gift ? [...new Set(r.gift)].map(nameOf).join(", ") : tr10("None")),
-        tr10("Mutation") + " · " + tr10(r.mut || "None"),
+        tr10("Mutation") +
+          " · " +
+          mutationRequirement(r) +
+          (r.mut ? " (" + tr10("All required bees") + ")" : ""),
       ];
     }
     function showCombo(r, button) {
@@ -4018,6 +4043,7 @@ export function mount(store, png) {
       const [g, m] = requirements(r);
       $("beeProfile").innerHTML = `<h2 id="beeHeading">${esc(r.title)}</h2>
         <div class="comboPortrait">${r.icon}</div>
+        <div class="profileRate">${esc(r.sourceId)} · ${tr10("Level")} ${r.level}</div>
         <h3>${tr10("Required bees")}</h3>
         <div class="requiredBees">${Object.entries(r.req)
           .map(
@@ -4032,6 +4058,7 @@ export function mount(store, png) {
           .join("")}</div>
         <div class="profileRate">${esc(g)}</div><div class="profileRate">${esc(m)}</div>
         <div class="giftBonus"><b>${tr10("Hive bonus")}</b><div>${t10(r.effect)}</div></div>
+        <div class="profileRate">${tr10("Reward")} · ${r.reward.amount} × ${esc(r.reward.type.replace(/([a-z])([A-Z])/g, "$1 $2"))}</div>
         ${r.hits.length ? "<p>" + tr10("Active") + " · " + slotNames10(r.hits[0]) + "</p>" : ""}`;
       openProfile(button);
     }
@@ -4714,7 +4741,7 @@ export function mount(store, png) {
       }
       const kept = Array.isArray(x.kept)
         ? x.kept
-            .slice(0, 125)
+            .slice(0, recipes.length)
             .filter(
               (t) =>
                 Array.isArray(t) &&
@@ -6570,7 +6597,12 @@ Settings could not be saved|Не вдалося зберегти налашту�
               5: "Select and your default tool stay visible.",
               6: "Choose a shortcut, then press a letter or number. Esc cancels.",
               7: "Turning off autosave keeps the last local recovery copy.",
-              10: releaseLabel + " · " + tr10("125 Test Realm patterns"),
+              10:
+                releaseLabel +
+                " · " +
+                recipes.length +
+                " " +
+                tr10("Test Realm patterns"),
             }[i];
             return (
               '<section class="prefSection"><h3>' +
@@ -9178,6 +9210,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
 
     const releases17 = [
       releaseEntry,
+      release022,
       release021,
       release020,
       release010,
@@ -9440,8 +9473,14 @@ Settings could not be saved|Не вдалося зберегти налашту�
       const uk = cfg.lang !== "English",
         L = (en, ua) => (uk ? ua : en);
       const names = uk
-        ? ["Додано", "Покращено", "Виправлено", "Видалено"]
-        : ["Added", "Improved", "Fixed", "Removed"];
+        ? [
+            "Додано",
+            "Покращено",
+            "Виправлено",
+            "Видалено",
+            "Оновлення продуктивності",
+          ]
+        : ["Added", "Improved", "Fixed", "Removed", "Performance update"];
       const history = mode === "all",
         welcome = mode === "welcome";
       const num = releases17.findIndex((r) => r[0] === last17);
@@ -9544,6 +9583,8 @@ Settings could not be saved|Не вдалося зберегти налашту�
                 (
                   "Alpha " +
                   r.slice(0, 3).join(" ") +
+                  " " +
+                  entries.map(([k]) => names[k]).join(" ") +
                   " " +
                   entries.flat().join(" ")
                 )

@@ -389,7 +389,7 @@ test("selection and level changes keep slots mounted and defer hidden combo card
   expect(await original!.evaluate((el) => el.isConnected)).toBe(true);
   await expect(combos).toHaveCount(0);
   await p.click("[data-category=comboPane]");
-  await expect(combos).toHaveCount(125);
+  await expect(combos).toHaveCount(200);
   const last = await combos.last().elementHandle();
   await p.click("#undo");
   await expect(p.locator(cell(45))).toHaveAccessibleName(/Level 17/);
@@ -397,6 +397,33 @@ test("selection and level changes keep slots mounted and defer hidden combo card
   await p.click("[data-category=beePane]");
   await p.click("#redo");
   await p.click("[data-category=comboPane]");
-  await expect(combos).toHaveCount(125);
+  await expect(combos).toHaveCount(200);
   await expect(p.locator(cell(45))).toHaveAccessibleName(/Level 22/);
+});
+
+test("Test Realm search distinguishes duplicate names and shows rewards separately", async ({
+  page: p,
+}) => {
+  await p.click("[data-category=comboPane]");
+  await p.fill("#cq", "Quick Converters");
+  await expect(p.locator(".comboOpen")).toHaveCount(2);
+  for (const id of ["HC417", "HC463"]) {
+    await p.fill("#cq", id);
+    await p.click(".comboOpen");
+    await expect(p.locator("#beeHeading")).toContainText(id);
+    await expect(p.locator("#beeProfile")).toContainText(
+      "Convert amount / Convert amount %",
+    );
+    await p.click("#closeBee");
+  }
+  await p.fill("#cq", "HC502");
+  await p.click(".comboOpen");
+  for (const text of [
+    "Culling Polygons",
+    "Energy %",
+    "All required bees",
+    "5 × Micro-Converter",
+    "+20% Triangulate pollen",
+  ])
+    await expect(p.locator("#beeProfile")).toContainText(text);
 });
