@@ -10,6 +10,32 @@ function retiredFlower(recipe, members) {
   );
 }
 
+// HC372, HC395 and HC458 used a straight column before Dec 20.
+// Keep the same member order for stored items, but retire the old placement.
+const bentColumns = new Set([
+  "variant-b04O02i00",
+  "variant-h04a02m00",
+  "variant-HC458",
+]);
+function formerColumn(r, slots, h) {
+  return (
+    bentColumns.has(r.id) &&
+    slots.length === 3 &&
+    slots.every((j, k) => j === slots[0] - 5 * k && h[j] === r.cells[k][0])
+  );
+}
+export function retiredPriority(r, index, h) {
+  // The former path list ran from anchor 10 to 49 in slot order.
+  return (
+    bentColumns.has(r.id) &&
+    Number.isInteger(index) &&
+    index >= 0 &&
+    index < 40 &&
+    formerColumn(r, [index + 10, index + 5, index], h) &&
+    !r.paths[index]?.every((j, k) => h[j] === r.cells[k][0])
+  );
+}
+
 // One identity namespace per frame, including nested and equipped items.
 export function readRoster(state, codes, recipes, newId) {
   const ids = new Set();
@@ -268,6 +294,7 @@ export function workspaceFrame(state, recipes) {
       r.paths.some((p) => p.every((j, k) => slots[k] === j))
     )
       return null;
+    if (index < 0 && formerColumn(r, slots, state.h)) return null;
     if (index < 0) throw Error("Invalid combo members.");
     return [r.i, index];
   }

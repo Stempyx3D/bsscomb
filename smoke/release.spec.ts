@@ -366,3 +366,47 @@ test("placement never reconfigures a locked bee", async ({ page: p }) => {
   expect(result.traits[22]).toEqual(state.traits[22]);
   expect(result.l).toEqual([22]);
 });
+
+test("A full gifted hive reuses labels across drag previews, drop and undo", async ({
+  page: p,
+}) => {
+  await start(p);
+  const state = await project(p);
+  for (let i = 0; i < 50; i++) {
+    state.h[i] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstBBBB"[i];
+    state.traits[i] = {
+      ...state.traits[45],
+      id: "bee-" + i,
+      level: 15 + (i % 5),
+      gifted: true,
+    };
+  }
+  await p.setInputFiles("#read8", {
+    name: "full.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ version: 1, name: "Full", state })),
+  });
+  const tags = p.locator("#levelLayer .levelTag");
+  await expect(tags).toHaveCount(50);
+  const original = await tags.elementHandles();
+  const move = async (i: number) => {
+    const r = (await p.locator('[data-cell="' + i + '"]').boundingBox())!;
+    await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+  };
+  await move(46);
+  await p.mouse.down();
+  for (const i of [47, 48, 49, 47]) {
+    await move(i);
+    await expect(tags.nth(46)).toHaveText(String(15 + (i % 5)));
+    await expect(tags.nth(i)).toHaveText("16");
+  }
+  await p.mouse.up();
+  await expect(p.locator("#singleGhost")).toHaveCount(0);
+  await expect(tags.nth(46)).toHaveText("17");
+  await p.click("#undo");
+  await expect(tags.nth(46)).toHaveText("16");
+  await expect(tags.nth(47)).toHaveText("17");
+  expect(
+    await p.evaluate((nodes) => nodes.every((el) => el.isConnected), original),
+  ).toBe(true);
+});

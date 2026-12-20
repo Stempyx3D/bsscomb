@@ -10,6 +10,7 @@ import {
   projectFrame,
   workspaceFrame,
   readRoster,
+  retiredPriority,
   placement,
   withdraw,
 } from "./inventory";
@@ -440,8 +441,8 @@ export function mount(store, png) {
         type: g.length && m.length ? 5 : g.length ? 3 : 4,
       };
     }
-    // Skip recipes with absent species, without changing priority or path order.
-    const requiredSpecies = recipes.map((r) => Object.keys(r.req));
+    // Preview frames share eligibility with the board. The index compares
+    // consecutive inputs, so cancellation needs no special rollback.
     const indexedPaths = pathIndex(recipes, req10);
     function resolvePatterns(
       values,
@@ -481,27 +482,12 @@ export function mount(store, png) {
         )
           test(r, p);
       }
-      if (values === hive && data === traits) {
-        const eligible = indexedPaths(values, data);
-        for (const r of recipes)
-          for (const { p, req } of eligible[r.i]) {
-            if (hits[r.i].length) break;
-            if (priority?.p !== p) test(r, p, req);
-          }
-        return { hits, blocked, pending };
-      }
-      const present = new Set(values);
-      for (const r of recipes) {
-        if (
-          hits[r.i].length ||
-          !requiredSpecies[r.i].every((v) => present.has(v))
-        )
-          continue;
-        for (const p of r.paths) {
-          if (priority?.p !== p) test(r, p);
+      const eligible = indexedPaths(values, data);
+      for (const r of recipes)
+        for (const { p, req } of eligible[r.i]) {
           if (hits[r.i].length) break;
+          if (priority?.p !== p) test(r, p, req);
         }
-      }
       return { hits, blocked, pending };
     }
     function pending10(r) {
@@ -673,7 +659,15 @@ export function mount(store, png) {
       };
     }
     // Remove common edges and offset the closed boundary inwards.
+    // A recipe's slot coordinates are immutable, including during previews.
+    const contourCache = new WeakMap();
     function contour(path, inset = 10.8) {
+      let cache = contourCache.get(path);
+      if (!cache) contourCache.set(path, (cache = new Map()));
+      if (!cache.has(inset)) cache.set(inset, contourPath(path, inset));
+      return cache.get(inset);
+    }
+    function contourPath(path, inset) {
       const edges = new Map();
       for (const i of path) {
         const [x, y] = point(i);
@@ -778,30 +772,62 @@ export function mount(store, png) {
         "</text>"
       );
     }
+    // Levels always paint above ghosts and contours. Keep the text nodes
+    // mounted so moving one bee does not invalidate every label on the hive.
+    const levelNodes = [];
+    function underLevels(markup) {
+      const layer = $("levelLayer");
+      if (layer) layer.insertAdjacentHTML("beforebegin", markup);
+      else svg.insertAdjacentHTML("beforeend", markup);
+    }
     function levelLayer(values = hive, data = traits) {
-      $("levelLayer")?.remove();
-      if (!prefs.levels) return;
-      const tags = values
-        .map((v, i) =>
-          v === "-"
-            ? ""
-            : '<g data-level-slot="' +
-              i +
-              '" transform="translate(' +
-              point(i) +
-              ')" opacity="' +
-              (values === hive ? cell(i).getAttribute("opacity") : 1) +
-              '">' +
-              numberArt(data[i]) +
-              "</g>",
-        )
-        .join("");
-      svg.insertAdjacentHTML(
-        "beforeend",
-        '<g id="levelLayer" pointer-events="none" aria-hidden="true">' +
-          tags +
-          "</g>",
-      );
+      let layer = $("levelLayer");
+      if (!prefs.levels) {
+        layer?.remove();
+        return;
+      }
+      if (!layer) {
+        svg.insertAdjacentHTML(
+          "beforeend",
+          '<g id="levelLayer" pointer-events="none" aria-hidden="true"></g>',
+        );
+        layer = $("levelLayer");
+      }
+      let cursor = layer.firstElementChild;
+      for (let i = 0; i < values.length; i++) {
+        let node = levelNodes[i];
+        if (values[i] === "-") {
+          if (node === cursor) cursor = cursor.nextElementSibling;
+          node?.remove();
+          continue;
+        }
+        const t = data[i];
+        if (!node) {
+          node = levelNodes[i] = document.createElementNS(
+            svg.namespaceURI,
+            "g",
+          );
+          node.dataset.levelSlot = i;
+          node.setAttribute("transform", "translate(" + point(i) + ")");
+          node.innerHTML = numberArt(t);
+        }
+        const tag = node.firstElementChild;
+        if (tag.textContent !== String(t.level))
+          tag.textContent = String(t.level);
+        setAttr(
+          tag,
+          "fill",
+          (prefs.mutations && mutationColors[t.mutation]) || "#ffffff",
+        );
+        setAttr(
+          node,
+          "opacity",
+          values === hive ? cell(i).getAttribute("opacity") : "1",
+        );
+        if (node.style.opacity) node.style.opacity = "";
+        if (cursor === node) cursor = cursor.nextElementSibling;
+        else layer.insertBefore(node, cursor);
+      }
     }
     function renderPrefs() {
       const rowNames = {
@@ -1872,8 +1898,7 @@ export function mount(store, png) {
       py = 0;
     function placeView(x, y) {
       if (adding?.paused) requestAnimationFrame(position9);
-      const w = svg.offsetWidth || svg.getBoundingClientRect().width,
-        h = svg.getBoundingClientRect().height;
+      const { width: w, height: h } = svg.getBoundingClientRect();
       const ax = Math.max(0, (boxEl.clientWidth - w) / 2) + w * 0.35,
         ay = h * 0.35;
       px = Math.max(-ax, Math.min(ax, x));
@@ -2065,7 +2090,6 @@ export function mount(store, png) {
       boxEl.classList.remove("dragging", "invalid");
     }
     function feedback(next, slots, invalid = "", data = traits) {
-      clearFeedback();
       const affected = new Set(slots),
         gain = [],
         loss = [],
@@ -2091,7 +2115,8 @@ export function mount(store, png) {
           for (const p of r.hits)
             if (!after.includes(p)) for (const j of p) lost.add(j);
         }
-      const all = new Set([...affected, ...fresh, ...lost]);
+      const all = new Set([...affected, ...fresh, ...lost, ...gesture.src]);
+      $("effects")?.remove();
       boxEl.classList.add("dragging");
       boxEl.classList.toggle("invalid", !!invalid);
       for (let j = 0; j < 50; j++)
@@ -2102,19 +2127,14 @@ export function mount(store, png) {
         slots
           .map((j) => edge(j, invalid ? "#ff6e6e" : "#ffcd55", 1.04))
           .join("");
-      svg.insertAdjacentHTML(
-        "beforeend",
+      underLevels(
         '<g id="effects" pointer-events="none" aria-hidden="true">' +
           marks +
           "</g>",
       );
-      if ($("levelLayer")) svg.append($("levelLayer"));
+
       const info = $("delta");
-      const bottom = boxEl.getBoundingClientRect().bottom;
-      info.classList.toggle(
-        "above",
-        slots.some((j) => cell(j).getBoundingClientRect().bottom > bottom - 74),
-      );
+      info.classList.toggle("above", gesture.above);
       info.innerHTML = invalid
         ? '<span class="loss">' + esc(invalid) + "</span>"
         : "<b>" +
@@ -2208,8 +2228,7 @@ export function mount(store, png) {
     }
     function ghost(h, data, slots) {
       $("singleGhost")?.remove();
-      svg.insertAdjacentHTML(
-        "beforeend",
+      underLevels(
         '<g id="singleGhost" pointer-events="none" aria-hidden="true" opacity=".74">' +
           [...new Set(slots)]
             .map(
@@ -2235,7 +2254,16 @@ export function mount(store, png) {
       stopHold();
       d.started = true;
       if (!d.box) {
+        const above = (slots) => {
+          const bottom = boxEl.getBoundingClientRect().bottom;
+          return slots.some(
+            (j) => cell(j).getBoundingClientRect().bottom > bottom - 74,
+          );
+        };
         if (d.src.some((i) => locked.has(i))) {
+          if (d.blocked) return;
+          d.blocked = true;
+          d.above = above(d.src);
           feedback(null, d.src, "Locked slot");
           return;
         }
@@ -2265,8 +2293,9 @@ export function mount(store, png) {
         d.store = store;
         zone.classList.toggle("over", d.store);
         d.to = destination(d, j);
+        d.above = above(d.to || [j < 0 ? d.i : j]);
         $("singleGhost")?.remove();
-        levelLayer();
+        if (!d.to || j === d.i) levelLayer();
         d.src.forEach((i) => cell(i).classList.toggle("leaving", d.store));
         if (d.store || j === d.i) {
           clearFeedback();
@@ -2285,12 +2314,12 @@ export function mount(store, png) {
           data = relocate(traits, d.src, d.to);
         ghost(next, data, [...d.src, ...d.to]);
         feedback(next, d.to, "", data);
-        d.src.forEach((i) => cell(i).classList.add("inPlay"));
       } else {
         const x = Math.min(d.x, e.clientX),
           y = Math.min(d.y, e.clientY),
           w = Math.abs(d.x - e.clientX),
           h = Math.abs(d.y - e.clientY);
+        const bounds = cellsByIndex.map((el) => el.getBoundingClientRect());
         const rect = $("marquee");
         rect.hidden = false;
         Object.assign(rect.style, {
@@ -2301,7 +2330,7 @@ export function mount(store, png) {
         });
         d.set = new Set(d.add ? d.prior : []);
         for (let j = 0; j < 50; j++) {
-          const r = cell(j).getBoundingClientRect(),
+          const r = bounds[j],
             a = r.left + r.width / 2,
             b = r.top + r.height / 2;
           if (
@@ -2343,6 +2372,7 @@ export function mount(store, png) {
           }),
       );
       if (!broken.length) return apply();
+      if (!d.store) board();
       const dlg = $("dialog");
       dlg.innerHTML =
         '<h2 id="dialogtitle">' +
@@ -2416,10 +2446,20 @@ export function mount(store, png) {
         board();
         return;
       }
-      board();
-      if (d.src.some((i) => locked.has(i))) return bounce(d.i);
-      if (d.store) return confirmBreak(d, () => storeDrag(d));
-      if (!d.to || d.to.every((v, k) => v === d.src[k])) return bounce(d.i);
+      // A successful drop draws the committed hive. Restore the old board
+      // only when the gesture stops without committing or awaits a decision.
+      if (d.store && !d.src.some((i) => locked.has(i))) {
+        board();
+        return confirmBreak(d, () => storeDrag(d));
+      }
+      if (
+        d.src.some((i) => locked.has(i)) ||
+        !d.to ||
+        d.to.every((v, k) => v === d.src[k])
+      ) {
+        board();
+        return bounce(d.i);
+      }
       confirmBreak(d, () => {
         const next = relocate(hive, d.src, d.to),
           data = relocate(traits, d.src, d.to);
@@ -2913,8 +2953,7 @@ export function mount(store, png) {
       const layer = $("selectionLayer");
       if (layer) layer.innerHTML = top;
       else
-        svg.insertAdjacentHTML(
-          "beforeend",
+        underLevels(
           '<g id="selectionLayer" pointer-events="none" aria-hidden="true">' +
             top +
             "</g>",
@@ -3102,7 +3141,14 @@ export function mount(store, png) {
       filters();
     }
     function update() {
-      counts = frequencies(hive);
+      const nextCounts = frequencies(hive);
+      // Reordering bees and changing traits leave species shortages intact.
+      const recount =
+        !counts ||
+        Object.keys(nextCounts).some(
+          (code) => counts[code] !== nextCounts[code],
+        );
+      counts = nextCounts;
       let n = 0;
       const resolved = resolvePatterns(hive);
       activeSlots = slots();
@@ -3124,10 +3170,12 @@ export function mount(store, png) {
             Number(b.p === preferred?.p) - Number(a.p === preferred?.p) ||
             a.n - b.n,
         )[0];
-        r.short = Object.entries(r.req)
-          .map(([v, q]) => [v, q - (counts[v] || 0)])
-          .filter(([, q]) => q > 0);
-        r.missing = r.short.reduce((a, [, q]) => a + q, 0);
+        if (recount) {
+          r.short = Object.entries(r.req)
+            .map(([v, q]) => [v, q - (counts[v] || 0)])
+            .filter(([, q]) => q > 0);
+          r.missing = r.short.reduce((a, [, q]) => a + q, 0);
+        }
         r.state = r.hits.length ? 0 : r.need ? r.need.type : r.missing ? 2 : 1;
         const k = special.indexOf(r.name);
         r.tint =
@@ -3387,10 +3435,13 @@ export function mount(store, png) {
         );
       }
     }
-    const cellArt = [];
+    const cellArt = [],
+      giftArt = [];
     const emptyArt =
       '<polygon points="46,0 23,39 -23,39 -46,0 -23,-39 23,-39" fill="#354462"/><text fill="white" font-size="24" text-anchor="middle" y="7">+</text>';
-    let hadMap = false;
+    let hadMap = false,
+      markerArt = "",
+      wasAdding = false;
     function setAttr(el, name, value) {
       if (el.getAttribute(name) !== value) el.setAttribute(name, value);
     }
@@ -3432,7 +3483,7 @@ export function mount(store, png) {
           tr10(tools.find((x) => x[0] === tool)[3]),
       );
     }
-    function board(msg = "") {
+    function board(msg = "", giftChanges = null) {
       clearFeedback();
       const preview = hive;
       boxEl.closest("section").classList.toggle("plain", !prefs.grid);
@@ -3442,9 +3493,10 @@ export function mount(store, png) {
           ? []
           : recipes[lit].hits.flat();
       // Cells stay mounted. Transient outlines, previews and badges follow them.
-      while (svg.childElementCount > cellsByIndex.length)
-        svg.lastElementChild.remove();
+      $("placing8")?.remove();
+      $("singleGhost")?.remove();
       for (let i = 0; i < preview.length; i++) {
+        if (giftChanges && !giftChanges.has(i)) continue;
         const v = preview[i],
           t = traits[i];
         let el = cell(i);
@@ -3471,11 +3523,20 @@ export function mount(store, png) {
               : "1",
         );
         if (el.style.opacity) el.style.opacity = "";
-        const art = v === "-" ? emptyArt : face(v) + statArt(t);
+        // Gift strokes can change on every brush frame. Preserve the face
+        // image, its clip path and the title when only the border changes.
+        const art = v === "-" ? emptyArt : face(v);
+        const gifted = v !== "-" && prefs.gifts && t.gifted;
         if (cellArt[i] !== art) {
-          el.innerHTML = "<title></title>" + art;
+          el.innerHTML =
+            "<title></title>" + art + (v === "-" ? "" : statArt(t));
           cellArt[i] = art;
-        } else if (hadMap) el.querySelector(".mapMark")?.remove();
+        } else {
+          if (giftArt[i] !== gifted && v !== "-")
+            el.querySelector(".traits").outerHTML = statArt(t);
+          if (hadMap) el.querySelector(".mapMark")?.remove();
+        }
+        giftArt[i] = gifted;
         if (v === "-" || !ready || adding)
           setTitle(el, label(i) + " · " + desc);
       }
@@ -3498,8 +3559,17 @@ export function mount(store, png) {
         if (traits[i].beequip)
           badges += `<g transform="translate(${point(i)})" opacity="${cell(i).getAttribute("opacity")}">${equipment.badge(traits[i].beequip, i)}</g>`;
       });
-      if (outlines || badges)
-        svg.insertAdjacentHTML("beforeend", outlines + badges);
+      let markers = $("hiveMarkers");
+      if (!markers) {
+        underLevels('<g id="hiveMarkers"></g>');
+        markers = $("hiveMarkers");
+      }
+      const art = outlines + badges;
+      if (markerArt !== art || adding || wasAdding) {
+        markers.innerHTML = art;
+        markerArt = art;
+      }
+      wasAdding = !!adding;
       $("undo").disabled = !hist.length;
       $("cancel").hidden = first < 0 && !bee && lit < 0;
       pressed("outlines", overlays);
@@ -3516,6 +3586,9 @@ export function mount(store, png) {
                   .map((p) => p.map(label).join(" / "))
                   .join(", ")
               : "Drag a bee to move or swap it.");
+      // Gift-only strokes already updated the live contours. The final draw
+      // refreshes all tooltips, actions, analytics and undo state on release.
+      if (giftChanges) return;
       decorate(msg);
       levelLayer();
       if (ready) {
@@ -4256,7 +4329,7 @@ export function mount(store, png) {
       if (pickup.target === target) return;
       pickup.target?.classList.remove("dropHere", "dropBlocked");
       $("singleGhost")?.remove();
-      levelLayer();
+      if (!target || pickup.targets) levelLayer();
       pickup.target = target;
       if (!pickup.target) return;
       if (pickup.targets) {
@@ -4267,7 +4340,8 @@ export function mount(store, png) {
       }
       const next = pickupFrame(pickup, i);
       pickup.target.classList.add(next ? "dropHere" : "dropBlocked");
-      if (next)
+      if (!next) levelLayer();
+      else
         ghost(
           next.h,
           next.traits,
@@ -4730,9 +4804,12 @@ export function mount(store, png) {
       if (x.p) {
         let [a, b] = x.p,
           r = recipes[a];
-        if (!Number.isInteger(a) || !Number.isInteger(b) || !r?.paths[b])
+        if (!Number.isInteger(a) || !Number.isInteger(b) || !r)
           throw Error("Invalid combo.");
-        preferred = { r, p: r.paths[b] };
+        if (!retiredPriority(r, b, x.h)) {
+          if (!r.paths[b]) throw Error("Invalid combo.");
+          preferred = { r, p: r.paths[b] };
+        }
       }
       const kept = Array.isArray(x.kept)
         ? x.kept
@@ -4742,7 +4819,8 @@ export function mount(store, png) {
                 Array.isArray(t) &&
                 t.length === 2 &&
                 t.every(Number.isInteger) &&
-                recipes[t[0]]?.paths[t[1]],
+                recipes[t[0]]?.paths[t[1]] &&
+                !retiredPriority(recipes[t[0]], t[1], x.h),
             )
         : [];
       return {
@@ -5416,7 +5494,18 @@ export function mount(store, png) {
         p.frame = null;
         if (painting !== p) return;
         if (p.k !== "l" && (p.k !== "b" || brush.paired)) update();
-        board(p.message);
+        const borderOnly =
+          p.k === "g" &&
+          !prefs.dim &&
+          !adding &&
+          !candidate &&
+          lit < 0 &&
+          first < 0 &&
+          !hadMap &&
+          $("map6").value === "Off" &&
+          !$("highlight6").checked;
+        board(p.message, borderOnly ? p.dirty : null);
+        p.dirty.clear();
       });
     }
     function paintAt(i) {
@@ -5431,6 +5520,7 @@ export function mount(store, png) {
       )
         return;
       p.seen.add(i);
+      p.dirty.add(i);
       if (p.k === "q" || p.k === "e") {
         const v = p.k === "q" ? brush.code : "-";
         if (
@@ -5504,6 +5594,7 @@ export function mount(store, png) {
         evicted: hist.length >= cfg.limit ? hist[0] : null,
         id: e.pointerId,
         seen: new Set(),
+        dirty: new Set(),
         n: 0,
         x: e.clientX,
         y: e.clientY,
@@ -7093,6 +7184,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
           if (e.pointerType !== "touch" || !boxEl.contains(e.target)) return;
           if (e.isPrimary) {
             fingers.clear();
+            boxEl.classList.remove("twoFingerPan");
             pair = null;
           }
           fingers.set(e.pointerId, e);
@@ -7107,6 +7199,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
           cancelPaint();
           clearGesture();
           if (redraw) draw();
+          boxEl.classList.add("twoFingerPan");
           pair = {
             ...measurePair(fingers.values()),
             zoom,
@@ -7179,12 +7272,14 @@ Settings could not be saved|Не вдалося зберегти налашту�
             if (!pair) return;
             ignoreGroupClick = true;
             e.stopImmediatePropagation();
+            boxEl.classList.remove("twoFingerPan");
             if (!fingers.size) pair = null;
           },
           true,
         );
       window.addEventListener("blur", () => {
         pair = null;
+        boxEl.classList.remove("twoFingerPan");
         fingers.clear();
       });
       try {
@@ -7406,10 +7501,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
             "</text></g>",
         )
         .join("");
-      svg.insertAdjacentHTML(
-        "beforeend",
-        '<g pointer-events="none" id="placing8">' + shape + "</g>",
-      );
+      underLevels('<g pointer-events="none" id="placing8">' + shape + "</g>");
       if (prefs.levels) {
         const values = hive.slice(),
           data = traits.slice();

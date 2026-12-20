@@ -14,7 +14,7 @@ for (const phone of [false, true]) {
         if (rows) await p.click("#grid");
         await expect(list.locator(".comboGroup")).toHaveAttribute(
           "data-count",
-          "200",
+          "204",
         );
         expect(await cards.count()).toBeLessThan(60);
         await list.locator(".comboGroup").press("End");
