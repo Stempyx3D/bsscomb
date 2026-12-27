@@ -2660,8 +2660,7 @@ kbd {
 
 #brushStrip[hidden],
 #statPanel[hidden],
-#editStats[hidden],
-.amountField[hidden] {
+#editStats[hidden] {
   display: none !important;
 }
 section.plain {
@@ -2849,7 +2848,6 @@ section.plain {
     padding: 4px 7px;
     gap: 6px;
   }
-  #brushStrip .amountField,
   #brushStrip .mutationField {
     flex-direction: column;
     align-items: flex-start;

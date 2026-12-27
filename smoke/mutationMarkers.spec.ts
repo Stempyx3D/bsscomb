@@ -65,15 +65,15 @@ test("confirm before replacing a roll, cancel safely and undo the replacement", 
 }) => {
   await open(p, blend, [], { 20: "Attack %" });
   await p.click(badge(20));
-  await expect(p.locator("#stBody")).toContainText("Attack +4%");
-  await expect(p.locator("#stBody")).toContainText("Ability rate +1%");
+  await expect(p.locator("#stBody")).toContainText("Attack %");
+  await expect(p.locator("#stBody")).toContainText("Ability rate %");
   await p.getByRole("button", { name: "Cancel", exact: true }).click();
-  await expect(p.locator(cell(20))).toHaveAccessibleName(/Attack \+4%/);
+  await expect(p.locator(cell(20))).toHaveAccessibleName(/Attack %/);
   await p.click(badge(20));
   await p.click("#replaceMutation");
-  await expect(p.locator(cell(20))).toHaveAccessibleName(/Ability rate \+1%/);
+  await expect(p.locator(cell(20))).toHaveAccessibleName(/Ability rate %/);
   await p.click("#undo");
-  await expect(p.locator(cell(20))).toHaveAccessibleName(/Attack \+4%/);
+  await expect(p.locator(cell(20))).toHaveAccessibleName(/Attack %/);
 });
 test("one M changes just one bee, activates the combo on completion and supports Undo and Redo", async ({
   page: p,
@@ -81,7 +81,7 @@ test("one M changes just one bee, activates the combo on completion and supports
   await open(p, blend);
   await expect(p.locator("[data-mutation-slot]")).toHaveCount(3);
   await p.click(badge(20));
-  await expect(p.locator(cell(20))).toHaveAccessibleName(/Ability rate \+1%/);
+  await expect(p.locator(cell(20))).toHaveAccessibleName(/Ability rate %/);
   await expect(p.locator("[data-mutation-slot]")).toHaveCount(2);
   await p.locator(badge(26)).press("Enter");
   await p.locator(badge(31)).press("Space");
@@ -92,27 +92,46 @@ test("one M changes just one bee, activates the combo on completion and supports
   await expect(p.locator(badge(31))).toBeVisible();
   await p.click("#redo");
   await expect(outline).toHaveCount(1);
+  const state = await exportState(p);
+  for (const j of [20, 26, 31]) {
+    expect(state.traits[j]).toMatchObject({
+      id: "bee-" + j,
+      level: 18,
+      gifted: true,
+      mutation: "Ability rate %",
+    });
+    expect(state.traits[j]).not.toHaveProperty("amount");
+  }
+});
+async function exportState(p: Page) {
   await p.click("[data-menu8=File]");
   const download = p.waitForEvent("download");
   await p.click("#pop8 [data-op=export]");
   const { state } = JSON.parse(
     await readFile(await (await download).path(), "utf8"),
   );
-  for (const j of [20, 26, 31])
-    expect(state.traits[j]).toMatchObject({
-      id: "bee-" + j,
-      level: 18,
-      gifted: true,
-      mutation: "Ability rate %",
-      amount: 1,
-    });
-});
+  return state;
+}
 test("pending combos compete for one bee without stacking duplicate targets", async ({
   page: p,
 }) => {
   await open(p, { ...blend, 25: "K", 32: "E" });
   await expect(p.locator(".pending10")).toHaveCount(1);
   await expect(p.locator(badge(31))).toHaveCount(1);
+  await p.click(badge(31));
+  await expect(p.locator(".mutationChoice")).toHaveCount(2);
+  await expect(p.locator("#stBody")).toContainText("Flow State · Energy %");
+  await p
+    .getByRole("button", { name: "Brilliant Blend · Ability rate %" })
+    .click();
+  await expect(p.locator(cell(31))).toHaveAccessibleName(/Ability rate %/);
+  await expect(p.locator(badge(25))).toHaveCount(0);
+  await p.click(badge(20));
+  await p.click(badge(26));
+  await expect(p.locator('[data-pattern-name="Brilliant Blend"]')).toHaveCount(
+    1,
+  );
+  await expect(p.locator(".pending10")).toHaveCount(0);
 });
 test("slot labels leave M accessible without taking over the center of a bee", async ({
   page: p,
@@ -125,10 +144,10 @@ test("slot labels leave M accessible without taking over the center of a bee", a
   const slot = (await p.locator(cell(20)).boundingBox())!;
   expect(bounds.x).toBeGreaterThan(slot.x + slot.width / 2);
   await marker.click();
-  await expect(p.locator(cell(20))).toHaveAccessibleName(/Ability rate \+1%/);
+  await expect(p.locator(cell(20))).toHaveAccessibleName(/Ability rate %/);
   await expect(p.locator("#saveState")).toHaveText("Saved locally");
   await p.reload();
-  await expect(p.locator(cell(20))).toHaveAccessibleName(/Ability rate \+1%/);
+  await expect(p.locator(cell(20))).toHaveAccessibleName(/Ability rate %/);
   await expect(p.locator("[data-mutation-slot]")).toHaveCount(2);
 });
 test("locked slots stay unchanged and compatible flat rolls are preserved", async ({
@@ -141,17 +160,36 @@ test("locked slots stay unchanged and compatible flat rolls are preserved", asyn
   await expect(p.locator("#notice8")).toContainText("Unlock first");
   await p.click(badge(10));
   await expect(p.locator(cell(15))).not.toHaveAccessibleName(/Convert amount/);
-  await expect(p.locator(cell(20))).toHaveAccessibleName(/Convert amount \+4/);
+  await expect(p.locator(cell(20))).toHaveAccessibleName(/Convert amount/);
+  expect((await exportState(p)).traits[20]).toMatchObject({
+    mutation: "Convert amount",
+    amount: 4,
+  });
 });
 test.describe("phone", () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  test("shared M waits for a choice and confirmation before replacing a type", async ({
+    page: p,
+  }) => {
+    await open(p, { ...blend, 25: "K", 32: "E" }, [], { 31: "Attack" });
+    await p.tap(badge(31));
+    await p.getByRole("button", { name: "Flow State · Energy %" }).tap();
+    await p.getByRole("button", { name: "Cancel", exact: true }).tap();
+    await expect(p.locator(cell(31))).toHaveAccessibleName(/Attack/);
+    await p.tap(badge(31));
+    await p.getByRole("button", { name: "Flow State · Energy %" }).tap();
+    await p.tap("#replaceMutation");
+    await expect(p.locator(cell(31))).toHaveAccessibleName(/Energy %/);
+    await p.tap("#undo");
+    await expect(p.locator(cell(31))).toHaveAccessibleName(/Attack/);
+  });
   test("tap a combined star and M without changing gifted status", async ({
     page: p,
   }) => {
     await open(p, { 20: "N", 15: "F", 26: "K" }, [], {}, false);
     await expect(p.locator(badge(20))).toContainText("★M");
     await p.tap(badge(20));
-    await expect(p.locator(cell(20))).toHaveAccessibleName(/Energy \+1%/);
+    await expect(p.locator(cell(20))).toHaveAccessibleName(/Energy %/);
     await expect(p.locator(cell(20))).not.toHaveAccessibleName(/Gifted/);
     await expect(p.locator('[data-requirement="20"] text')).toHaveText("★");
     await expect(p.locator("[data-mutation-slot]")).toHaveCount(2);

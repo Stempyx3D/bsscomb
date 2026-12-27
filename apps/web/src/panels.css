@@ -730,11 +730,16 @@ body #bees button:is(.star, .onlyStars)[aria-pressed="true"] svg {
   font-size: 0;
   gap: 0;
 }
+#stBody .mutationChoice {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  height: auto;
+  white-space: normal;
+  margin: 8px 0;
+}
 #beeEdit .traitRow .mutationField {
   flex: 1;
-}
-#beeEdit .traitRow .amountField {
-  width: 62px;
 }
 #beeEdit .traitRow :is(input, select) {
   width: 100%;

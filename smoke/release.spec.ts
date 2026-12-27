@@ -54,9 +54,7 @@ test("reset restores only A1–E1 and undo recovers edits and locks", async ({
   const initial = await labels();
   expect(initial.slice(0, 45).every((s) => s?.endsWith(" Empty"))).toBe(true);
   expect(initial.slice(45)).toEqual(
-    [..."ABCDE"].map(
-      (c) => c + "1 Basic · Level 17 · Gifted · Ability rate +1%",
-    ),
+    [..."ABCDE"].map((c) => c + "1 Basic · Level 17 · Gifted · Ability rate %"),
   );
   await p.dragAndDrop(a, '[data-cell="40"]');
   await p.click("#breakCombo");
@@ -315,7 +313,7 @@ test("combo preview, cancellation, automatic configuration and one-step undo", a
   await plan();
   await p.click("#accept9");
   const configured = p.locator(
-    '#board [aria-label*="Gifted"][aria-label*="Critical chance +1%"]',
+    '#board [aria-label*="Gifted"][aria-label*="Critical chance %"]',
   );
   await expect(configured).toHaveCount(3);
   await expect(p.locator(".recipe").first()).toContainText("Active");
@@ -360,7 +358,7 @@ test("reusing a bee keeps its level, identity and compatible mutation", async ({
   });
   await p.click("#undo");
   await expect(p.locator('[data-cell="0"]')).toHaveAccessibleName(
-    /Precise · Level 21 · Critical chance \+4%/,
+    /Precise · Level 21 · Critical chance %/,
   );
 });
 
