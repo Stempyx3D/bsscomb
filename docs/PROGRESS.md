@@ -1,5 +1,9 @@
 # Development handoff
 
+## Alpha 0.2.7 mutation choice indicator pending review, 27 December 2026
+
+The shared M chooser shipped through [#45](https://github.com/Stempyx3D/bsscomb/pull/45) and [#46](https://github.com/Stempyx3D/bsscomb/pull/46). The white M? now signals different eligible types before tapping. A single type keeps its colored M even when multiple combos need it. Completed combos reserve their slots. See the Flow State, Brilliant Blend and Epic Jugglers cases in `smoke/mutationMarkers.spec.ts`.
+
 ## Alpha 0.2.7 type-only mutations pending review, 27 December 2026
 
 This supersedes the numeric default below. Choose one of the existing 11 types, including distinct flat and percentage variants. A shared bee has one M. When eligible combos require different mutations, choose the combo and type before applying. The selected path takes priority. Active combos and locks remain protected. M still asks before replacing another type. Combo matching is unchanged.
