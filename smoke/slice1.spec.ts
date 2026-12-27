@@ -352,7 +352,10 @@ test.describe("Mobile sheet dismissal", () => {
     ] as const) {
       await p.tap(toggle);
       await expect(p.locator(panel)).toBeVisible();
-      await p.touchscreen.tap(195, 250);
+      // After the sheet settles, y=250 can hit the Beequips tab.
+      const exposed = p.locator("#dismissPanel");
+      const bounds = (await exposed.boundingBox())!;
+      await exposed.tap({ position: { x: bounds.width / 2, y: 24 } });
       await expect(p.locator(panel)).toBeHidden();
       await expect(p.locator("#undo")).toBeDisabled();
       await p.tap(toggle);

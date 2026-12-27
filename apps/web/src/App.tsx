@@ -9,6 +9,12 @@ function Search({
   label: string;
   filter: string;
 }) {
+  const hint =
+    id === "query"
+      ? "Bees, combos, hive bonuses"
+      : id === "cq"
+        ? "Combos, bees, bonuses"
+        : "Search " + label;
   return (
     <div className="row searchRow">
       <button
@@ -25,7 +31,8 @@ function Search({
       <input
         type="search"
         id={id}
-        placeholder={"Search " + label}
+        placeholder={hint}
+        title={hint}
         aria-label={"Search " + label}
       />
       <button
@@ -261,7 +268,9 @@ export function App() {
           <div className="boardHead">
             <div className="bar">
               <div id="hiveTitle">
-                <h2 id="nameText">Blue hive</h2>
+                <button type="button" id="nameText">
+                  Blue hive
+                </button>
                 <input
                   id="renameInput"
                   hidden
@@ -463,8 +472,8 @@ export function App() {
           <div id="analysis6" hidden></div>
         </aside>
         <nav id="tools">
-          <button id="hide">Hive</button>
           <button id="pick">Catalog</button>
+          <button id="hide">Hive</button>
           <button id="trace">Inventory</button>
         </nav>
       </main>

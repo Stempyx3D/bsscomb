@@ -2,8 +2,8 @@ import raw from "../../../data/combinations/test-realm.json";
 import { catalog as archive, validateCatalog } from "./index";
 
 const source = {
-  upstream: "https://hive-combos.mixante.workers.dev/",
-  observed: "2026-12-20",
+  upstream: "https://bssmeta.org/guides/hive-combos",
+  observed: "2026-12-25",
   confidence: "community",
 };
 const { species, variants } = validateCatalog(

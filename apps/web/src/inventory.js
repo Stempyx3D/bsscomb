@@ -2,7 +2,9 @@ import { mutations } from "./rules";
 
 // HC356 kept its ID but changed its center from Shy to Baby.
 // Preserve all five original bees without claiming the retired pattern.
-function retiredFlower(recipe, members) {
+function retiredMembers(recipe, members) {
+  if (recipe === "variant-K04o02p00K15K13" && members.join("") === "KopKK")
+    return true;
   return (
     recipe === "variant-m02O00m11O22m20" &&
     members.length === 5 &&
@@ -24,7 +26,40 @@ function formerColumn(r, slots, h) {
     slots.every((j, k) => j === slots[0] - 5 * k && h[j] === r.cells[k][0])
   );
 }
+// Dec 25 replaced these diamonds with two-column layouts. Old paths
+// were enumerated by left vertex, from top to bottom in slot order.
+const diamonds = new Set([
+  "variant-k01c12O10k21",
+  "variant-a01G12G10a21",
+  "variant-a01j12e10V21",
+  "variant-HC432",
+]);
+function formerDiamond(r, slots, h) {
+  if (!diamonds.has(r.id)) return false;
+  const j = slots[0];
+  if (!Number.isInteger(j) || j % 5 > 2) return false;
+  const upper = j + 1 - ((j % 5) % 2 ? 5 : 0);
+  return [j, upper + 5, upper, j + 2].every(
+    (slot, k) => slot === slots[k] && h[slot] === r.cells[k][0],
+  );
+}
 export function retiredPriority(r, index, h) {
+  if (
+    diamonds.has(r.id) &&
+    Number.isInteger(index) &&
+    index >= 0 &&
+    index < 27
+  ) {
+    const left = Array.from({ length: 50 }, (_, i) => i).filter(
+      (j) => j % 5 <= 2 && (j % 5 === 1 ? j >= 5 : j < 45),
+    )[index];
+    const upper = left + 1 - ((left % 5) % 2 ? 5 : 0);
+    if (
+      formerDiamond(r, [left, upper + 5, upper, left + 2], h) &&
+      !r.paths[index]?.every((j, k) => h[j] === r.cells[k][0])
+    )
+      return true;
+  }
   // The former path list ran from anchor 10 to 49 in slot order.
   return (
     bentColumns.has(r.id) &&
@@ -121,7 +156,7 @@ export function readRoster(state, codes, recipes, newId) {
       r &&
       item.kind === "combos" &&
       Array.isArray(item.members) &&
-      retiredFlower(
+      retiredMembers(
         r.id,
         item.members.map((b) => b.code),
       )
@@ -287,13 +322,14 @@ export function workspaceFrame(state, recipes) {
     );
     if (
       index < 0 &&
-      retiredFlower(
+      retiredMembers(
         r.id,
         slots.map((j) => state.h[j]),
       ) &&
       r.paths.some((p) => p.every((j, k) => slots[k] === j))
     )
       return null;
+    if (index < 0 && formerDiamond(r, slots, state.h)) return null;
     if (index < 0 && formerColumn(r, slots, state.h)) return null;
     if (index < 0) throw Error("Invalid combo members.");
     return [r.i, index];

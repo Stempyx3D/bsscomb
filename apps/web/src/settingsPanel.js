@@ -243,7 +243,7 @@ export default function show(
             2: "Defaults apply only to newly added bees.",
             4: "Strict counts only qualified combos. Planning also tracks unfinished patterns. Only active combos give bonuses.",
             5: "Select and your default tool stay visible.",
-            6: "Choose a shortcut, then press a letter or number. Esc cancels.",
+            6: "Choose a shortcut, then press a letter or number. Esc cancels. Switch hives with Ctrl+1 / Ctrl+2 or Ctrl+Alt+← / →. Middle-click a tab to close it.",
             7: "Turning off autosave keeps the last local recovery copy.",
             11: "Auto follows the selected mode. Individual choices override it. Reduce motion always takes priority.",
             10:

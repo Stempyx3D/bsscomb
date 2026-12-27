@@ -40,10 +40,10 @@ export function equipmentView({
       reader.readAsDataURL(blob);
     });
   }
-  function exportBadges() {
+  function exportBadges(traits = snapshot().traits) {
     const images = new Map();
     return Promise.all(
-      snapshot().traits.map(async ({ beequip: item }) => {
+      traits.map(async ({ beequip: item }) => {
         if (!item) return "";
         const src = iconFor(item)?.src;
         if (!src || src.startsWith("data:")) return artwork(item);
