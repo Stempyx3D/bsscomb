@@ -6,14 +6,29 @@ export const releaseEntry = [
   "Мутації одним дотиком і чіткіші контури комбінацій",
   [
     [
+      1,
+      "Hold Ctrl+1 to cycle backward through open hives or Ctrl+2 to cycle forward. If your browser uses those shortcuts, hold Ctrl+Alt+← or Ctrl+Alt+→.",
+      "Утримуйте Ctrl+1, щоб гортати відкриті вулики назад, або Ctrl+2, щоб гортати вперед. Якщо ці клавіші використовує браузер, утримуйте Ctrl+Alt+← або Ctrl+Alt+→.",
+    ],
+    [
       0,
-      "Tap M to mutate one bee. If combos need different types, choose a combo first. Confirm before replacing an existing mutation.",
-      "Натисніть M, щоб застосувати мутацію до однієї бджоли. Якщо потрібні різні типи, спочатку виберіть комбінацію. Заміну наявної мутації потрібно підтвердити.",
+      "Tap M to apply the required mutation to one bee. A colored M means one type fits. A white M? lets you choose between combos that need different types. Each option shows the mutation in its own color.",
+      "Натисніть M, щоб застосувати потрібну мутацію до однієї бджоли. Кольорова M означає, що підходить один тип. Біла позначка M? дає змогу вибрати між комбінаціями, які потребують різних мутацій. Кожен тип має свій колір.",
     ],
     [
       1,
-      "Choose a mutation without entering a number. Attack and Attack % stay separate, as do the flat and percentage forms of Gather and Convert. Older .json and .bssc files still open.",
-      "Вибирайте мутацію без введення числа. Фіксовані та відсоткові мутації атаки, збору й переробки залишаються окремими. Старі файли .json і .bssc можна відкривати й надалі.",
+      "An empty mutation slot updates immediately after your choice. Confirm before replacing a different mutation. Undo restores the previous one. M leaves Gifted status unchanged.",
+      "Якщо мутації немає, вибір застосовується одразу. Заміну іншої мутації потрібно підтвердити. Скасування дії поверне попередню мутацію. Позначка M не змінює статус обдарованості.",
+    ],
+    [
+      1,
+      "Choose from all 11 mutation types without entering a number in the hive, Brush or Inventory. Attack, Gather and Convert each keep separate flat and percentage types.",
+      "У вулику, пензлі й інвентарі можна вибрати один з 11 типів мутацій без введення числа. Для атаки, збору й переробки збережено окремі фіксовані та відсоткові типи.",
+    ],
+    [
+      1,
+      "Older .json and .bssc files still open. Saved mutation values stay hidden and survive export until you change or remove the mutation.",
+      "Старі файли .json і .bssc можна відкривати й надалі. Числові значення приховані та зберігаються під час експорту, доки ви не зміните або не видалите мутацію.",
     ],
     [
       2,

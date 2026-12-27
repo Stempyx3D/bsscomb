@@ -291,13 +291,23 @@ test("catalog and canvas controls keep their geometry at narrow widths and with 
   await p.setViewportSize({ width: 1366, height: 800 });
   const add = p.locator("#tabs6 [data-op=new]");
   async function checkGap() {
-    const last = (await p.locator("#tabList .doc6").last().boundingBox())!;
+    // The active tab scrolls into view on the next animation frame.
+    await expect
+      .poll(() =>
+        p.locator("#tabs6").evaluate((el) => {
+          const last = el
+            .querySelector("#tabList .doc6:last-child")!
+            .getBoundingClientRect();
+          const plus = el
+            .querySelector("[data-op=new]")!
+            .getBoundingClientRect();
+          return Math.abs(
+            plus.left - last.right - parseFloat(getComputedStyle(el).columnGap),
+          );
+        }),
+      )
+      .toBeLessThan(1);
     const plus = (await add.boundingBox())!;
-    const gap = await p
-      .locator("#tabs6")
-      .evaluate((el) => parseFloat(getComputedStyle(el).columnGap));
-    // The scroll offset rounds to a whole CSS pixel.
-    expect(Math.abs(plus.x - last.x - last.width - gap)).toBeLessThan(1);
     expect(plus.x + plus.width).toBeLessThanOrEqual(p.viewportSize()!.width);
   }
   await checkGap();

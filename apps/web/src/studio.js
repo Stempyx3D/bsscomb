@@ -489,16 +489,41 @@ export function mount(store, png) {
         }
       return { hits, blocked, pending };
     }
+    function mutationChoices(r, d, i) {
+      const choices = [{ recipe: r, path: d.p }];
+      for (const other of recipes) {
+        if (
+          other === r ||
+          other.hits.length ||
+          !other.mut ||
+          (prefs.favOnly && !saved.has(other.i))
+        )
+          continue;
+        let best;
+        for (const need of pendingRequirements[other.i]) {
+          if (!need.m.includes(i) || need.p.some((j) => activeAt(j))) continue;
+          if (!best || need.n < best.n) best = need;
+        }
+        if (best) choices.push({ recipe: other, path: best.p });
+      }
+      return choices.some((c) => c.recipe.mut !== r.mut) ? choices : null;
+    }
     function requirementBadge(r, d, j) {
       const mutation = d.m.includes(j),
         gift = d.g.includes(j);
       const disabled = locked.has(j);
+      const choices = mutation && !disabled && mutationChoices(r, d, j);
+      const wide = choices && gift;
       const title = esc(
         [
           label(j),
           nameOf(hive[j]),
-          r.title,
-          mutation && tr10("Apply mutation") + " · " + tr10(r.mut),
+          choices ? tr10("Choose a combo") : r.title,
+          choices
+            ? choices
+                .map(({ recipe }) => recipe.title + " · " + tr10(recipe.mut))
+                .join(", ")
+            : mutation && tr10("Apply mutation") + " · " + tr10(r.mut),
           disabled && tr10("Unlock first"),
         ]
           .filter(Boolean)
@@ -511,8 +536,8 @@ export function mount(store, png) {
         <g ${action} transform="translate(4 -18)">
           <title>${title}</title>
           <rect x="-17" y="-14" width="34" height="28" fill="transparent"/>
-          <rect x="-14" y="-10" width="28" height="20" rx="6" fill="#141927"/>
-          <text y="5" text-anchor="middle" font-size="13" font-weight="bold">${gift ? '<tspan fill="#ffda62">★</tspan>' : ""}${mutation ? `<tspan class="mut16" fill="${mutationColors[r.mut]}">M</tspan>` : ""}</text>
+          <rect x="${wide ? -17 : -14}" y="-10" width="${wide ? 34 : 28}" height="20" rx="6" fill="#141927"/>
+          <text y="5" text-anchor="middle" font-size="13" font-weight="bold">${gift ? '<tspan fill="#ffda62">★</tspan>' : ""}${mutation ? `<tspan class="mut16" fill="${choices ? "#ffffff" : mutationColors[r.mut]}">${choices ? "M?" : "M"}</tspan>` : ""}</text>
         </g></g>`;
     }
     function applyRequirement(button) {
@@ -531,25 +556,8 @@ export function mount(store, png) {
       if (locked.has(i))
         return notice8(tr10("Unlock first") + " · " + label(i));
       const old = traits[i];
-      // The board draws one plan per slot. Offer competing paths only on demand.
-      const choices = [{ recipe: r, path: d.p }];
-      for (const other of recipes) {
-        if (
-          other === r ||
-          other.hits.length ||
-          !other.mut ||
-          (prefs.favOnly && !saved.has(other.i))
-        )
-          continue;
-        let best;
-        for (const need of pendingRequirements[other.i]) {
-          if (!need.m.includes(i) || need.p.some((j) => activeAt(j))) continue;
-          if (!best || need.n < best.n) best = need;
-        }
-        if (best) choices.push({ recipe: other, path: best.p });
-      }
-      if (choices.every((c) => c.recipe.mut === r.mut))
-        return choose(choices[0]);
+      const choices = mutationChoices(r, d, i);
+      if (!choices) return choose({ recipe: r, path: d.p });
       modal(
         tr10("Choose a combo"),
         line(label(i), nameOf(hive[i])) +
@@ -560,9 +568,11 @@ export function mount(store, png) {
                 index +
                 '">' +
                 esc(recipe.title) +
-                " · " +
+                ' · <span style="color:' +
+                mutationColors[recipe.mut] +
+                '">' +
                 esc(tr10(recipe.mut)) +
-                "</button>",
+                "</span></button>",
             )
             .join("") +
           btn("close", tr10("Cancel")),
@@ -8398,6 +8408,8 @@ Settings could not be saved|Не вдалося зберегти налашту�
         },
         true,
       );
+      // Use native key repeat so releasing the shortcut leaves no timer running.
+      let lastHiveSwitch = -Infinity;
       window.addEventListener(
         "keydown",
         (e) => {
@@ -8443,7 +8455,11 @@ Settings could not be saved|Не вдалося зберегти налашту�
           ) {
             e.preventDefault();
             e.stopImmediatePropagation();
-            if (!e.repeat && ws.docs.length > 1) {
+            if (
+              ws.docs.length > 1 &&
+              (!e.repeat || e.timeStamp - lastHiveSwitch >= 150)
+            ) {
+              lastHiveSwitch = e.timeStamp;
               hideMenus8();
               const i = ws.docs.indexOf(doc());
               const step = ["1", "ArrowLeft"].includes(e.key) ? -1 : 1;
