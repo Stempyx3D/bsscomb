@@ -263,7 +263,7 @@ export default function show(
             (i === 10
               ? "<p>" +
                 t10(
-                  "Gifted and mutation rules are provisional. Mutation amounts are not validated.",
+                  "Choose a mutation type. Flat and percentage types stay separate.",
                 ) +
                 '</p><a target="_blank" rel="noopener" href="https://hive-combos.netlify.app/">' +
                 t10("Bee artwork and layout reference") +

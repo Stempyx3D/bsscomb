@@ -1,5 +1,11 @@
 # Development handoff
 
+## Alpha 0.2.7 type-only mutations pending review, 27 December 2026
+
+This supersedes the numeric default below. Choose one of the existing 11 types, including distinct flat and percentage variants. A shared bee has one M. When eligible combos require different mutations, choose the combo and type before applying. The selected path takes priority. Active combos and locks remain protected. M still asks before replacing another type. Combo matching is unchanged.
+
+New mutations omit `amount`. The current reader accepts older JSON and BSSC projects and preserves existing numeric metadata on unchanged bees, including snapshots and inventory. Changing or clearing the type drops its old amount. No conversion of the source file is required. Earlier builds that require a number may reject newer exports. Run the legacy round trips with `playwright test smoke/slice2.spec.ts -g legacy` after building the web app.
+
 ## Alpha 0.2.7 pending review, 27 December 2026
 
 Reserve active slots before drawing incomplete combos. Prefer the selected placement, then fewer missing requirements, then catalog order. When only favorite outlines are visible, consider favorites first. Conflicting suggestions remain available in combo details with a warning before bulk repair.

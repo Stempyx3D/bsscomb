@@ -40,6 +40,84 @@ async function open(p: Page, data: unknown, json = false) {
     buffer: Buffer.from(JSON.stringify(data)),
   });
 }
+for (const json of [true, false]) {
+  test(`legacy ${json ? "JSON" : "BSSC"} mutations survive edits and reopening`, async ({
+    page: p,
+  }) => {
+    await start(p);
+    const types = [
+      "Attack",
+      "Attack %",
+      "Gather amount",
+      "Gather amount %",
+      "Convert amount",
+      "Convert amount %",
+      "Energy %",
+      "Ability rate %",
+      "Critical chance %",
+      "Instant conversion %",
+      "Bee movespeed %",
+    ];
+    const h = Array.from({ length: 50 }, (_, i) =>
+      i < types.length ? "B" : "-",
+    );
+    const traits = h.map((code, i) => ({
+      id: code === "-" ? undefined : "legacy-" + i,
+      level: 17,
+      gifted: false,
+      mutation: types[i] ?? "",
+      amount: code === "-" ? 0 : i + 1.5,
+    }));
+    const state = {
+      h,
+      traits,
+      l: [],
+      inventory: [],
+      combos: [],
+      preferred: null,
+    };
+    await open(
+      p,
+      {
+        name: "Legacy",
+        state,
+        ...(json
+          ? { version: 1 }
+          : {
+              format: "bsscomb",
+              version: 3,
+              snapshots: [{ name: "Original", state }],
+            }),
+      },
+      json,
+    );
+    await expect(p.locator("#nameText")).toHaveText("Legacy");
+    await p.dblclick(cell(0));
+    const selector = p.locator("#beeEdit [data-field=mutation]");
+    await expect(selector).toHaveValue("Attack");
+    expect(
+      await selector
+        .locator("option")
+        .evaluateAll((opts) => opts.map((o) => (o as HTMLOptionElement).value)),
+    ).toEqual(["", ...types]);
+    await selector.selectOption("Attack %");
+    await p.click("#closeBee");
+    const op = json ? "export" : "save8";
+    const exported = await save(p, op);
+    expect(exported.state.traits[0]).toMatchObject({
+      id: "legacy-0",
+      mutation: "Attack %",
+    });
+    expect(exported.state.traits[0]).not.toHaveProperty("amount");
+    for (let i = 1; i < types.length; i++)
+      expect(exported.state.traits[i]).toMatchObject(traits[i]!);
+    if (!json)
+      expect(exported.snapshots[0].state.traits[0]).toMatchObject(traits[0]!);
+    await open(p, { ...exported, name: "Reopened" }, json);
+    await expect(p.locator("#nameText")).toHaveText("Reopened");
+    expect((await save(p, op)).state.traits).toEqual(exported.state.traits);
+  });
+}
 async function deposit(p: Page, index = 0) {
   await p.click("#stockCount");
   await p.click("#storeFrom");
@@ -175,15 +253,15 @@ test("round-trip individual properties, equipment, membership, stored combos and
   await p.fill("[name=level]", "18");
   await p.uncheck("[name=gifted]");
   await p.selectOption("[name=mutation]", "Attack");
-  await p.fill("[name=amount]", "2");
+  await expect(p.locator("[name=amount]")).toHaveCount(0);
   await p.click(submit);
   const saved = await save(p);
   expect(saved.state.inventory[0]).toEqual(charm);
+  expect(saved.state.inventory[1]).not.toHaveProperty("amount");
   expect(saved.state.inventory[1]).toMatchObject({
     id: first.id,
     level: 18,
     mutation: "Attack",
-    amount: 2,
     gifted: false,
   });
   await open(p, saved);

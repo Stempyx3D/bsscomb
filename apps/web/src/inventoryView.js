@@ -2,7 +2,7 @@ import { windowedList } from "./windowedList";
 import { templateFor } from "./beequipTemplates";
 import { beequipIcons } from "./beequipIcons";
 import { storeChoices, deposit } from "./inventory";
-import { mutations } from "./rules";
+import { mutations, withMutation } from "./rules";
 
 const groups = { bees: "Bees", beequips: "Beequips", combos: "Combos" };
 const bin = "M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15M10 10v7m4-7v7";
@@ -47,7 +47,7 @@ export function inventoryView({
       ? [
           "Lv " + item.level,
           item.gifted ? "★ " + tr("Gifted") : "",
-          item.mutation ? item.amount + " " + item.mutation : "",
+          item.mutation ? tr(item.mutation) : "",
           item.beequip?.name,
         ]
           .filter(Boolean)
@@ -211,8 +211,7 @@ export function inventoryView({
     return `<fieldset data-member><legend>${esc(title(b))}</legend>
   <div class="invPair"><label>${tr("Level")}<input name="level" type="number" min="1" max="25" required value="${b.level}"></label>
   <label><input name="gifted" type="checkbox" ${b.gifted ? "checked" : ""}> ${tr("Gifted")}</label></div>
-  <div class="invPair"><label>${tr("Mutation")}<select name="mutation">${mutations.map((m) => `<option value="${esc(m)}" ${m === b.mutation ? "selected" : ""}>${tr(m || "None")}</option>`).join("")}</select></label>
-  <label>${tr("Boost")}<input name="amount" type="number" required min="0" step="any" value="${b.amount}" ${b.mutation ? "" : "disabled"}></label></div>
+  <label>${tr("Mutation")}<select name="mutation">${mutations.map((m) => `<option value="${esc(m)}" ${m === b.mutation ? "selected" : ""}>${tr(m || "None")}</option>`).join("")}</select></label>
   ${b.beequip ? gearFields(b.beequip) : ""}</fieldset>`;
   }
   function readGear(g, box) {
@@ -260,11 +259,9 @@ export function inventoryView({
               const b = bees[i],
                 f = box.elements;
               return {
-                ...b,
+                ...withMutation(b, f.mutation.value),
                 gifted: f.gifted.checked,
                 level: f.level.valueAsNumber,
-                mutation: f.mutation.value,
-                amount: f.mutation.value ? f.amount.valueAsNumber : 0,
                 ...(b.beequip && {
                   beequip: readGear(
                     b.beequip,
@@ -293,10 +290,6 @@ export function inventoryView({
           );
       },
     );
-    dialog.onchange = (e) => {
-      if (e.target.name === "mutation")
-        e.target.closest("fieldset").elements.amount.disabled = !e.target.value;
-    };
   }
   $("newGear").onclick = () =>
     edit(

@@ -21,6 +21,7 @@ import { releaseLabel, releaseEntry } from "./version";
 import ukExtra from "./uk.json";
 import {
   bonuses,
+  withMutation,
   matchesMutation,
   mutations,
   mut10,
@@ -81,7 +82,6 @@ export function mount(store, png) {
     level: 17,
     gift: false,
     mut: "",
-    amount: 1,
     background: "Dots",
     wheel: 100,
     pan: 100,
@@ -217,7 +217,6 @@ export function mount(store, png) {
         level: 17,
         gifted: v === "B",
         mutation: v === "B" ? "Ability rate %" : "",
-        amount: v === "B" ? 1 : 0,
       })),
     };
   }
@@ -391,7 +390,6 @@ export function mount(store, png) {
       level: cfg.level,
       gifted: cfg.gift,
       mutation: cfg.mut,
-      amount: cfg.mut ? cfg.amount : 0,
     });
     let inventory = [],
       traits = hive.map(fresh),
@@ -533,9 +531,65 @@ export function mount(store, png) {
       if (locked.has(i))
         return notice8(tr10("Unlock first") + " · " + label(i));
       const old = traits[i];
-      const next = { ...old, mutation: r.mut, amount: 1 };
+      // The board draws one plan per slot. Offer competing paths only on demand.
+      const choices = [{ recipe: r, path: d.p }];
+      for (const other of recipes) {
+        if (
+          other === r ||
+          other.hits.length ||
+          !other.mut ||
+          (prefs.favOnly && !saved.has(other.i))
+        )
+          continue;
+        let best;
+        for (const need of pendingRequirements[other.i]) {
+          if (!need.m.includes(i) || need.p.some((j) => activeAt(j))) continue;
+          if (!best || need.n < best.n) best = need;
+        }
+        if (best) choices.push({ recipe: other, path: best.p });
+      }
+      if (choices.every((c) => c.recipe.mut === r.mut))
+        return choose(choices[0]);
+      modal(
+        tr10("Choose a combo"),
+        line(label(i), nameOf(hive[i])) +
+          choices
+            .map(
+              ({ recipe }, index) =>
+                '<button type="button" class="mutationChoice" data-choice="' +
+                index +
+                '">' +
+                esc(recipe.title) +
+                " · " +
+                esc(tr10(recipe.mut)) +
+                "</button>",
+            )
+            .join("") +
+          btn("close", tr10("Cancel")),
+      );
+      for (const el of dlg.querySelectorAll(".mutationChoice"))
+        el.onclick = () => {
+          dlg.close();
+          choose(choices[Number(el.dataset.choice)]);
+        };
+      function choose({ recipe, path }) {
+        if (r.plan?.p !== d.p || traits[i] !== old || locked.has(i)) return;
+        confirmRequirement(i, old, recipe, path);
+      }
+    }
+    function confirmRequirement(i, old, r, path) {
+      const next = withMutation(old, r.mut);
       function apply() {
-        if (traits[i] !== old || locked.has(i) || r.plan?.p !== d.p) return;
+        if (
+          traits[i] !== old ||
+          locked.has(i) ||
+          r.hits.length ||
+          path.some((j) => activeAt(j)) ||
+          !pendingRequirements[r.i].some(
+            (need) => need.p === path && need.m.includes(i),
+          )
+        )
+          return;
         const data = traits.slice();
         data[i] = next;
         finishEdit(
@@ -543,7 +597,7 @@ export function mount(store, png) {
           i,
           label(i) + " · " + tr10(mutationName(next)),
           data,
-          { r, p: d.p },
+          { r, p: path },
         );
       }
       if (!old.mutation) return apply();
@@ -651,9 +705,8 @@ export function mount(store, png) {
       const data = traits.slice();
       for (const i of changed)
         data[i] = {
-          ...traits[i],
+          ...(d.m.includes(i) ? withMutation(traits[i], r.mut) : traits[i]),
           ...(d.g.includes(i) ? { gifted: true } : {}),
-          ...(d.m.includes(i) ? { mutation: r.mut, amount: 1 } : {}),
         };
       const priority = { r, p: d.p },
         next = resolvePatterns(hive, priority, data);
@@ -688,17 +741,6 @@ export function mount(store, png) {
                 ? line(tr10("Would lose"), lose.map((q) => q.title).join(", "))
                 : "") +
               '<form id="fixForm">' +
-              (d.m.length
-                ? "<label>" +
-                  tr10("Mutation value (%)") +
-                  '<input required id="amount10" min="0.01" step="any" type="number" placeholder="' +
-                  tr10("Enter a value") +
-                  '"></label><small>' +
-                  tr10(
-                    "Only the mutation type is checked. Minimum values are unverified.",
-                  ) +
-                  "</small>"
-                : "") +
               '<button class="gold6">' +
               tr10("Confirm changes") +
               "</button></form>"),
@@ -706,7 +748,6 @@ export function mount(store, png) {
       if (locks.length) return;
       $("fixForm").onsubmit = (e) => {
         e.preventDefault();
-        for (const j of d.m) data[j].amount = $("amount10").valueAsNumber;
         dlg.close();
         finishEdit(
           hive.slice(),
@@ -789,13 +830,7 @@ export function mount(store, png) {
       );
     }
 
-    const mutationName = (t) =>
-      t.mutation
-        ? t.mutation.replace(" %", "") +
-          " +" +
-          t.amount +
-          (t.mutation.endsWith("%") ? "%" : "")
-        : "None";
+    const mutationName = (t) => t.mutation || "None";
     const prefs = {
       levels: true,
       gifts: true,
@@ -1000,11 +1035,10 @@ export function mount(store, png) {
     let brush = {
         advanced: false,
         preserve: false,
-        config: { level: 17, gifted: false, mutation: "", amount: 0 },
+        config: { level: 17, gifted: false, mutation: "" },
         code: "B",
         level: 17,
         mutation: "Attack",
-        amount: 1,
         paired: false,
       },
       editor = null;
@@ -1059,23 +1093,16 @@ export function mount(store, png) {
               "</option>",
           )
           .join("") +
-        '</select></label><label class="amountField" ' +
-        (!t.mutation ? "hidden" : "") +
-        ">" +
-        (t.mutation.endsWith("%") ? "Boost %" : "Boost") +
-        '<input aria-label="Mutation value" data-field="amount" type="number" min="0" step="any" value="' +
-        esc(t.amount) +
-        '"></label>'
+        "</select></label>"
       );
     }
 
     let override = false,
       selectMode = "";
-    const statsOnly = ({ level, gifted, mutation, amount }) => ({
+    const statsOnly = ({ level, gifted, mutation }) => ({
       level,
       gifted,
       mutation,
-      amount: mutation ? amount : 0,
     });
     function sample(code, t) {
       brush.code = code;
@@ -1316,6 +1343,7 @@ export function mount(store, png) {
       return next;
     }
     function applyTraits(i, value) {
+      if (traits[i].mutation !== value.mutation) delete value.amount;
       traits[i] = checkedTraits(hive[i], traits[i], value, returnGear);
     }
     // Combo repair/placement can change a reused bee's mutation. Match on
@@ -1333,7 +1361,6 @@ export function mount(store, png) {
       if (hive[i] === "-" || locked.has(i)) return;
       const old = traits[i],
         v = { ...old, ...patch };
-      if (!v.mutation) v.amount = 0;
       if (Object.keys(v).every((k) => v[k] === old[k])) return;
       remember();
       applyTraits(i, v);
@@ -1380,22 +1407,12 @@ export function mount(store, png) {
       if (tool === "q" && panelEl.contains(el)) {
         brush.config[key] = val;
         if (key === "mutation") {
-          brush.config.amount = val ? brush.config.amount || 1 : 0;
-          const input = $("advancedFields").querySelector(
-            "[data-field=amount]",
-          );
-          input.value = brush.config.amount;
-          input.parentElement.hidden = !val;
-          input.parentElement.firstChild.textContent = tr10(
-            val.endsWith("%") ? "Boost %" : "Boost",
-          );
           el.style.color = mutationColors[val] || "";
           positionPanel();
         }
         storeAll();
         return;
       }
-      if (key === "mutation" && val && !brush.amount) brush.amount = 1;
       brush[key] = val;
       if (key === "mutation" || key === "paired") {
         renderStrip();
@@ -1473,7 +1490,7 @@ export function mount(store, png) {
         board(label(i) + (locked.has(i) ? " is locked." : " is empty."));
         return;
       }
-      const mutation = { mutation: brush.mutation, amount: brush.amount };
+      const mutation = { mutation: brush.mutation };
       updateBee(
         i,
         tool === "g"
@@ -1753,21 +1770,20 @@ export function mount(store, png) {
     // Build both indexes in recipe order so changing Planning mode is immediate.
     const slots = () => Array.from({ length: 50 }, () => []);
     let activeSlots = slots(),
-      plannedSlots = slots();
+      plannedSlots = slots(),
+      pendingRequirements = [];
     function matchesAt(i) {
       return (cfg.mode === "Planning" ? plannedSlots : activeSlots)[i];
     }
     let ignoreGroupClick = false,
       busy11 = new Set();
-    // Use the same one-unit default as the manual requirement repair.
     function comboTraits(r, k, t) {
       const gift = r.gift.includes(r.cells[k][0]) && !t.gifted;
       const mutate = r.mut && !matchesMutation(t.mutation, r.mut);
       if (!gift && !mutate) return t;
       return {
-        ...t,
+        ...(mutate ? withMutation(t, r.mut) : t),
         ...(gift ? { gifted: true } : {}),
-        ...(mutate ? { mutation: r.mut, amount: 1 } : {}),
       };
     }
     function makePlan(r, path, reuse = true, drag = false) {
@@ -3238,6 +3254,7 @@ export function mount(store, png) {
       counts = nextCounts;
       let n = 0;
       const resolved = resolvePatterns(hive);
+      pendingRequirements = resolved.pending;
       activeSlots = slots();
       plannedSlots = slots();
       kept = recipes.flatMap((r) =>
@@ -4173,17 +4190,8 @@ export function mount(store, png) {
       const form = $("beeEdit");
       const field = (k) => form.querySelector('[data-field="' + k + '"]');
       field("level").required = true;
-      field("amount").required = true;
-      field("amount").title = tr10("Mutation value");
       field("mutation").onchange = (e) => {
-        const m = e.target.value,
-          a = field("amount");
-        e.target.style.color = mutationColors[m] || "";
-        a.parentElement.hidden = !m;
-        a.parentElement.firstChild.textContent = tr10(
-          m.endsWith("%") ? "Boost %" : "Boost",
-        );
-        a.value = m ? a.valueAsNumber || 1 : 0;
+        e.target.style.color = mutationColors[e.target.value] || "";
       };
       form.onkeydown = (e) => {
         if (e.key === "Enter" && e.target.type === "number") {
@@ -4202,7 +4210,6 @@ export function mount(store, png) {
           level: field("level").valueAsNumber,
           gifted: field("gifted").checked,
           mutation: field("mutation").value,
-          amount: field("amount").valueAsNumber,
         });
         if (!traits[i].beequip) $("memberGear")?.remove();
         if (!activeAt(i)) $("memberCombo")?.remove();
@@ -4812,7 +4819,7 @@ export function mount(store, png) {
     $("reset").onclick = () =>
       promptBox(
         "Reset this hive?",
-        "Restore five gifted level 17 Basic Bees with +1% Ability Rate in A1–E1. All other slots and locks will be cleared. You can undo this reset.",
+        "Restore five gifted level 17 Basic Bees with Ability Rate % in A1–E1. All other slots and locks will be cleared. You can undo this reset.",
         [
           [
             "Reset hive",
@@ -5270,7 +5277,7 @@ export function mount(store, png) {
         name: "Starter hive",
         state: starterHive(),
         folder: "Starter",
-        desc: "Five gifted Basic Bees with +1% Ability Rate",
+        desc: "Five gifted Basic Bees with Ability Rate %",
         tags: "basic",
       },
       {
@@ -5688,7 +5695,6 @@ export function mount(store, png) {
       if (p.k === "u" || (p.k === "b" && brush.paired))
         Object.assign(patch, {
           mutation: brush.mutation,
-          amount: brush.mutation ? brush.amount : 0,
         });
       if (
         p.k === "l"
@@ -5948,7 +5954,6 @@ Inventory width (px, 0 = auto)|Ширина інвентарю (пкс, 0 — а
 New bee level|Рівень нових бджіл
 Gift new bees|Нові бджоли обдаровані
 Default mutation|Типова мутація
-Mutation value|Значення мутації
 Background|Тло
 Dots|Крапки
 Solid|Суцільне
@@ -5988,7 +5993,7 @@ Strict counts only qualified combos. Planning also tracks unfinished patterns. O
 Select and your default tool stay visible.|Вибір і основний інструмент завжди видимі.
 Choose a shortcut, then press a letter or number. Esc cancels. Switch hives with Ctrl+1 / Ctrl+2 or Ctrl+Alt+← / →. Middle-click a tab to close it.|Виберіть дію та натисніть літеру або цифру. Esc скасовує зміну. Перемикайте вулики через Ctrl+1 / Ctrl+2 або Ctrl+Alt+← / →. Натисніть коліщатком на вкладку, щоб закрити її.
 Turning off autosave keeps the last local recovery copy.|Якщо вимкнути автозбереження, остання локальна копія залишиться.
-Gifted and mutation rules are provisional. Mutation amounts are not validated.|Умови обдарованості й мутацій попередні. Величину мутації не перевіряємо.
+Choose a mutation type. Flat and percentage types stay separate.|Виберіть тип мутації. Фіксовані й відсоткові типи залишаються окремими.
 Combo reference|Довідник комбінацій
 No results|Нічого не знайдено
 Press key|Натисніть клавішу
@@ -6114,12 +6119,10 @@ Rearrange|Переставити
 Inactive|Неактивні
 Fix requirements|Виконати умови
 Changes apply to this placement only.|Зміни стосуються лише цієї комбінації.
-Mutation value (%)|Значення мутації (%)
-Enter a value|Введіть значення
-Only the mutation type is checked. Minimum values are unverified.|Перевіряється лише тип мутації. Мінімальне значення не підтверджено.
 Confirm changes|Підтвердити зміни
 Unlock first|Спочатку розблокуйте
 Apply mutation|Застосувати мутацію
+Choose a combo|Виберіть комбінацію
 Replace mutation?|Замінити мутацію?
 Current mutation|Поточна мутація
 New mutation|Нова мутація
@@ -6383,7 +6386,6 @@ Settings could not be saved|Не вдалося зберегти налашту�
           ["level", "New bee level", [1, 25, 1]],
           ["gift", "Gift new bees"],
           ["mut", "Default mutation", mutations],
-          ["amount", "Mutation value", [0.01, 9999, 0.01]],
         ],
       ],
       [
@@ -7508,6 +7510,8 @@ Settings could not be saved|Не вдалося зберегти налашту�
         ws.saved.forEach((i) => saved.add(i));
         Object.assign(prefs, ws.prefs);
         Object.assign(brush, ws.brush);
+        delete brush.amount;
+        delete brush.config?.amount;
       }
       try {
         const raw = store.getItem(keyStore);

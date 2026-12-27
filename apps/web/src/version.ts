@@ -7,8 +7,13 @@ export const releaseEntry = [
   [
     [
       0,
-      "Tap M to give just that bee the required mutation at 1%. If the bee already has a different mutation, review both values before replacing it. Undo restores the previous roll.",
-      "Натисніть M, щоб надати лише цій бджолі потрібну мутацію зі значенням 1%. Якщо бджола вже має іншу мутацію, перед заміною ви побачите обидва значення. Скасуйте дію, щоб повернути попередню мутацію.",
+      "Tap M to mutate one bee. If combos need different types, choose a combo first. Confirm before replacing an existing mutation.",
+      "Натисніть M, щоб застосувати мутацію до однієї бджоли. Якщо потрібні різні типи, спочатку виберіть комбінацію. Заміну наявної мутації потрібно підтвердити.",
+    ],
+    [
+      1,
+      "Choose a mutation without entering a number. Attack and Attack % stay separate, as do the flat and percentage forms of Gather and Convert. Older .json and .bssc files still open.",
+      "Вибирайте мутацію без введення числа. Фіксовані та відсоткові мутації атаки, збору й переробки залишаються окремими. Старі файли .json і .bssc можна відкривати й надалі.",
     ],
     [
       2,

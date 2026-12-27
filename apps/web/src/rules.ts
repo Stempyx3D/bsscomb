@@ -320,3 +320,14 @@ export const beeAbilityInfo: Record<string, string> = {
     "Summons a cloud to water flowers and improve pollen collection.",
   Tornado: "Uses Haste to power a tornado that collects pollen and tokens.",
 };
+
+// Retain a legacy roll only while its original mutation is unchanged.
+export function withMutation<T extends { mutation: string; amount?: number }>(
+  bee: T,
+  mutation: string,
+) {
+  if (bee.mutation === mutation) return bee;
+  const next = { ...bee, mutation };
+  delete next.amount;
+  return next;
+}

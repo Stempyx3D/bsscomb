@@ -28,7 +28,7 @@ function toSlots(f: Frame) {
             gifted: b.gifted,
             level: b.level,
             mutation: b.mutation,
-            amount: b.amount,
+            ...(b.amount !== undefined && { amount: b.amount }),
           }
         : defaults,
     ),
@@ -126,7 +126,6 @@ export function migrate(w: Workspace) {
     level: s.level,
     gift: s.gift,
     mut: s.mut,
-    amount: Math.max(0.01, s.amount),
     accent: s.accent,
     face: s.face,
     format: s.format.toUpperCase(),
