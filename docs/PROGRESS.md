@@ -1,5 +1,9 @@
 # Development handoff
 
+## Alpha 0.2.7 shared outlines pending review, 27 December 2026
+
+Show overlapping dashed outlines for pending combos sharing a missing mutation. Draw one round radiation button per bee above the outlines. Different required types share a white icon with a question mark. The preview leaves active ownership and planning totals unchanged. This supersedes the M? presentation below.
+
 ## Alpha 0.2.7 held hive shortcuts pending review, 27 December 2026
 
 Hold Ctrl+1 or Ctrl+2 to cycle through open hives. Ctrl+Alt+Left and Ctrl+Alt+Right work the same way when the browser reserves number shortcuts. Native repeat events are limited to one switch per 150 ms. A fresh press always switches immediately. The tab geometry test waits for the scheduled scroll before checking the same pixel tolerance.

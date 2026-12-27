@@ -112,19 +112,29 @@ async function exportState(p: Page) {
   );
   return state;
 }
-test("pending combos compete for one bee without stacking duplicate targets", async ({
+test("both pending outlines share one round choice button", async ({
   page: p,
 }) => {
   await open(p, { ...blend, 25: "K", 32: "E" });
-  await expect(p.locator(".pending10")).toHaveCount(1);
+  await expect(p.locator(".pending10")).toHaveCount(2);
+  await expect(p.locator('[data-pending-name="Brilliant Blend"]')).toHaveCount(
+    1,
+  );
+  await expect(p.locator('[data-pending-name="Flow State"]')).toHaveCount(1);
+  await expect(p.locator("[data-mutation-slot]")).toHaveCount(5);
+  await expect(p.locator(badge(20) + " .mut16")).toHaveAttribute(
+    "fill",
+    "#b8a5ed",
+  );
   await expect(p.locator(badge(31))).toHaveCount(1);
   const shared = p.locator(badge(31));
-  await expect(shared.locator(".mut16")).toHaveText("M?");
+  await expect(shared.locator("text")).toHaveText("?");
+  await expect(shared.locator("circle.markerFace")).toHaveCount(1);
   await expect(shared.locator(".mut16")).toHaveAttribute("fill", "#ffffff");
   await expect(shared).toHaveAccessibleName(
     /Choose a combo.*Flow State.*Brilliant Blend/,
   );
-  await expect(p.locator(badge(25) + " .mut16")).toHaveText("M");
+  await expect(p.locator(badge(25) + " .mut16")).toHaveCount(1);
   await expect(p.locator(badge(25) + " .mut16")).toHaveAttribute(
     "fill",
     "#ac8c58",
@@ -150,6 +160,18 @@ test("pending combos compete for one bee without stacking duplicate targets", as
   );
   await expect(p.locator(".pending10")).toHaveCount(0);
 });
+test("a bee on the second outline can be mutated directly and undone", async ({
+  page: p,
+}) => {
+  await open(p, { ...blend, 25: "K", 32: "E" });
+  await p.click(badge(20));
+  await expect(p.locator(cell(20))).toHaveAccessibleName(/Ability rate %/);
+  await expect(p.locator(badge(31) + " text")).toHaveText("?");
+  await expect(p.locator(".pending10")).toHaveCount(2);
+  await p.click("#undo");
+  await expect(p.locator(badge(20))).toHaveCount(1);
+  await expect(p.locator("[data-mutation-slot]")).toHaveCount(5);
+});
 test("a completed Flow State suppresses the overlapping Brilliant Blend", async ({
   page: p,
 }) => {
@@ -166,7 +188,7 @@ test("Brilliant Blend and Epic Jugglers share a single colored requirement", asy
 }) => {
   await open(p, { ...blend, 46: "h", 41: "d", 36: "b" });
   const m = p.locator(badge(31) + " .mut16");
-  await expect(m).toHaveText("M");
+  await expect(m).toHaveCount(1);
   await expect(m).toHaveAttribute("fill", "#b8a5ed");
   await p.click(badge(31));
   await expect(p.locator(cell(31))).toHaveAccessibleName(/Ability rate %/);
@@ -210,7 +232,8 @@ test.describe("phone", () => {
     page: p,
   }) => {
     await open(p, { ...blend, 25: "K", 32: "E" }, [], { 31: "Attack" });
-    await expect(p.locator(badge(31) + " .mut16")).toHaveText("M?");
+    await expect(p.locator(badge(31) + " text")).toHaveText("?");
+    await expect(p.locator(".pending10")).toHaveCount(2);
     await p.tap(badge(31));
     await p
       .getByRole("button", { name: "Flow State · Energy %", exact: true })
@@ -230,7 +253,7 @@ test.describe("phone", () => {
     page: p,
   }) => {
     await open(p, { 20: "N", 15: "F", 26: "K" }, [], {}, false);
-    await expect(p.locator(badge(20))).toContainText("★M");
+    await expect(p.locator(badge(20))).toContainText("★");
     await p.tap(badge(20));
     await expect(p.locator(cell(20))).toHaveAccessibleName(/Energy %/);
     await expect(p.locator(cell(20))).not.toHaveAccessibleName(/Gifted/);

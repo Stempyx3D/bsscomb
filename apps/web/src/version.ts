@@ -12,13 +12,13 @@ export const releaseEntry = [
     ],
     [
       0,
-      "Tap M to apply the required mutation to one bee. A colored M means one type fits. A white M? lets you choose between combos that need different types. Each option shows the mutation in its own color.",
-      "Натисніть M, щоб застосувати потрібну мутацію до однієї бджоли. Кольорова M означає, що підходить один тип. Біла позначка M? дає змогу вибрати між комбінаціями, які потребують різних мутацій. Кожен тип має свій колір.",
+      "Tap the round radiation icon to apply a mutation to one bee. Its color shows the required type. A white icon with a question mark lets you choose between combos that need different mutations.",
+      "Натисніть круглу кнопку зі знаком радіації, щоб застосувати мутацію до однієї бджоли. Колір показує потрібний тип. Білий значок зі знаком питання дає змогу вибрати між комбінаціями, які потребують різних мутацій.",
     ],
     [
       1,
-      "An empty mutation slot updates immediately after your choice. Confirm before replacing a different mutation. Undo restores the previous one. M leaves Gifted status unchanged.",
-      "Якщо мутації немає, вибір застосовується одразу. Заміну іншої мутації потрібно підтвердити. Скасування дії поверне попередню мутацію. Позначка M не змінює статус обдарованості.",
+      "An empty mutation slot updates immediately after your choice. Confirm before replacing a different mutation. Undo restores the previous one. Gifted status stays unchanged.",
+      "Якщо мутації немає, вибір застосовується одразу. Заміну іншої мутації потрібно підтвердити. Скасування дії поверне попередню мутацію. Статус обдарованості не змінюється.",
     ],
     [
       1,
@@ -32,8 +32,8 @@ export const releaseEntry = [
     ],
     [
       2,
-      "Dashed outlines no longer cross active combos or compete for the same bee. Open a combo in Catalog to see which other combos use its slots.",
-      "Пунктирні контури більше не перекривають активні комбінації. Кожна бджола входить лише до однієї підказки. Відкрийте комбінацію в каталозі, щоб побачити, які інші комбінації займають її комірки.",
+      "When two incomplete combos need a mutation on the same bee, both dashed outlines appear together. Active combos keep their slots. Open a combo in Catalog to see which other combos use its slots.",
+      "Якщо двом незавершеним комбінаціям потрібна мутація на одній бджолі, обидва пунктирні контури видно одночасно. Активні комбінації зберігають свої комірки. Відкрийте комбінацію в каталозі, щоб побачити, які інші комбінації займають її комірки.",
     ],
     [
       2,
