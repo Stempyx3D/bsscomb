@@ -3946,13 +3946,15 @@ header small {
 #settings10 .pRow button:disabled {
   opacity: 0.25;
 }
-#list .need10 {
+#list .need10,
+#beeProfile .need10 {
   margin: 3px 9px 9px;
   color: #e1ceff;
   font-size: 12px;
   overflow-wrap: anywhere;
 }
-#list .need10 button {
+#list .need10 button,
+#beeProfile .need10 button {
   margin-top: 6px;
   background: #293852;
   color: #cae3ff;
@@ -6123,6 +6125,22 @@ body[data-skin="Light"]
 #canvas[data-mode="v"] #board .comboContour path:last-child {
   pointer-events: stroke;
   cursor: pointer;
+}
+#board [data-mutation-slot] {
+  pointer-events: all;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#board [data-mutation-slot][aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+#board [data-mutation-slot]:is(:focus-visible, :hover) rect:last-of-type {
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+#canvas[data-mode="h"] #board [data-mutation-slot] {
+  pointer-events: none;
 }
 #board #singleGhost {
   pointer-events: none;

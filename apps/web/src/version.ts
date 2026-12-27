@@ -1,7 +1,31 @@
-export const alphaVersion = "0.2.6";
+export const alphaVersion = "0.2.7";
 export const releaseLabel = "Alpha " + alphaVersion;
 export const releaseEntry = [
   alphaVersion,
+  "One-tap mutations and clearer combo outlines",
+  "Мутації одним дотиком і чіткіші контури комбінацій",
+  [
+    [
+      0,
+      "Tap M to give just that bee the required mutation at 1%. If the bee already has a different mutation, review both values before replacing it. Undo restores the previous roll.",
+      "Натисніть M, щоб надати лише цій бджолі потрібну мутацію зі значенням 1%. Якщо бджола вже має іншу мутацію, перед заміною ви побачите обидва значення. Скасуйте дію, щоб повернути попередню мутацію.",
+    ],
+    [
+      2,
+      "Dashed outlines no longer cross active combos or compete for the same bee. Open a combo in Catalog to see which other combos use its slots.",
+      "Пунктирні контури більше не перекривають активні комбінації. Кожна бджола входить лише до однієї підказки. Відкрийте комбінацію в каталозі, щоб побачити, які інші комбінації займають її комірки.",
+    ],
+    [
+      2,
+      "Mutation markers move aside for slot labels and locks. Locked bees stay unchanged.",
+      "Позначки мутацій більше не закривають номери комірок і значки замка. Заблоковані бджоли залишаються без змін.",
+    ],
+  ],
+  ["27 Dec 2026", "27 груд. 2026"],
+] as const;
+
+export const release026 = [
+  "0.2.6",
   "Beesmas combos and faster hive editing",
   "Комбінації Beesmas і швидше редагування вуликів",
   [
