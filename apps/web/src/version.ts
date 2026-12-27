@@ -1,7 +1,46 @@
-export const alphaVersion = "0.2.5";
+export const alphaVersion = "0.2.6";
 export const releaseLabel = "Alpha " + alphaVersion;
 export const releaseEntry = [
   alphaVersion,
+  "Beesmas combos and faster hive editing",
+  "Комбінації Beesmas і швидше редагування вуликів",
+  [
+    [
+      0,
+      "Drag a bee from Catalog onto Brush to start painting with it.",
+      "Перетягніть бджолу з каталогу на «Пензель», щоб малювати нею у вулику.",
+    ],
+    [
+      0,
+      "Press Ctrl+1 for the previous hive or Ctrl+2 for the next. If your browser uses those keys, try Ctrl+Alt+← or Ctrl+Alt+→. Middle-click a hive tab to close it.",
+      "Натисніть Ctrl+1, щоб перейти до попереднього вулика, або Ctrl+2, щоб перейти до наступного. Якщо ці клавіші використовує браузер, спробуйте Ctrl+Alt+← або Ctrl+Alt+→. Щоб закрити вкладку вулика, натисніть на неї коліщатком миші.",
+    ],
+    [
+      0,
+      "Choose a hive next to PNG and SVG in Export image. The hive you’re editing stays open.",
+      "У вікні експорту зображення виберіть вулик поруч із кнопками PNG і SVG. У редакторі залишиться відкритим поточний вулик.",
+    ],
+    [
+      1,
+      "Updated 26 Beesmas combos. Rock Star now uses a Buoyant Bee in place of one Music Bee. Hyper Pop requires Energy mutations. Older hives keep their bees.",
+      "Оновлено 26 комбінацій Beesmas. У Rock Star замість однієї Music Bee тепер потрібна Buoyant Bee. Для Hyper Pop потрібні мутації Energy. У раніше збережених вуликах усі бджоли залишаються на місці.",
+    ],
+    [
+      1,
+      "Find bees by name, combo or hive bonus. Search combos by bee name too. Hive highlighting now matches the search results.",
+      "Шукайте бджіл за назвою, комбінацією або бонусом вулика, а комбінації — також за назвою бджоли. Підсвічування у вулику відповідає результатам пошуку.",
+    ],
+    [
+      1,
+      "Click the hive name to edit it, then click the canvas to save. On mobile, Catalog and Hive have swapped places in the bottom bar.",
+      "Натисніть на назву вулика, щоб змінити її, а потім на полотно, щоб зберегти зміни. На телефоні кнопки «Каталог» і «Вулик» на нижній панелі помінялися місцями.",
+    ],
+  ],
+  ["27 Dec 2026", "27 груд. 2026"],
+] as const;
+
+export const release025 = [
+  "0.2.5",
   "Autosave recovery and smoother mobile zoom",
   "Відновлення чернеток і плавніше масштабування на телефоні",
   [
