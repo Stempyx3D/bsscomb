@@ -123,7 +123,36 @@ test("legacy Flower Power keeps all bees and discards only obsolete membership",
   );
 });
 
-import { pathIndex } from "./pathIndex";
+import { pathIndex, planRequirements } from "./pathIndex";
+test("every catalog path respects active ownership in every member position", () => {
+  for (const r of patterns) {
+    for (const p of r.paths) {
+      const need = { p, n: 1 };
+      for (const j of p) {
+        if (planRequirements([[], [[j]]], [[need], []], p).size)
+          throw Error(r.name + " overlaps slot " + j);
+      }
+    }
+  }
+});
+test("choose an available alternative before giving up, without double booking slots", () => {
+  const blocked = { p: [1, 2, 3], n: 1 },
+    alternative = { p: [4, 5, 6], n: 2 },
+    rival = { p: [4, 7, 8], n: 1 };
+  const hits = [[], [], [[1, 10, 11]]],
+    pending = [[blocked, alternative], [rival], []];
+  expect(planRequirements(hits, pending)).toEqual(new Map([[1, rival]]));
+  expect(planRequirements(hits, pending, alternative.p)).toEqual(
+    new Map([[0, alternative]]),
+  );
+  expect(planRequirements(hits, pending, undefined, new Set([0]))).toEqual(
+    new Map([[0, alternative]]),
+  );
+  expect(
+    planRequirements(hits, [[blocked, alternative], [], []], blocked.p),
+  ).toEqual(new Map([[0, alternative]]));
+  expect(planRequirements([[[9, 10, 11]]], [[alternative]]).size).toBe(0);
+});
 test("Indexed matches agree with exhaustive paths through species and trait changes", () => {
   const rs = patterns.map((r, i) => ({
     ...r,

@@ -1,4 +1,5 @@
 import {
+  release026,
   release025,
   release024,
   release023,
@@ -8,6 +9,7 @@ import {
   release010,
 } from "./version";
 export default [
+  release026,
   release025,
   release024,
   release023,

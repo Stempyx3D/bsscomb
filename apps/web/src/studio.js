@@ -1,5 +1,5 @@
 import { autosave, combine } from "./autosave";
-import { pathIndex } from "./pathIndex";
+import { pathIndex, planRequirements } from "./pathIndex";
 import { windowedList } from "./windowedList";
 import { equipmentView } from "./equipmentView";
 import { equip as equipItem, gearTarget, restriction } from "./equipment";
@@ -491,8 +491,79 @@ export function mount(store, png) {
         }
       return { hits, blocked, pending };
     }
+    function requirementBadge(r, d, j) {
+      const mutation = d.m.includes(j),
+        gift = d.g.includes(j);
+      const disabled = locked.has(j);
+      const title = esc(
+        [
+          label(j),
+          nameOf(hive[j]),
+          r.title,
+          mutation && tr10("Apply mutation") + " · " + tr10(r.mut),
+          disabled && tr10("Unlock first"),
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      );
+      const action = mutation
+        ? `data-mutation-slot="${j}" data-recipe-index="${r.i}" role="button" tabindex="${disabled ? -1 : 0}" aria-disabled="${disabled}" aria-label="${title}"`
+        : "";
+      return `<g data-requirement="${j}" transform="translate(${point(j)})">
+        <g ${action} transform="translate(4 -18)">
+          <title>${title}</title>
+          <rect x="-17" y="-14" width="34" height="28" fill="transparent"/>
+          <rect x="-14" y="-10" width="28" height="20" rx="6" fill="#141927"/>
+          <text y="5" text-anchor="middle" font-size="13" font-weight="bold">${gift ? '<tspan fill="#ffda62">★</tspan>' : ""}${mutation ? `<tspan class="mut16" fill="${mutationColors[r.mut]}">M</tspan>` : ""}</text>
+        </g></g>`;
+    }
+    function applyRequirement(button) {
+      const i = Number(button.dataset.mutationSlot);
+      const r = recipes[Number(button.dataset.recipeIndex)];
+      const d = r?.plan;
+      if (
+        !button.isConnected ||
+        !d?.m.includes(i) ||
+        adding ||
+        painting ||
+        d.p.some((j) => activeAt(j)) ||
+        matchesMutation(traits[i].mutation, r.mut)
+      )
+        return;
+      if (locked.has(i))
+        return notice8(tr10("Unlock first") + " · " + label(i));
+      const old = traits[i];
+      const next = { ...old, mutation: r.mut, amount: 1 };
+      function apply() {
+        if (traits[i] !== old || locked.has(i) || r.plan?.p !== d.p) return;
+        const data = traits.slice();
+        data[i] = next;
+        finishEdit(
+          hive.slice(),
+          i,
+          label(i) + " · " + tr10(mutationName(next)),
+          data,
+          { r, p: d.p },
+        );
+      }
+      if (!old.mutation) return apply();
+      modal(
+        tr10("Replace mutation?"),
+        line(label(i) + " · " + nameOf(hive[i]), r.title) +
+          line(tr10("Current mutation"), tr10(mutationName(old))) +
+          line(tr10("New mutation"), tr10(mutationName(next))) +
+          btn("close", tr10("Cancel")) +
+          '<button type="button" class="gold6" id="replaceMutation">' +
+          tr10("Replace mutation") +
+          "</button>",
+      );
+      $("replaceMutation").onclick = () => {
+        dlg.close();
+        apply();
+      };
+    }
     function pending10(r) {
-      const d = r.need;
+      const d = r.plan;
       if (
         !d ||
         r.hits.length ||
@@ -518,21 +589,7 @@ export function mount(store, png) {
         contour(d.p) +
         '"/>' +
         [...new Set([...d.g, ...d.m])]
-          .map(
-            (j) =>
-              '<g transform="translate(' +
-              point(j) +
-              ')"><rect x="5" y="-27" width="27" height="19" rx="6" fill="#141927"/><text x="18" y="-13" fill="' +
-              color +
-              '" text-anchor="middle" font-size="13" font-weight="bold">' +
-              (d.g.includes(j) ? '<tspan fill="#ffda62">★</tspan>' : "") +
-              (d.m.includes(j)
-                ? '<tspan class="mut16" fill="' +
-                  mutationColors[r.mut] +
-                  '">M</tspan>'
-                : "") +
-              "</text></g>",
-          )
+          .map((j) => requirementBadge(r, d, j))
           .join("") +
         "</g>"
       );
@@ -588,6 +645,7 @@ export function mount(store, png) {
     function fix10(r) {
       const d = r.need;
       if (!d || r.hits.length) return;
+      closeBee();
       const changed = [...new Set([...d.g, ...d.m])],
         locks = changed.filter((j) => locked.has(j));
       const data = traits.slice();
@@ -848,7 +906,8 @@ export function mount(store, png) {
         b.onclick = () => {
           prefs[k] = !prefs[k];
           b.setAttribute("aria-pressed", prefs[k]);
-          board();
+          if (k === "favOnly") draw();
+          else board();
         };
         $("viewOptions").append(b);
       }
@@ -926,11 +985,13 @@ export function mount(store, png) {
       return next;
     }
     const svg = $("board");
-    const targetAt = (e) =>
-      Number(
-        document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-cell]")
-          ?.dataset.cell,
-      );
+    function slotAt(x, y) {
+      const hit = document
+        .elementFromPoint(x, y)
+        ?.closest("[data-cell],[data-mutation-slot]")?.dataset;
+      return Number(hit?.cell ?? hit?.mutationSlot);
+    }
+    const targetAt = (e) => slotAt(e.clientX, e.clientY);
     let tool = "v",
       target = -1,
       group = new Set(),
@@ -1380,7 +1441,10 @@ export function mount(store, png) {
         dismissClick = false;
         if (!editor || panelEl.contains(e.target)) return;
         closeStat();
-        if (e.target.closest("#canvas") && !e.target.closest("[data-cell]")) {
+        if (
+          e.target.closest("#canvas") &&
+          !e.target.closest("[data-cell],[data-mutation-slot]")
+        ) {
           dismissClick = true;
           e.stopPropagation();
           e.preventDefault();
@@ -1976,6 +2040,7 @@ export function mount(store, png) {
           e.stopPropagation();
           return;
         }
+        if (e.target.closest("[data-mutation-slot]")) return;
         const slot = e.target.closest("[data-cell]");
         const i = slot ? Number(slot.dataset.cell) : -1;
         const selecting = tool === "v" && !bee && showing() < 0;
@@ -2962,6 +3027,16 @@ export function mount(store, png) {
           top += `<g transform="translate(${x} ${y - 23})"><rect x="-26" y="-11" width="52" height="22" rx="6" fill="${lock ? "#812c45" : "#0a1426"}"/>${lock}<text x="${lock ? 8 : 0}" y="6" font-size="16" font-weight="700" text-anchor="middle" fill="white">${label(i)}</text></g>`;
         }
       }
+      for (const badge of svg.querySelectorAll("[data-requirement]")) {
+        const j = Number(badge.dataset.requirement);
+        const hasLabel =
+          coords || j === first || (prefs.locks && locked.has(j));
+        setAttr(
+          badge.firstElementChild,
+          "transform",
+          hasLabel ? "translate(18 0)" : "translate(4 -18)",
+        );
+      }
       const layer = $("selectionLayer");
       if (layer) layer.innerHTML = top;
       else
@@ -3174,14 +3249,24 @@ export function mount(store, png) {
         !resolved.pending[preferred.r.i].some((x) => x.p === preferred.p)
       )
         preferred = null;
+      const plans = planRequirements(
+        resolved.hits,
+        resolved.pending,
+        preferred?.p,
+        prefs.favOnly ? saved : null,
+      );
       for (const r of recipes) {
         r.hits = resolved.hits[r.i];
         r.blocked = [...new Set(resolved.blocked[r.i])];
-        r.need = resolved.pending[r.i].sort(
-          (a, b) =>
-            Number(b.p === preferred?.p) - Number(a.p === preferred?.p) ||
-            a.n - b.n,
-        )[0];
+        r.plan = plans.get(r.i);
+        r.need = r.hits.length
+          ? null
+          : (r.plan ??
+            resolved.pending[r.i].sort(
+              (a, b) =>
+                Number(b.p === preferred?.p) - Number(a.p === preferred?.p) ||
+                a.n - b.n,
+            )[0]);
         if (recount) {
           r.short = Object.entries(r.req)
             .map(([v, q]) => [v, q - (counts[v] || 0)])
@@ -3197,7 +3282,7 @@ export function mount(store, png) {
               ? "#8aecd0"
               : "#ffab95";
         if (r.hits.length) n++;
-        for (const p of r.hits.length ? r.hits : r.need ? [r.need.p] : []) {
+        for (const p of r.hits.length ? r.hits : r.plan ? [r.plan.p] : []) {
           const hit = { r, p };
           for (const j of p) {
             plannedSlots[j].push(hit);
@@ -3378,7 +3463,7 @@ export function mount(store, png) {
       const status = matched
         ? tr10("Active")
         : r.need
-          ? tr10(states[r.state])
+          ? (r.plan ? "" : tr10("Conflict") + " · ") + tr10(states[r.state])
           : common
             ? "Conflict"
             : missing
@@ -3422,7 +3507,7 @@ export function mount(store, png) {
           (r) =>
             (ct === "All" ||
               ct === states[r.state] ||
-              (ct === "Matched" && cfg.mode === "Planning" && !!r.need) ||
+              (ct === "Matched" && cfg.mode === "Planning" && !!r.plan) ||
               (ct === "Favorites" && saved.has(r.i))) &&
             [...extra].every((c) => r.req[c]) &&
             (!v || r.req[v]) &&
@@ -3772,12 +3857,20 @@ export function mount(store, png) {
       }
     }
     $("board").onclick = (e) => {
+      const mutation = e.target.closest("[data-mutation-slot]");
+      if (mutation) return applyRequirement(mutation);
       const badge = e.target.closest("[data-equipped]");
       if (badge) return equipment.edit(+badge.dataset.equipped);
       let c = e.target.closest("[data-cell]");
       if (c) choose(+c.dataset.cell);
     };
     document.onkeydown = (e) => {
+      const mutation = e.target.closest?.("[data-mutation-slot]");
+      if (mutation && ["Enter", " "].includes(e.key)) {
+        e.preventDefault();
+        if (!e.repeat) applyRequirement(mutation);
+        return;
+      }
       if (
         e.target.closest?.("[data-equipped]") &&
         ["Enter", " "].includes(e.key)
@@ -4131,6 +4224,18 @@ export function mount(store, png) {
       closeStat();
       closePicker();
       const [g, m] = requirements(r);
+      const owners =
+        r.hits.length || r.plan
+          ? []
+          : r.need
+            ? [
+                ...new Set(
+                  r.need.p.flatMap((j) =>
+                    plannedSlots[j].map((x) => x.r.title),
+                  ),
+                ),
+              ]
+            : r.blocked.map((other) => other.title);
       $("beeProfile").innerHTML = `<h2 id="beeHeading">${esc(r.title)}</h2>
         <div class="comboPortrait">${r.icon}</div>
         <div class="profileRate">${esc(r.sourceId)} · ${tr10("Level")} ${r.level}</div>
@@ -4149,7 +4254,9 @@ export function mount(store, png) {
         <div class="profileRate">${esc(g)}</div><div class="profileRate">${esc(m)}</div>
         <div class="giftBonus"><b>${tr10("Hive bonus")}</b><div>${t10(r.effect)}</div></div>
         <div class="profileRate">${tr10("Reward")} · ${r.reward.amount} × ${esc(r.reward.type.replace(/([a-z])([A-Z])/g, "$1 $2"))}</div>
-        ${r.hits.length ? "<p>" + tr10("Active") + " · " + slotNames10(r.hits[0]) + "</p>" : ""}`;
+        ${r.hits.length ? "<p>" + tr10("Active") + " · " + slotNames10(r.hits[0]) + "</p>" : ""}
+        ${owners.length ? line(tr10("Conflict"), owners.join(", ")) : ""}
+        ${r.need ? reqCard10(r) : ""}`;
       openProfile(button);
     }
     function openProfile(button) {
@@ -4677,7 +4784,7 @@ export function mount(store, png) {
 
       if (star !== undefined) {
         toggle(saved, +star);
-        if (prefs.favOnly) board();
+        if (prefs.favOnly) return draw();
         if (ct !== "Favorites") {
           comboWindow.invalidate(card);
           c.setAttribute("aria-pressed", saved.has(+star));
@@ -5335,7 +5442,7 @@ export function mount(store, png) {
           ? tile(
               tr10("Planned combos"),
               recipes
-                .filter((r) => r.need && !r.hits.length)
+                .filter((r) => r.plan)
                 .map((r) => line(r.title, tr10(states[r.state])))
                 .join("") || "—",
             )
@@ -5682,13 +5789,7 @@ export function mount(store, png) {
           dy = e.clientY - p.y,
           n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 5));
         for (let k = 1; k <= n; k++)
-          paintAt(
-            Number(
-              document
-                .elementFromPoint(p.x + (dx * k) / n, p.y + (dy * k) / n)
-                ?.closest("[data-cell]")?.dataset.cell,
-            ),
-          );
+          paintAt(slotAt(p.x + (dx * k) / n, p.y + (dy * k) / n));
         p.x = e.clientX;
         p.y = e.clientY;
       },
@@ -6018,6 +6119,11 @@ Enter a value|Введіть значення
 Only the mutation type is checked. Minimum values are unverified.|Перевіряється лише тип мутації. Мінімальне значення не підтверджено.
 Confirm changes|Підтвердити зміни
 Unlock first|Спочатку розблокуйте
+Apply mutation|Застосувати мутацію
+Replace mutation?|Замінити мутацію?
+Current mutation|Поточна мутація
+New mutation|Нова мутація
+Replace mutation|Замінити мутацію
 Would lose|Буде втрачено
 Requirements updated|Умови оновлено
 Select|Вибір

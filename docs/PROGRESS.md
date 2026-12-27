@@ -1,5 +1,11 @@
 # Development handoff
 
+## Alpha 0.2.7 pending review, 27 December 2026
+
+Reserve active slots before drawing incomplete combos. Prefer the selected placement, then fewer missing requirements, then catalog order. When only favorite outlines are visible, consider favorites first. Conflicting suggestions remain available in combo details with a warning before bulk repair.
+
+Click or tap M, or use Enter or Space, to set only the marked bee’s missing mutation at 1%. Replacing a different roll requires confirmation. Existing compatible rolls, Gifted status and locks are preserved. Use Undo to restore a previous roll. No save migration. Check the path coverage tests in testRealm.test.js and the desktop and mobile cases in mutationMarkers.spec.ts.
+
 ## Alpha 0.2.6 release candidate, 27 December 2026
 
 Publish the English and Ukrainian changelog for [the editor and Beesmas update](https://github.com/Stempyx3D/bsscomb/pull/39) promoted in [PR #40](https://github.com/Stempyx3D/bsscomb/pull/40). Keep Alpha 0.2.5 in the searchable history. Verify both languages, the unread indicator and the desktop and mobile changelog comparisons with the release and readiness smoke suites. No save format changes.
