@@ -1,5 +1,9 @@
 # Development handoff
 
+## Alpha 0.2.6 release candidate, 27 December 2026
+
+Publish the English and Ukrainian changelog for [the editor and Beesmas update](https://github.com/Stempyx3D/bsscomb/pull/39) promoted in [PR #40](https://github.com/Stempyx3D/bsscomb/pull/40). Keep Alpha 0.2.5 in the searchable history. Verify both languages, the unread indicator and the desktop and mobile changelog comparisons with the release and readiness smoke suites. No save format changes.
+
 ## Hive editing and Beesmas catalog pending review, 27 December 2026
 
 Based on dev 6c82f93. Drag a catalog bee to Brush, click the hive name to edit, and click the canvas to save. Search species by gifted bonus or combo and combos by member. Mobile navigation starts with Catalog. Ctrl+1 and Ctrl+2 cycle hives when delivered by the browser. Ctrl+Alt+Left and Ctrl+Alt+Right also work. Middle-click closes a tab through the existing recovery list. Image export reads the selected hive independently of the editor.
