@@ -1,3 +1,26 @@
+// Reserve completed combos first, including ones found later in catalog order.
+// Keep alternatives available for the explicit, confirmed catalog repair.
+export function planRequirements(hits, pending, preferred, favorites) {
+  const used = new Set(hits.flat(2));
+  const chosen = new Map();
+  const options = pending.flatMap((list, i) =>
+    hits[i].length ? [] : list.map((need) => ({ i, need })),
+  );
+  options.sort(
+    (a, b) =>
+      Number(!!favorites?.has(b.i)) - Number(!!favorites?.has(a.i)) ||
+      Number(b.need.p === preferred) - Number(a.need.p === preferred) ||
+      a.need.n - b.need.n ||
+      a.i - b.i,
+  );
+  for (const { i, need } of options) {
+    if (chosen.has(i) || need.p.some((j) => used.has(j))) continue;
+    chosen.set(i, need);
+    for (const j of need.p) used.add(j);
+  }
+  return chosen;
+}
+
 // Cache only eligibility, never slot ownership. A single newly eligible path
 // can displace many unrelated matches, so priority is replayed on every edit.
 export function pathIndex(recipes, requirements) {
