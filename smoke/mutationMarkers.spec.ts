@@ -172,6 +172,21 @@ test("a bee on the second outline can be mutated directly and undone", async ({
   await expect(p.locator(badge(20))).toHaveCount(1);
   await expect(p.locator("[data-mutation-slot]")).toHaveCount(5);
 });
+test("locked shared bees still show both requirements without allowing a change", async ({
+  page: p,
+}) => {
+  await open(p, { ...blend, 25: "K", 32: "E" }, [31]);
+  const shared = p.locator(badge(31));
+  await expect(shared).toHaveAttribute("aria-disabled", "true");
+  await expect(shared).toHaveAccessibleName(
+    /Flow State.*Brilliant Blend.*Unlock first/,
+  );
+  await expect(shared.locator(".mut16")).toHaveAttribute("fill", "#ffffff");
+  await expect(shared.locator("text")).toHaveText("?");
+  await shared.click({ force: true });
+  await expect(p.locator("#notice8")).toContainText("Unlock first");
+  await expect(p.locator(".mutationChoice")).toHaveCount(0);
+});
 test("a completed Flow State suppresses the overlapping Brilliant Blend", async ({
   page: p,
 }) => {

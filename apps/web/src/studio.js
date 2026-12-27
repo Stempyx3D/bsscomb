@@ -550,10 +550,9 @@ export function mount(store, png) {
       const mutation = options.length > 0;
       const r = options[0]?.recipe ?? owner;
       const disabled = locked.has(j);
-      const choices =
-        !disabled && options.some((c) => c.recipe.mut !== r.mut)
-          ? options
-          : null;
+      const choices = options.some((c) => c.recipe.mut !== r.mut)
+        ? options
+        : null;
       const title = esc(
         [
           label(j),
