@@ -6,6 +6,11 @@ export const releaseEntry = [
   "Мутації одним дотиком і чіткіші контури комбінацій",
   [
     [
+      1,
+      "Hold Ctrl+1 to cycle backward through open hives or Ctrl+2 to cycle forward. If your browser uses those shortcuts, hold Ctrl+Alt+← or Ctrl+Alt+→.",
+      "Утримуйте Ctrl+1, щоб гортати відкриті вулики назад, або Ctrl+2, щоб гортати вперед. Якщо ці клавіші використовує браузер, утримуйте Ctrl+Alt+← або Ctrl+Alt+→.",
+    ],
+    [
       0,
       "Tap M to apply the required mutation to one bee. A colored M means one type fits. A white M? lets you choose between combos that need different types. Each option shows the mutation in its own color.",
       "Натисніть M, щоб застосувати потрібну мутацію до однієї бджоли. Кольорова M означає, що підходить один тип. Біла позначка M? дає змогу вибрати між комбінаціями, які потребують різних мутацій. Кожен тип має свій колір.",

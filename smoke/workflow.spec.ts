@@ -53,6 +53,36 @@ test("canvas commits title, cycle hives, export without activating and middle cl
     .click({ button: "middle" });
   await expect(p.locator("#tabList [data-doc]")).toHaveCount(1);
 });
+test("held hive shortcuts repeat in both directions and wrap", async ({
+  page: p,
+}) => {
+  const add = p.locator("#tabs6 [data-op=new]");
+  await add.click();
+  await add.click();
+  const tabs = p.locator("#tabList [data-op=switch]");
+  await expect(tabs).toHaveCount(3);
+  await p.keyboard.down("Control");
+  for (const [key, order] of [
+    ["2", [0, 1, 2]],
+    ["1", [1, 0, 2]],
+  ] as const) {
+    await p.keyboard.down(key);
+    await expect(tabs.nth(order[0])).toHaveAttribute("aria-pressed", "true");
+    // Playwright marks keydown as repeat when the key is already held.
+    for (const index of order.slice(1)) {
+      await expect
+        .poll(async () => {
+          await p.keyboard.down(key);
+          return tabs.nth(index).getAttribute("aria-pressed");
+        })
+        .toBe("true");
+    }
+    await p.keyboard.up(key);
+  }
+  await p.keyboard.up("Control");
+  await p.keyboard.press("Control+Alt+ArrowRight");
+  await expect(tabs.first()).toHaveAttribute("aria-pressed", "true");
+});
 test("mobile catalog precedes hive", async ({ page: p }) => {
   await p.setViewportSize({ width: 390, height: 800 });
   const pick = await p.locator("#pick").boundingBox(),

@@ -8408,6 +8408,8 @@ Settings could not be saved|Не вдалося зберегти налашту�
         },
         true,
       );
+      // Use native key repeat so releasing the shortcut leaves no timer running.
+      let lastHiveSwitch = -Infinity;
       window.addEventListener(
         "keydown",
         (e) => {
@@ -8453,7 +8455,11 @@ Settings could not be saved|Не вдалося зберегти налашту�
           ) {
             e.preventDefault();
             e.stopImmediatePropagation();
-            if (!e.repeat && ws.docs.length > 1) {
+            if (
+              ws.docs.length > 1 &&
+              (!e.repeat || e.timeStamp - lastHiveSwitch >= 150)
+            ) {
+              lastHiveSwitch = e.timeStamp;
               hideMenus8();
               const i = ws.docs.indexOf(doc());
               const step = ["1", "ArrowLeft"].includes(e.key) ? -1 : 1;
