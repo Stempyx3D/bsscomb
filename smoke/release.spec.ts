@@ -231,6 +231,7 @@ test("Alpha release appears once after a 0.13 upgrade and has Ukrainian tool lab
   ]);
   await expect(p.locator("#news17")).toContainText("Alpha 0.2.7 · 27 Dec 2026");
   await expect(p.locator("#news17")).toContainText("Tap M");
+  await expect(p.locator("#news17")).toContainText("white M?");
   await expect(p.locator("#news17")).toContainText("Alpha 0.2.6 · 27 Dec 2026");
   await expect(p.locator("#news17")).toContainText("Updated 26 Beesmas combos");
   await expect(p.locator("#news17")).toContainText("Alpha 0.2.5 · 20 Dec 2026");
@@ -260,6 +261,7 @@ test("Alpha release appears once after a 0.13 upgrade and has Ukrainian tool lab
     "Alpha 0.2.7 · 27 груд. 2026",
   );
   await expect(p.locator("#detail17")).toContainText("Натисніть M");
+  await expect(p.locator("#detail17")).toContainText("Біла позначка M?");
   await p.getByRole("button", { name: "Alpha 0.2.6", exact: true }).click();
   await expect(p.locator("#detail17")).toContainText(
     "Alpha 0.2.6 · 27 груд. 2026",
