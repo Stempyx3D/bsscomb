@@ -4,15 +4,56 @@ import { catalog as archive } from "../../../packages/game-data/src";
 import { catalog } from "../../../packages/game-data/src/testRealm";
 import { readRoster, workspaceFrame, retiredPriority } from "./inventory";
 
+test("Beesmas mutation gates apply to every member", () => {
+  for (const [id, mutation] of [
+    ["HC366", "Critical Chance"],
+    ["HC391", "Energy"],
+    ["HC506", "Movespeed"],
+  ]) {
+    const r = patterns.find((x) => x.sourceId === id),
+      path = r.paths[0];
+    expect(catalog.variants.find((x) => x.sourceId === id).mutation).toBe(
+      mutation,
+    );
+    const f = placement(create(), r, path, true, defaults);
+    expect(resolve(f).active.some((x) => x.r === r)).toBe(true);
+    f.cells[path.at(-1)].mutation = "";
+    expect(resolve(f).active.some((x) => x.r === r)).toBe(false);
+  }
+});
+test("legacy diamonds and Rock Star keep their bees when opening a project", () => {
+  for (const [name, codes, slots] of [
+    ["Rock Star", "KopKK", [15, 10, 5, 21, 16]],
+    ["Buzzble Buddies", "aGGa", [0, 6, 1, 2]],
+    ["Detonation Marks", "ajeV", [0, 6, 1, 2]],
+    ["Hot Potato", "kcOk", [0, 6, 1, 2]],
+    ["Bounce Brigade", "MVan", [0, 6, 1, 2]],
+  ]) {
+    const r = patterns.find((x) => x.name === name);
+    const recipe = { ...r, cells: r.codes.map((c) => [c]) };
+    const h = Array(50).fill("-"),
+      traits = h.map((_, i) => ({ id: String(i) }));
+    slots.forEach((j, k) => (h[j] = codes[k]));
+    const combo = { recipe: r.id, members: slots.map(String) };
+    if (name !== "Rock Star") expect(retiredPriority(recipe, 0, h)).toBe(true);
+    expect(
+      workspaceFrame(
+        { h, traits, inventory: [], combos: [combo], preferred: combo },
+        [recipe],
+      ),
+    ).toMatchObject({ h, traits, kept: [], p: null });
+  }
+});
+
 test("Test Realm entries preserve saved indexes and express every required trait", () => {
   const rows = catalog.variants;
   expect(rows.slice(0, 125).map((v) => v.id)).toEqual(
     archive.variants.map((v) => v.id),
   );
   expect(new Set(rows.map((v) => v.sourceId)).size).toBe(204);
-  expect(rows.filter((v) => v.gift)).toHaveLength(64);
-  expect(rows.filter((v) => v.mutation)).toHaveLength(53);
-  expect(rows.filter((v) => v.gift && v.mutation)).toHaveLength(17);
+  expect(rows.filter((v) => v.gift)).toHaveLength(65);
+  expect(rows.filter((v) => v.mutation)).toHaveLength(56);
+  expect(rows.filter((v) => v.gift && v.mutation)).toHaveLength(20);
   for (const [i, v] of rows.entries()) {
     expect(v.sourceId).toMatch(/^HC[0-9]+$/);
     expect(v.level).toBe(1);

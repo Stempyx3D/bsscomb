@@ -1,5 +1,13 @@
 # Development handoff
 
+## Hive editing and Beesmas catalog pending review, 27 December 2026
+
+Based on dev 6c82f93. Drag a catalog bee to Brush, click the hive name to edit, and click the canvas to save. Search species by gifted bonus or combo and combos by member. Mobile navigation starts with Catalog. Ctrl+1 and Ctrl+2 cycle hives when delivered by the browser. Ctrl+Alt+Left and Ctrl+Alt+Right also work. Middle-click closes a tab through the existing recovery list. Image export reads the selected hive independently of the editor.
+
+Compared [December 22 and 25 changes](https://bssmeta.org/guides/hive-combos) with [the live list](https://outputlag.com/guides/bee-swarm-hive-combos/) and checked placement against [individual bee coordinates](https://beeswarm.live/hive-combos). Community sources, not direct in-game verification. The 204 IDs and indexes stay stable. Old Rock Star inventory groups unpack to individual bees. Obsolete diamond placements lose priority without losing their members.
+
+Run the catalog check, unit tests, build, then Playwright workflow, slice3 and readiness suites. Test browser-reserved shortcuts in the installed app and the browser separately.
+
 ## Alpha 0.2.5 release candidate, 20 December 2026
 
 [PR #37](https://github.com/Stempyx3D/bsscomb/pull/37) includes autosave recovery and mobile zoom improvements. The English and Ukrainian changelogs retain Alpha 0.2.4. Run the release and autosave smoke tests after building. Check a full hive on a physical phone before drawing conclusions about frame rates.
