@@ -419,9 +419,9 @@
     "effect": "Fuzz Bombs throw Inferno",
     "cells": [
       ["k", 0, 0],
-      ["c", 1, -1],
-      ["O", 1, 1],
-      ["k", 2, 0]
+      ["c", 0, 2],
+      ["O", 1, -1],
+      ["k", 1, 1]
     ],
     "gift": "kcOk",
     "mutation": "",
@@ -537,7 +537,7 @@
     "familyId": "family-k03c01M10c21",
     "sourceId": "HC327",
     "name": "Hot Air Balloon",
-    "effect": "×1.2 hive balloon convert rate",
+    "effect": "×1.2 hive balloon convert rate. Balloons above flames throw a Buzz Bomb every 5 seconds",
     "cells": [
       ["k", 0, 0],
       ["c", 0, 2],
@@ -578,7 +578,7 @@
     "familyId": "family-P00K13K11D24",
     "sourceId": "HC329",
     "name": "The Synthesizers",
-    "effect": "Melody lasts 10% longer",
+    "effect": "Melody lasts 20% longer",
     "cells": [
       ["P", 0, 0],
       ["K", 1, -3],
@@ -762,7 +762,7 @@
     "familyId": "family-c02o00J13o22",
     "sourceId": "HC339",
     "name": "Fervent Wish",
-    "effect": "New Dark Flames have a 5–10% Shooting Star chance, increasing with bee level",
+    "effect": "+10% dark flame pollen. New dark flames have a 5% Shooting Star chance",
     "cells": [
       ["c", 0, 0],
       ["o", 0, 2],
@@ -783,7 +783,7 @@
     "familyId": "family-N04M00C13h11",
     "sourceId": "HC340",
     "name": "Floating Wish",
-    "effect": "A Tidal Wave hitting a balloon creates a Shooting Star",
+    "effect": "+10% capacity. A Tidal Wave hitting a balloon creates a Shooting Star",
     "cells": [
       ["N", 0, 0],
       ["M", 0, 4],
@@ -1295,14 +1295,14 @@
     "familyId": "family-m00M11h20",
     "sourceId": "HC366",
     "name": "Unexpected Surprise",
-    "effect": "+25% capacity",
+    "effect": "+20% capacity. Bombs have a 0.5% chance to throw Inspire",
     "cells": [
       ["m", 0, 0],
       ["M", 1, -1],
       ["h", 2, 0]
     ],
     "gift": "mh",
-    "mutation": "",
+    "mutation": "Critical Chance",
     "level": 1,
     "reward": {
       "type": "WhiteBalloon",
@@ -1615,7 +1615,7 @@
     "familyId": "family-k02r11n20",
     "sourceId": "HC382",
     "name": "Hot Shot",
-    "effect": "+20% unique instant red conversion",
+    "effect": "+5% critical power and +15% unique instant red conversion",
     "cells": [
       ["k", 0, 0],
       ["r", 1, 1],
@@ -1798,14 +1798,14 @@
     "familyId": "family-N02F00K13",
     "sourceId": "HC391",
     "name": "Hyper Pop",
-    "effect": "Melody creates 3 bubbles",
+    "effect": "+10% bubble pollen. Melody creates 2 bubbles",
     "cells": [
       ["N", 0, 0],
       ["F", 0, 2],
       ["K", 1, -1]
     ],
     "gift": "NFK",
-    "mutation": "",
+    "mutation": "Energy",
     "level": 1,
     "reward": {
       "type": "PinkBalloon",
@@ -2042,7 +2042,7 @@
     "familyId": "family-W01W12W10W21",
     "sourceId": "HC403",
     "name": "Courage",
-    "effect": "+5 Brave Bee attack",
+    "effect": "+4 Brave Bee attack",
     "cells": [
       ["W", 0, 0],
       ["W", 1, -1],
@@ -2086,13 +2086,13 @@
     "name": "Rock Star",
     "effect": "Melody grants +25% super-crit power and a 50% Shooting Star chance",
     "cells": [
-      ["K", 0, 0],
+      ["M", 0, 0],
       ["o", 0, 2],
       ["p", 0, 4],
       ["K", 1, -1],
       ["K", 1, 1]
     ],
-    "gift": "KopKK",
+    "gift": "MopKK",
     "mutation": "Critical Chance",
     "level": 1,
     "reward": {
@@ -2274,8 +2274,8 @@
     "cells": [
       ["a", 0, 0],
       ["G", 1, -1],
-      ["G", 1, 1],
-      ["a", 2, 0]
+      ["G", 0, 2],
+      ["a", 1, 1]
     ],
     "gift": "",
     "mutation": "",
@@ -2414,9 +2414,9 @@
     "effect": "New marks throw Buzz Bomb",
     "cells": [
       ["a", 0, 0],
-      ["j", 1, -1],
-      ["e", 1, 1],
-      ["V", 2, 0]
+      ["j", 1, 3],
+      ["e", 0, 2],
+      ["V", 1, 1]
     ],
     "gift": "",
     "mutation": "",
@@ -2452,7 +2452,7 @@
     "familyId": "family-n02p00H11",
     "sourceId": "HC423",
     "name": "Getting Revenge",
-    "effect": "+10% white and red pollen, +10% unique instant conversion, −30% blue pollen",
+    "effect": "+15% white and red pollen, +5% unique instant conversion, −30% blue pollen",
     "cells": [
       ["n", 0, 0],
       ["p", 0, 2],
@@ -2636,8 +2636,8 @@
     "cells": [
       ["M", 0, 0],
       ["V", 1, -1],
-      ["a", 1, 1],
-      ["n", 2, 0]
+      ["a", 0, 2],
+      ["n", 1, 1]
     ],
     "gift": "",
     "mutation": "",
@@ -2754,7 +2754,7 @@
     "familyId": "family-HC438",
     "sourceId": "HC438",
     "name": "The Kindlers",
-    "effect": "A caught Bloom Petal creates a flame on the field",
+    "effect": "Each caught Bloom Petal has a 50% chance to create a flame",
     "cells": [
       ["m", 0, 0],
       ["j", 1, -3],
@@ -3259,7 +3259,7 @@
     "id": "variant-HC463",
     "familyId": "family-HC463",
     "sourceId": "HC463",
-    "name": "Quick Converters",
+    "name": "Hive Hustle",
     "effect": "×1.2 convert rate at hive",
     "cells": [
       ["e", 0, 0],
@@ -3340,7 +3340,7 @@
     "familyId": "family-HC467",
     "sourceId": "HC467",
     "name": "Leafy Landmines",
-    "effect": "Leaves throw Buzz Bomb",
+    "effect": "Leaves throw Buzz Bomb+",
     "cells": [
       ["V", 0, 0],
       ["E", 0, 2],
@@ -3360,7 +3360,7 @@
     "familyId": "family-HC468",
     "sourceId": "HC468",
     "name": "Blue Barrage",
-    "effect": "+10% blue bomb pollen. Balloons hit by lobs throw Blue Bomb",
+    "effect": "+10% bomb pollen and +10% blue bomb pollen. Balloons hit by lobs throw Blue Bomb",
     "cells": [
       ["M", 0, 0],
       ["a", 0, 2],
@@ -3423,7 +3423,7 @@
     "familyId": "family-HC471",
     "sourceId": "HC471",
     "name": "Frog's Farewell",
-    "effect": "+10% bubble pollen and +10% bomb pollen. Disappearing frogs throw Blue Bomb+",
+    "effect": "+10% bubble pollen and +10% bomb pollen. Departing frogs throw Blue Bomb+. Gifted frogs also have a 5% chance to throw Inspire",
     "cells": [
       ["N", 0, 0],
       ["N", 0, 2],
@@ -3484,7 +3484,7 @@
     "familyId": "family-HC474",
     "sourceId": "HC474",
     "name": "Yellow Magic Orchestra",
-    "effect": "Melody grants +10% honey from tokens and a 25% chance to throw Honey Gift",
+    "effect": "Melody grants +25% honey from tokens and a 25% chance to throw Honey Gift",
     "cells": [
       ["X", 0, 0],
       ["e", 0, 2],
@@ -3504,7 +3504,7 @@
     "familyId": "family-HC475",
     "sourceId": "HC475",
     "name": "Walk On The Wild Side",
-    "effect": "×1.1 capacity and +5% pollen per Haste stack. Haste duration −50%",
+    "effect": "×1.2 capacity and ×1.05 pollen per Haste stack. Haste duration ×0.5",
     "cells": [
       ["U", 0, 0],
       ["l", 0, 2],
@@ -3651,7 +3651,7 @@
     "familyId": "family-HC482",
     "sourceId": "HC482",
     "name": "Sprout Slayers",
-    "effect": "×2 damage to sprouts",
+    "effect": "+10% bee gather pollen and ×2 damage to sprouts",
     "cells": [
       ["E", 0, 0],
       ["g", 0, 2],
@@ -4020,7 +4020,7 @@
     "familyId": "family-HC500",
     "sourceId": "HC500",
     "name": "The Main Event",
-    "effect": "×1.05 event bee pollen, ×1.05 pollen, ×1.05 capacity and ×1.05 convert rate",
+    "effect": "×1.05 event bee pollen, ×1.05 bee gather pollen, ×1.05 capacity and ×1.05 convert rate",
     "cells": [
       ["R", 0, 0],
       ["T", 0, 2],
@@ -4085,7 +4085,7 @@
     "familyId": "family-HC503",
     "sourceId": "HC503",
     "name": "Lobflation",
-    "effect": "+25% lob size",
+    "effect": "+10% capacity and +25% lob size",
     "cells": [
       ["M", 0, 0],
       ["e", 0, 2],
@@ -4125,7 +4125,7 @@
     "familyId": "family-HC505",
     "sourceId": "HC505",
     "name": "Dazzling Drain",
-    "effect": "Diamond Drain throws 3 of each — Blue Bomb+, Buzz Bomb+ and Inspire",
+    "effect": "×1.05 convert rate. Diamond Drain throws 3 each of Blue Bomb+, Buzz Bomb+ and Inspire",
     "cells": [
       ["M", 0, 0],
       ["J", 1, -1],
@@ -4146,15 +4146,15 @@
     "familyId": "family-HC506",
     "sourceId": "HC506",
     "name": "Fleeting Marks",
-    "effect": "Pollen Mark and Honey Mark each gain +1 maximum stack and ×0.75 duration",
+    "effect": "Pollen Mark and Honey Mark each gain +2 maximum stacks and ×0.75 duration",
     "cells": [
       ["j", 0, 0],
       ["n", 1, -1],
       ["X", 2, 0],
       ["p", 2, 2]
     ],
-    "gift": "",
-    "mutation": "",
+    "gift": "jnXp",
+    "mutation": "Movespeed",
     "level": 1,
     "reward": {
       "type": "Whirligig",

@@ -6,7 +6,10 @@ export default function show(
     bonuses,
     cfg,
     coords,
-    counts,
+    documents,
+    activeId,
+    frameFor,
+    frequencies,
     dlg,
     download8,
     equipment,
@@ -14,8 +17,6 @@ export default function show(
     face,
     faceDefs,
     fileName8,
-    hive,
-    hiveTitle,
     label,
     modal,
     numberArt,
@@ -26,15 +27,15 @@ export default function show(
     pressed,
     rarities,
     recipes,
-    snapshot,
     species,
     stats,
     store,
     tr10,
-    traits,
   },
   arg,
 ) {
+  let selected = documents.find((d) => d.id === activeId);
+  let frame = frameFor(selected);
   function image8(config, badges) {
     const {
       bg,
@@ -52,7 +53,10 @@ export default function show(
       solid,
       second,
     } = config;
-    const { kpi, active, g } = stats(snapshot());
+    const { h: hive, traits } = frame;
+    const counts = frequencies(hive);
+    const hiveTitle = selected.name;
+    const { kpi, active, g, hits } = stats(frame);
     const { qty, mark, hb, cb, sortBee } = config;
     const custom = ratio === "Custom",
       target = custom
@@ -253,7 +257,7 @@ export default function show(
       .join("");
     if (lines)
       art += recipes
-        .map((r) => r.hits.map((p) => outline(r, p)).join(""))
+        .map((r) => hits[r.i].map((p) => outline(r, p)).join(""))
         .join("");
     art += hive
       .map((v, i) =>
@@ -589,7 +593,7 @@ export default function show(
  <div id="proof13"><div id="stage13"><img id="art13" draggable="false" alt="Live hive preview"></div>
  <div id="zoom13"><button id="less13" aria-label="Zoom out">−</button><output id="pct13"></output><button id="more13" aria-label="Zoom in">+</button>${button("fit13", "Fit")}${button("actual13", "100%")}<button id="full13" aria-label="Full screen" title="Full screen">⛶</button></div></div>
  <div id="right13"><div id="options13">
- <div class="seg13">${button("png8", "PNG")}${button("svg8", "SVG")}</div>
+ <div class="seg13">${button("png8", "PNG")}${button("svg8", "SVG")}<select id="exportHive" aria-label="${tr10("Hive")}"></select></div>
  <div class="row"><select id="preset13" aria-label="Preset"></select>${button("save13", "Save preset")}<button hidden id="delete13" aria-label="Delete preset">×</button></div>
  <div hidden id="name13" class="row"><input id="text13" placeholder="Preset name" maxlength="36">${button("ok13", "Save")}${button("cancel13", "Cancel")}</div>
  <h3>Canvas</h3>
@@ -702,6 +706,21 @@ export default function show(
     dlg.addEventListener("cancel", cancel);
     let badges = null,
       loading = false;
+    const picker = $("exportHive");
+    for (const d of documents) {
+      const option = document.createElement("option");
+      option.value = d.id;
+      option.textContent = d.name;
+      picker.append(option);
+    }
+    picker.value = activeId;
+    picker.onchange = () => {
+      selected = documents[picker.selectedIndex];
+      frame = frameFor(selected);
+      badges = null;
+      loading = false;
+      render();
+    };
     function render() {
       const s = state;
       pressed("png8", s.type === "PNG");
@@ -741,13 +760,16 @@ export default function show(
         msg.textContent = tr10("Loading Beequips…");
         if (!loading) {
           loading = true;
+          const request = frame;
           equipment
-            .exportBadges()
+            .exportBadges(request.traits)
             .then((result) => {
+              if (request !== frame) return;
               badges = result;
               if (img.isConnected && state.beequips) render();
             })
             .catch(() => {
+              if (request !== frame) return;
               loading = false;
               if (img.isConnected && state.beequips)
                 msg.textContent = tr10(
@@ -901,7 +923,7 @@ export default function show(
     }
     async function send(action) {
       const ext = state.type.toLowerCase(),
-        name = fileName8(hiveTitle) + "." + ext;
+        name = fileName8(selected.name) + "." + ext;
       try {
         if (action === "copy") {
           await navigator.clipboard.write([

@@ -411,16 +411,19 @@ test("selection and level changes keep slots mounted and defer hidden combo card
   await expect(p.locator(cell(45))).toHaveAccessibleName(/Level 22/);
 });
 
-test("Test Realm search distinguishes duplicate names and shows rewards separately", async ({
+test("Live combo search distinguishes the renamed Hive Hustle and shows rewards separately", async ({
   page: p,
 }) => {
   await p.click("[data-category=comboPane]");
   await p.fill("#cq", "Quick Converters");
-  await expect(p.locator(".comboOpen")).toHaveCount(2);
-  for (const id of ["HC417", "HC463"]) {
+  await expect(p.locator(".comboOpen")).toHaveCount(1);
+  for (const [id, title] of [
+    ["HC417", "Quick Converters"],
+    ["HC463", "Hive Hustle"],
+  ] as const) {
     await p.fill("#cq", id);
     await p.click(".comboOpen");
-    await expect(p.locator("#beeHeading")).toContainText(id);
+    await expect(p.locator("#beeHeading")).toContainText(title);
     await expect(p.locator("#beeProfile")).toContainText(
       "Convert amount / Convert amount %",
     );

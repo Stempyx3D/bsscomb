@@ -189,6 +189,13 @@ for (const [width, height] of [
           await both((p) => p.keyboard.press("Escape"));
         }
         await both(image);
+        // Model the requested hive picker in the reference only.
+        await ref.locator("#svg8").evaluate((svg) => {
+          svg.insertAdjacentHTML(
+            "afterend",
+            '<select style="flex:2;min-width:0;width:0" aria-label="Hive"><option>My hive</option></select>',
+          );
+        });
         // Include the new optional layer in the comparison without editing the archive.
         await ref.locator("#imgids").evaluate((ids) => {
           ids.parentElement!.insertAdjacentHTML(

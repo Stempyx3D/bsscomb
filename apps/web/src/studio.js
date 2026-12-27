@@ -1807,6 +1807,15 @@ export function mount(store, png) {
       renderTabs();
       storeAll();
     }
+    $("nameText").onclick = () => nameButton.click();
+    $("canvas").addEventListener(
+      "pointerdown",
+      (e) => {
+        if (editingTitle && e.button === 0 && !nameBox.contains(e.target))
+          saveTitle();
+      },
+      true,
+    );
     nameField.oninput = () => nameField.setCustomValidity("");
     nameButton.onclick = () => {
       nameField.setCustomValidity("");
@@ -3205,6 +3214,17 @@ export function mount(store, png) {
     }
     let beesDirty = false,
       combosDirty = false;
+    function matchesBeeQuery(v, q) {
+      if (!q) return true;
+      if (v === "-") return false;
+      const bonus = bonuses[abc.indexOf(v)];
+      return (
+        query(nameOf(v)).includes(q) ||
+        query(bonus).includes(q) ||
+        query(tr10(bonus)).includes(q) ||
+        recipes.some((r) => r.req[v] && query(r.title).includes(q))
+      );
+    }
     let lastCatalog;
     function catalog() {
       beesDirty = $("beePane").hidden;
@@ -3215,15 +3235,14 @@ export function mount(store, png) {
         ra = $("rar").value,
         co = $("col").value;
       let list = species.filter(
-        ({ code: v, name, rarity, color }) =>
+        ({ code: v, rarity, color }) =>
           (!ra || ra === rarity) &&
           (!co || color === co) &&
           (bt === "All" ||
             (bt === "In hive" && counts[v]) ||
             (bt === "Favorites" && fav.has(v)) ||
             (bt === "Recent" && recent.includes(v))) &&
-          ((name + " Bee").toLowerCase().includes(q) ||
-            recipes.some((r) => r.req[v] && query(r.title).includes(q))),
+          matchesBeeQuery(v, q),
       );
       if (advanced())
         list = list.filter((s) =>
@@ -4317,6 +4336,16 @@ export function mount(store, png) {
       if (pickup.item?.kind === "beequips") equipment.highlight(pickup);
       movePickup(p);
     }
+    function brushTarget(drag, p) {
+      return (
+        drag.v &&
+        !drag.item &&
+        !drag.r &&
+        document
+          .elementFromPoint(p.clientX, p.clientY)
+          ?.closest('#belt [data-tool="q"]')
+      );
+    }
     function movePickup(p) {
       if (!pickup.active) {
         if (Math.hypot(p.clientX - pickup.x, p.clientY - pickup.y) < 7) return;
@@ -4327,7 +4356,8 @@ export function mount(store, png) {
       dragFace.style.left = p.clientX + "px";
       dragFace.style.top = p.clientY + "px";
       const i = targetAt(p);
-      const target = Number.isInteger(i) ? cell(i) : null;
+      const brushButton = brushTarget(pickup, p);
+      const target = brushButton || (Number.isInteger(i) ? cell(i) : null);
       if (pickup.targets) equipment.hover(pickup, p, i);
       if (pickup.target === target) return;
       pickup.target?.classList.remove("dropHere", "dropBlocked");
@@ -4335,6 +4365,11 @@ export function mount(store, png) {
       if (!target || pickup.targets) levelLayer();
       pickup.target = target;
       if (!pickup.target) return;
+      if (brushButton) {
+        levelLayer();
+        brushButton.classList.add("dropHere");
+        return;
+      }
       if (pickup.targets) {
         target.classList.add(
           pickup.targets[i].reason ? "dropBlocked" : "dropHere",
@@ -4399,6 +4434,12 @@ export function mount(store, png) {
       const drag = pickup;
       cancelPickup();
       if (!drag.active) return;
+      if (brushTarget(drag, p)) {
+        brush.code = drag.v;
+        equip("q");
+        storeAll();
+        return;
+      }
       const i = targetAt(p);
       if (!Number.isInteger(i)) return;
       if (drag.targets) {
@@ -5389,9 +5430,7 @@ export function mount(store, png) {
           matchSlot(i) &&
           (!$("rar").value || rarity(v) === $("rar").value) &&
           (!$("col").value || tone(v) === $("col").value) &&
-          (!q ||
-            query(nameOf(v)).includes(q) ||
-            recipes.some((r) => r.req[v] && query(r.title).includes(q))) &&
+          matchesBeeQuery(v, q) &&
           (bt !== "Favorites" || fav.has(v)) &&
           (bt !== "Recent" || recent.includes(v));
         let dim = (highlight && !pass) || (mode === "Unused bees" && used);
@@ -5846,7 +5885,7 @@ Site preferences stay on this device. Import and export them separately from you
 Defaults apply only to newly added bees.|Ці значення діють тільки для нових бджіл.
 Strict counts only qualified combos. Planning also tracks unfinished patterns. Only active combos give bonuses.|Сувора перевірка враховує лише активні комбінації. Планування також показує незавершені. Бонуси дають лише активні комбінації.
 Select and your default tool stay visible.|Вибір і основний інструмент завжди видимі.
-Choose a shortcut, then press a letter or number. Esc cancels.|Виберіть дію та натисніть літеру або цифру. Esc скасовує зміну.
+Choose a shortcut, then press a letter or number. Esc cancels. Switch hives with Ctrl+1 / Ctrl+2 or Ctrl+Alt+← / →. Middle-click a tab to close it.|Виберіть дію та натисніть літеру або цифру. Esc скасовує зміну. Перемикайте вулики через Ctrl+1 / Ctrl+2 або Ctrl+Alt+← / →. Натисніть коліщатком на вкладку, щоб закрити її.
 Turning off autosave keeps the last local recovery copy.|Якщо вимкнути автозбереження, остання локальна копія залишиться.
 Gifted and mutation rules are provisional. Mutation amounts are not validated.|Умови обдарованості й мутацій попередні. Величину мутації не перевіряємо.
 Combo reference|Довідник комбінацій
@@ -7088,6 +7127,16 @@ Settings could not be saved|Не вдалося зберегти налашту�
         },
         { passive: false },
       );
+      tabs.addEventListener("mousedown", (e) => {
+        if (e.button === 1 && e.target.closest("[data-doc]"))
+          e.preventDefault();
+      });
+      tabs.addEventListener("auxclick", (e) => {
+        const tab = e.target.closest("[data-doc]");
+        if (e.button !== 1 || !tab) return;
+        e.preventDefault();
+        closeDoc(tab.dataset.doc);
+      });
       let dragging;
       $("tabList").ondragstart = (e) => {
         dragging = e.target.closest("[data-doc]").dataset.doc;
@@ -8071,7 +8120,10 @@ Settings could not be saved|Не вдалося зберегти налашту�
           bonuses,
           cfg,
           coords,
-          counts,
+          documents: ws.docs,
+          activeId: ws.active,
+          frameFor: (d) => (d === doc() ? snapshot() : unpack(d.state)),
+          frequencies,
           dlg,
           download8,
           equipment,
@@ -8079,8 +8131,6 @@ Settings could not be saved|Не вдалося зберегти налашту�
           face,
           faceDefs,
           fileName8,
-          hive,
-          hiveTitle,
           label,
           modal,
           numberArt,
@@ -8091,12 +8141,10 @@ Settings could not be saved|Не вдалося зберегти налашту�
           pressed,
           rarities,
           recipes,
-          snapshot,
           species,
           stats,
           store,
           tr10,
-          traits,
         },
         arg,
       );
@@ -8269,6 +8317,32 @@ Settings could not be saved|Не вдалося зберегти налашту�
             return;
           }
           if (dlg.open || $("dialog").open || painting) return;
+          if (
+            e.ctrlKey &&
+            !e.metaKey &&
+            !e.shiftKey &&
+            !gesture &&
+            !pickup &&
+            !e.target.closest?.(
+              "input,textarea,select,[contenteditable=true]",
+            ) &&
+            (e.altKey
+              ? ["ArrowLeft", "ArrowRight"].includes(e.key)
+              : ["1", "2"].includes(e.key) &&
+                !commands.some(([k]) => hot(k) === comboKey(e)))
+          ) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            if (!e.repeat && ws.docs.length > 1) {
+              hideMenus8();
+              const i = ws.docs.indexOf(doc());
+              const step = ["1", "ArrowLeft"].includes(e.key) ? -1 : 1;
+              activate(
+                ws.docs[(i + step + ws.docs.length) % ws.docs.length].id,
+              );
+            }
+            return;
+          }
           if (e.key === "Escape" && adding) {
             e.stopImmediatePropagation();
             e.preventDefault();
