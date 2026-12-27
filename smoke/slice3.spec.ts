@@ -56,7 +56,7 @@ test("nine tools, single and double click, live properties and brush modes", asy
   await p.fill("#beeEdit " + field("level"), "21");
   await p.check("#beeEdit " + field("gifted"));
   await p.selectOption("#beeEdit " + field("mutation"), "Attack");
-  await p.fill("#beeEdit " + field("amount"), "4");
+  await expect(p.locator("#beeEdit " + field("amount"))).toHaveCount(0);
   await p.click("#closeBee");
   await attach(p, 21);
   await p.click(tool("i"));
@@ -74,8 +74,8 @@ test("nine tools, single and double click, live properties and brush modes", asy
     gifted: true,
     level: 21,
     mutation: "Attack",
-    amount: 4,
   });
+  expect(painted).not.toHaveProperty("amount");
   expect(painted).not.toHaveProperty("beequip");
   await p.click("#tune");
   await p.uncheck("#advancedBrush");

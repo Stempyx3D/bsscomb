@@ -41,7 +41,6 @@ export const prefs = {
   newName: "New hive",
   gift: false,
   mut: "",
-  amount: 1,
   limit: 50,
   format: "bssc",
   image: "PNG",
@@ -69,7 +68,6 @@ export function validatePrefs(value: unknown): Prefs {
   }
   const limits: Partial<Record<keyof Prefs, [number, number]>> = {
     level: [1, 25],
-    amount: [0, 100],
     font: [12, 18],
     scale: [85, 115],
     face: [60, 110],
@@ -82,7 +80,7 @@ export function validatePrefs(value: unknown): Prefs {
   };
   for (const [k, [low, high]] of Object.entries(limits)) {
     const n = Number(out[k as keyof Prefs]);
-    check(n >= low && n <= high && (k === "amount" || Number.isInteger(n)));
+    check(n >= low && n <= high && Number.isInteger(n));
   }
   check(
     ["ask", "old", "new"].includes(out.reuse) &&
@@ -162,14 +160,23 @@ function readBee(x: unknown): Bee {
       Number.isInteger(level) &&
       level >= 1 &&
       level <= 25 &&
-      typeof amount === "number" &&
-      Number.isFinite(amount) &&
-      amount >= 0 &&
-      amount <= 10000 &&
+      (amount === undefined ||
+        (typeof amount === "number" &&
+          Number.isFinite(amount) &&
+          amount >= 0 &&
+          amount <= 10000)) &&
       typeof mutation === "string" &&
       mutations.includes(mutation),
   );
-  return { gifted, level, mutation, amount, locked, code, id: title(id) };
+  return {
+    gifted,
+    level,
+    mutation,
+    ...(amount !== undefined && { amount }),
+    locked,
+    code,
+    id: title(id),
+  };
 }
 const keys = new Set(
   patterns.flatMap((r) => r.paths.map((p) => r.id + "/" + p.join("."))),

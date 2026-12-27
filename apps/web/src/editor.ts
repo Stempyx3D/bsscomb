@@ -1,6 +1,6 @@
 import { catalog } from "../../../packages/game-data/src/testRealm";
 import { slots, slotAt } from "../../../packages/hive-core/src/board";
-import { bonuses, matchesMutation, mut10 } from "./rules";
+import { bonuses, withMutation, matchesMutation, mut10 } from "./rules";
 export { slots };
 export const species = catalog.species.map((b, i) => ({
   ...b,
@@ -12,7 +12,7 @@ export type Traits = {
   gifted: boolean;
   level: number;
   mutation: string;
-  amount: number;
+  amount?: number;
 };
 export type Bee = Traits & { id: string; code: string; locked: boolean };
 export type Board = (Bee | null)[];
@@ -33,7 +33,6 @@ export const defaults: Traits = {
   gifted: false,
   level: 17,
   mutation: "",
-  amount: 0,
 };
 export const bee = (code: string, t: Traits = defaults): Bee => ({
   ...t,
@@ -52,7 +51,6 @@ export function create(starter = false, name = "My hive"): Doc {
         ? bee("B", {
             level: 17,
             mutation: "Ability rate %",
-            amount: 1,
             gifted: true,
           })
         : null,
@@ -243,12 +241,10 @@ export function placement(
     const code = r.codes[k]!,
       b = out[j]!;
     out[j] = {
-      ...b,
+      ...(matchesMutation(b.mutation, r.mutation)
+        ? b
+        : withMutation(b, r.mutation)),
       gifted: b.gifted || r.gift.includes(code),
-      ...(!matchesMutation(b.mutation, r.mutation) && {
-        mutation: r.mutation,
-        amount: 1,
-      }),
     };
   });
   const key = keyOf(r, p);

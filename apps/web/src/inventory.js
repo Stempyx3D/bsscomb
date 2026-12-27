@@ -119,8 +119,7 @@ export function readRoster(state, codes, recipes, newId) {
       t.level > 25 ||
       typeof t.gifted !== "boolean" ||
       !mutations.includes(t.mutation) ||
-      !Number.isFinite(t.amount) ||
-      t.amount < 0
+      (t.amount !== undefined && (!Number.isFinite(t.amount) || t.amount < 0))
     )
       throw Error("Invalid level, mutation or gifted data.");
     if (empty && t.beequip != null) throw Error("Equipment needs a bee.");
@@ -129,7 +128,7 @@ export function readRoster(state, codes, recipes, newId) {
       level: t.level,
       gifted: t.gifted,
       mutation: t.mutation,
-      amount: t.amount,
+      ...(t.amount !== undefined && { amount: t.amount }),
       ...(t.beequip != null && { beequip: gear(t.beequip) }),
     };
   }
