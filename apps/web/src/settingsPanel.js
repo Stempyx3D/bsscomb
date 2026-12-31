@@ -260,6 +260,9 @@ export default function show(
             (hint ? "<p>" + t10(hint) + "</p>" : "") +
             rows +
             body +
+            (i === 6
+              ? "<p>Ctrl+C / Ctrl+V · " + t10("Copy / paste bee") + "</p>"
+              : "") +
             (i === 10
               ? "<p>" +
                 t10(
@@ -269,7 +272,9 @@ export default function show(
                 t10("Bee artwork and layout reference") +
                 '</a> · <a target="_blank" rel="noopener" href="https://dachazeyna.com/bss/combos">' +
                 t10("Combo reference") +
-                '</a> · <a target="_blank" rel="noopener" href="https://github.com/Stempyx3D/bsscomb">GitHub</a>'
+                '</a> · <a target="_blank" rel="noopener" href="https://github.com/Stempyx3D/bsscomb">GitHub</a> · <a href="./about/" target="_blank" rel="noopener">' +
+                t10("Hive planner guide") +
+                "</a>"
               : "") +
             "</section>"
           );

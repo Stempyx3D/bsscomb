@@ -2693,7 +2693,8 @@ export function mount(store, png) {
       d.innerHTML =
         '<h2 id="dialogtitle">Hive shortcuts</h2>' +
         [
-          ...tools.map(([k, n]) => [k.toUpperCase(), n]),
+          ...tools.map(([k, n]) => [shortcut(k).toUpperCase(), n]),
+          ["Ctrl+C / Ctrl+V", tr10("Copy / paste bee")],
           ["Middle drag", "Pan with any tool"],
           ["Space", "Hold to pan"],
           ["Shift + click", "Add to selection"],
@@ -2715,6 +2716,24 @@ export function mount(store, png) {
       d.showModal();
     }
     $("keys").onclick = help;
+    let keyboardSeen = false;
+    window.addEventListener(
+      "keydown",
+      (e) => {
+        if (
+          !e.isTrusted ||
+          !e.code ||
+          e.code === "Unidentified" ||
+          e.isComposing ||
+          e.target.closest?.("input,textarea,select,[contenteditable=true]")
+        )
+          return;
+        keyboardSeen = true;
+        const hint = $("tip").querySelector("kbd");
+        if (hint) hint.hidden = false;
+      },
+      true,
+    );
     for (const b of $("belt").querySelectorAll("[data-tool]")) {
       const [k, name, , desc] = tools.find((t) => t[0] === b.dataset.tool);
       b.removeAttribute("title");
@@ -2724,8 +2743,10 @@ export function mount(store, png) {
         tip.innerHTML =
           "<b>" +
           tr10(name) +
-          "</b><kbd>" +
-          hot(k).toUpperCase() +
+          "</b><kbd" +
+          (mobile.matches && !keyboardSeen ? " hidden" : "") +
+          ">" +
+          esc(shortcut(k).toUpperCase()) +
           "</kbd><div>" +
           tr10(
             mobile.matches && k === "q"
@@ -2853,6 +2874,7 @@ export function mount(store, png) {
       syncZoom();
       let box = $("canvas");
       if (!box.clientHeight) return;
+      box.classList.toggle("zoomed", zoom > 1);
       const width = box.clientWidth;
       const base = Math.max(
         1,
@@ -3863,6 +3885,59 @@ export function mount(store, png) {
           : label(i) + " · " + nameOf(v) + " Bee placed",
       );
     }
+    let copiedBee = null;
+    function clipboardShortcut(e) {
+      const key = e.key.toLowerCase();
+      if (
+        !(e.ctrlKey || e.metaKey) ||
+        e.shiftKey ||
+        !["c", "v"].includes(key) ||
+        adding ||
+        candidate ||
+        gesture ||
+        pickup ||
+        group.size ||
+        first < 0 ||
+        !window.getSelection()?.isCollapsed
+      )
+        return false;
+      const i = first;
+      if (key === "c") {
+        if (hive[i] === "-") return false;
+        copiedBee = { code: hive[i], stats: statsOnly(traits[i]) };
+        notice8(tr10("Bee copied") + " · " + nameOf(hive[i]));
+      } else {
+        if (!copiedBee) return false;
+        if (locked.has(i)) {
+          notice8(tr10("Unlock first"));
+          return true;
+        }
+        const { code, stats } = copiedBee;
+        if (
+          groups.Event.includes(code) &&
+          hive.includes(code) &&
+          hive[i] !== code
+        ) {
+          notice8(tr10("Only one event bee of each species is allowed"));
+          return true;
+        }
+        const next = hive.slice(),
+          data = traits.slice();
+        next[i] = code;
+        data[i] = { ...fresh(), ...stats };
+        const apply = () =>
+          finishEdit(next, i, tr10("Bee pasted") + " · " + label(i), data);
+        const active = activeAt(i);
+        if (
+          active &&
+          (hive[i] !== code ||
+            active.hits.some((p) => p.includes(i) && req10(active, p, data).n))
+        )
+          confirmBreak({ src: [i] }, apply);
+        else apply();
+      }
+      return true;
+    }
     let lastTap = null;
     function tapBee(i, e) {
       const now = performance.now();
@@ -3901,7 +3976,7 @@ export function mount(store, png) {
         return;
       }
       clear();
-      if (hive[i] === "-") {
+      if (hive[i] === "-" && !(copiedBee && !details)) {
         board();
         if (locked.has(i)) return notice8(label(i) + " is locked.");
         picker(i, tr10("Add bee") + " · " + label(i), true);
@@ -3963,6 +4038,16 @@ export function mount(store, png) {
         return;
 
       if (e.key === "Escape") {
+        if (
+          copiedBee &&
+          tool === "v" &&
+          !gesture &&
+          !group.size &&
+          !selectMode &&
+          target < 0 &&
+          $("viewOptions").hidden
+        )
+          copiedBee = null;
         if (gesture || group.size || selectMode) {
           e.preventDefault();
           selectMode = "";
@@ -4000,15 +4085,13 @@ export function mount(store, png) {
           $("fit").click();
           return;
         }
-        if (e.code === "Space" && !e.target.closest("button")) {
+        if (
+          e.code === "Space" &&
+          (!e.target.closest("button") || e.target.closest("#belt [data-tool]"))
+        ) {
           e.preventDefault();
           space = true;
           boxEl.classList.add("pan");
-          return;
-        }
-        if (!e.repeat && tools.some((t) => t[0] === e.key.toLowerCase())) {
-          e.preventDefault();
-          equip(e.key.toLowerCase());
           return;
         }
       }
@@ -5116,6 +5199,16 @@ export function mount(store, png) {
         storeAll();
       }
     }
+    function duplicateName() {
+      const names = new Set(ws.docs.map((d) => d.name));
+      let n = 2,
+        name;
+      do {
+        const suffix = " " + n++;
+        name = hiveTitle.slice(0, 60 - suffix.length).trimEnd() + suffix;
+      } while (names.has(name));
+      return name;
+    }
     function create(name, state, open = true) {
       const s = pack(unpack(state)),
         d = {
@@ -5850,8 +5943,9 @@ export function mount(store, png) {
     for (const ev of ["pointerup", "pointercancel", "lostpointercapture"])
       boxEl.addEventListener(ev, endPaint, true);
     window.addEventListener("blur", endPaint);
+    const toolKeys = { q: "p", b: "l", u: "m", l: "s" };
     const commands = [
-      ...tools.map(([k, n, , desc]) => [k, n, k, desc]),
+      ...tools.map(([k, n, , desc]) => [k, n, toolKeys[k] ?? k, desc]),
       ["fit", "Fit hive", "f"],
       ["manager", "Workspace", "w"],
       ["history", "History", "j"],
@@ -5868,6 +5962,12 @@ export function mount(store, png) {
       ["redo", "Redo", "ctrl+y"],
     ];
     const hot = (k) => ws.keys[k] || commands.find((c) => c[0] === k)?.[2] || k;
+    function shortcut(k) {
+      const key = hot(k);
+      if (k === "q" && !ws.keys.q && !commands.some(([id]) => hot(id) === "b"))
+        return key + " / b";
+      return k === "h" ? key + " / Space" : key;
+    }
     const uk10 = Object.fromEntries(
       `Changelog|Журнал змін
 Changelog, unread updates|Журнал змін, є нові оновлення
@@ -6058,6 +6158,10 @@ Export image…|Експорт зображення…
 Workspace & presets|Простір і шаблони
 Save snapshot|Зберегти знімок
 Duplicate hive|Дублювати вулик
+Hive planner guide|Посібник із планування вулика
+Bee copied|Бджолу скопійовано
+Bee pasted|Бджолу вставлено
+Copy / paste bee|Копіювати / вставити бджолу
 Compare hives|Порівняти вулики
 Focus mode|Режим фокуса
 Display options|Параметри показу
@@ -6545,7 +6649,14 @@ Settings could not be saved|Не вдалося зберегти налашту�
           typeof x !== "string" ||
           !/^(ctrl\+)?(shift\+)?[a-z0-9]$/.test(x) ||
           used.has(x) ||
-          ["ctrl+n", "ctrl+s", "ctrl+o", "ctrl+shift+s"].includes(x)
+          [
+            "ctrl+c",
+            "ctrl+v",
+            "ctrl+n",
+            "ctrl+s",
+            "ctrl+o",
+            "ctrl+shift+s",
+          ].includes(x)
         )
           throw Error("key");
         if (key !== x) v.keys[k] = x;
@@ -6771,7 +6882,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
           download8,
           esc,
           groups10,
-          hot,
+          hot: shortcut,
           layout,
           prefDlg,
           recipes,
@@ -6816,7 +6927,10 @@ Settings could not be saved|Не вдалося зберегти налашту�
       document
         .querySelectorAll("[data-tool]")
         .forEach((b) =>
-          b.setAttribute("aria-keyshortcuts", hot(b.dataset.tool)),
+          b.setAttribute(
+            "aria-keyshortcuts",
+            shortcut(b.dataset.tool).replace(" / ", " "),
+          ),
         );
       const u = ws.ui,
         cl = document.body.classList;
@@ -6898,7 +7012,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
         }
         case "copy":
           dlg.close();
-          create(hiveTitle + " copy", pack(snapshot()));
+          create(duplicateName(), pack(snapshot()));
           break;
         case "rename":
           dlg.close();
@@ -7104,7 +7218,16 @@ Settings could not be saved|Не вдалося зберегти налашту�
           e.altKey
         )
           return;
-        const action = commands.find(([k]) => hot(k) === comboKey(e));
+        if (e.target.isContentEditable || e.isComposing) return;
+        if (!e.repeat && clipboardShortcut(e)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          return;
+        }
+        const key = comboKey(e);
+        const action =
+          commands.find(([k]) => hot(k) === key) ??
+          (key === "b" && !ws.keys.q ? ["q"] : null);
         if (action) {
           e.preventDefault();
           e.stopImmediatePropagation();
@@ -7127,9 +7250,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
     });
     function init6() {
       for (const b of [
-        ...["undo", "redo", "pick", "trace", "hide", "dismissPanel"].map((id) =>
-          $(id),
-        ),
+        ...["undo", "redo", "pick", "trace", "hide"].map((id) => $(id)),
         ...$("selectChips").querySelectorAll("button"),
       ]) {
         let down = null,
@@ -7519,7 +7640,16 @@ Settings could not be saved|Не вдалося зберегти налашту�
       });
       try {
         const raw = store.getItem(configKey);
-        if (raw) cfg = parseCfg(JSON.parse(raw));
+        if (raw) {
+          const saved = JSON.parse(raw);
+          try {
+            cfg = parseCfg(saved);
+          } catch (error) {
+            // An older keymap may collide with the new defaults. Preserve other preferences.
+            if (error.message !== "key") throw error;
+            cfg = parseCfg({ ...saved, keys: {} });
+          }
+        }
       } catch {
         /* Optional browser preference is unavailable. */
       }
