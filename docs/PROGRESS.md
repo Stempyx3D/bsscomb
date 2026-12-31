@@ -1,5 +1,9 @@
 # Development handoff
 
+## Alpha 0.2.8 empty-cell picker hotfix
+
+Following [#51](https://github.com/Stempyx3D/bsscomb/pull/51), keep the search picker visible even when a bee has been copied. Focus the target cell while the clipboard is populated so Ctrl+V can paste directly, and preserve native text shortcuts when the search input is focused. No project format or release version change. Regression coverage in smoke/update028.spec.ts. Pending independent review and Verify.
+
 ## Alpha 0.2.8 pending review, 31 December 2026
 
 Based on [#49](https://github.com/Stempyx3D/bsscomb/pull/49). Duplicate the current project in a new numbered tab. The editor clipboard carries species, level, Gifted state and mutation across tabs. Escape exits paste targeting. Updated tool shortcuts, mobile hints, canvas and EN/UK notes. The mobile dismissal shield now uses native click to avoid activating a control underneath.
