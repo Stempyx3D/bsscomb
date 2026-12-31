@@ -1,5 +1,15 @@
 # Development handoff
 
+## Alpha 0.2.8 pending review, 31 December 2026
+
+Based on [#49](https://github.com/Stempyx3D/bsscomb/pull/49). Duplicate the current project in a new numbered tab. The editor clipboard carries species, level, Gifted state and mutation across tabs. Escape exits paste targeting. Updated tool shortcuts, mobile hints, canvas and EN/UK notes. The mobile dismissal shield now uses native click to avoid activating a control underneath.
+
+Check smoke/update028.spec.ts, smoke/release.spec.ts and smoke/slice1.spec.ts alongside Verify. The production canonical URL, static guide, robots and sitemap are separate from release notes. Search indexing remains external and requires owner access for Search Console inspection. No project format change.
+
+## Alpha 0.2.7 shared outlines pending review, 27 December 2026
+
+Show overlapping dashed outlines for pending combos sharing a missing mutation. Draw one round radiation button per bee above the outlines. Different required types share a white icon with a question mark. The preview leaves active ownership and planning totals unchanged. This supersedes the M? presentation below.
+
 ## Alpha 0.2.7 held hive shortcuts pending review, 27 December 2026
 
 Hold Ctrl+1 or Ctrl+2 to cycle through open hives. Ctrl+Alt+Left and Ctrl+Alt+Right work the same way when the browser reserves number shortcuts. Native repeat events are limited to one switch per 150 ms. A fresh press always switches immediately. The tab geometry test waits for the scheduled scroll before checking the same pixel tolerance.

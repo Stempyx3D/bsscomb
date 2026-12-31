@@ -489,31 +489,70 @@ export function mount(store, png) {
         }
       return { hits, blocked, pending };
     }
-    function mutationChoices(r, d, i) {
-      const choices = [{ recipe: r, path: d.p }];
-      for (const other of recipes) {
-        if (
-          other === r ||
-          other.hits.length ||
-          !other.mut ||
-          (prefs.favOnly && !saved.has(other.i))
-        )
-          continue;
+    // Preview shared mutation requirements without changing planning counts or ownership.
+    const mutationTargets = new Map();
+    function pendingOutlines() {
+      mutationTargets.clear();
+      if (!cfg.dashes || adding || candidate || lit >= 0 || !overlays)
+        return "";
+      const visible = recipes.filter(
+        (r) => !r.hits.length && (!prefs.favOnly || saved.has(r.i)),
+      );
+      const paths = new Map();
+      const shared = new Set();
+      for (const r of visible) {
+        if (!r.plan) continue;
+        paths.set(r, r.plan);
+        for (const i of r.plan.m) shared.add(i);
+      }
+      for (const r of visible) {
+        if (paths.has(r) || !r.mut) continue;
         let best;
-        for (const need of pendingRequirements[other.i]) {
-          if (!need.m.includes(i) || need.p.some((j) => activeAt(j))) continue;
+        for (const need of pendingRequirements[r.i]) {
+          if (
+            !need.m.some((i) => shared.has(i)) ||
+            need.p.some((i) => activeAt(i))
+          )
+            continue;
           if (!best || need.n < best.n) best = need;
         }
-        if (best) choices.push({ recipe: other, path: best.p });
+        if (best) paths.set(r, best);
       }
-      return choices.some((c) => c.recipe.mut !== r.mut) ? choices : null;
+      const badges = new Map(),
+        owners = new Map();
+      for (const [r, d] of paths) {
+        for (const i of d.p) {
+          if (!owners.has(i)) owners.set(i, []);
+          owners.get(i).push(r);
+        }
+        for (const i of [...d.g, ...d.m]) {
+          if (!badges.has(i)) badges.set(i, { r, gift: false, choices: [] });
+          const badge = badges.get(i);
+          if (d.g.includes(i)) badge.gift = true;
+        }
+        for (const i of d.m)
+          badges.get(i).choices.push({ recipe: r, path: d.p });
+      }
+      let art = "";
+      for (const [r, d] of paths) {
+        const overlap = d.p.find((i) => owners.get(i).length > 1);
+        const lane =
+          overlap === undefined ? 0 : owners.get(overlap).indexOf(r) + 1;
+        art += pending10(r, d, lane);
+      }
+      for (const [i, badge] of badges) {
+        if (badge.choices.length) mutationTargets.set(i, badge.choices);
+        art += requirementBadge(badge, i);
+      }
+      return art;
     }
-    function requirementBadge(r, d, j) {
-      const mutation = d.m.includes(j),
-        gift = d.g.includes(j);
+    function requirementBadge({ r: owner, gift, choices: options }, j) {
+      const mutation = options.length > 0;
+      const r = options[0]?.recipe ?? owner;
       const disabled = locked.has(j);
-      const choices = mutation && !disabled && mutationChoices(r, d, j);
-      const wide = choices && gift;
+      const choices = options.some((c) => c.recipe.mut !== r.mut)
+        ? options
+        : null;
       const title = esc(
         [
           label(j),
@@ -532,32 +571,32 @@ export function mount(store, png) {
       const action = mutation
         ? `data-mutation-slot="${j}" data-recipe-index="${r.i}" role="button" tabindex="${disabled ? -1 : 0}" aria-disabled="${disabled}" aria-label="${title}"`
         : "";
-      return `<g data-requirement="${j}" transform="translate(${point(j)})">
+      return `<g data-requirement="${j}" pointer-events="none" transform="translate(${point(j)})">
         <g ${action} transform="translate(4 -18)">
           <title>${title}</title>
-          <rect x="-17" y="-14" width="34" height="28" fill="transparent"/>
-          <rect x="${wide ? -17 : -14}" y="-10" width="${wide ? 34 : 28}" height="20" rx="6" fill="#141927"/>
-          <text y="5" text-anchor="middle" font-size="13" font-weight="bold">${gift ? '<tspan fill="#ffda62">★</tspan>' : ""}${mutation ? `<tspan class="mut16" fill="${choices ? "#ffffff" : mutationColors[r.mut]}">${choices ? "M?" : "M"}</tspan>` : ""}</text>
+          <circle r="15" fill="transparent"/>
+          <circle class="markerFace" r="12" fill="#141927"/>
+          ${
+            mutation
+              ? `<g class="mut16" fill="${choices ? "#ffffff" : mutationColors[r.mut]}">
+            <circle r="2.1"/>
+            <path d="M-8.5 0A8.5 8.5 0 0 1-4.25-7.36L-1.6-2.77A3.2 3.2 0 0 0-3.2 0Z M4.25-7.36A8.5 8.5 0 0 1 8.5 0H3.2A3.2 3.2 0 0 0 1.6-2.77Z M4.25 7.36A8.5 8.5 0 0 1-4.25 7.36L-1.6 2.77A3.2 3.2 0 0 0 1.6 2.77Z"/>
+          </g>`
+              : ""
+          }
+          ${choices ? '<circle cx="11" cy="-6" r="6.5" fill="#141927"/><text x="11" y="-1.5" fill="white" font-size="13" font-weight="bold" text-anchor="middle">?</text>' : ""}
+          ${gift ? `<text x="${mutation ? -10 : 0}" y="${mutation ? 10 : 5}" text-anchor="middle" font-size="14" fill="#ffda62" stroke="#141927" stroke-width="2" paint-order="stroke">★</text>` : ""}
         </g></g>`;
     }
     function applyRequirement(button) {
       const i = Number(button.dataset.mutationSlot);
-      const r = recipes[Number(button.dataset.recipeIndex)];
-      const d = r?.plan;
-      if (
-        !button.isConnected ||
-        !d?.m.includes(i) ||
-        adding ||
-        painting ||
-        d.p.some((j) => activeAt(j)) ||
-        matchesMutation(traits[i].mutation, r.mut)
-      )
-        return;
+      const choices = mutationTargets.get(i);
+      if (!button.isConnected || !choices || adding || painting) return;
       if (locked.has(i))
         return notice8(tr10("Unlock first") + " · " + label(i));
       const old = traits[i];
-      const choices = mutationChoices(r, d, i);
-      if (!choices) return choose({ recipe: r, path: d.p });
+      if (choices.every((c) => c.recipe.mut === choices[0].recipe.mut))
+        return choose(choices[0]);
       modal(
         tr10("Choose a combo"),
         line(label(i), nameOf(hive[i])) +
@@ -583,7 +622,14 @@ export function mount(store, png) {
           choose(choices[Number(el.dataset.choice)]);
         };
       function choose({ recipe, path }) {
-        if (r.plan?.p !== d.p || traits[i] !== old || locked.has(i)) return;
+        if (
+          !mutationTargets
+            .get(i)
+            ?.some((c) => c.recipe === recipe && c.path === path) ||
+          traits[i] !== old ||
+          locked.has(i)
+        )
+          return;
         confirmRequirement(i, old, recipe, path);
       }
     }
@@ -626,23 +672,17 @@ export function mount(store, png) {
         apply();
       };
     }
-    function pending10(r) {
-      const d = r.plan;
-      if (
-        !d ||
-        r.hits.length ||
-        !cfg.dashes ||
-        adding ||
-        candidate ||
-        lit >= 0 ||
-        !overlays ||
-        (prefs.favOnly && !saved.has(r.i))
-      )
-        return "";
-      const color = ["", "", "", "#ffda62", "#cd9aff", "#ff995a"][d.type];
+    function pending10(r, d, lane) {
+      const color =
+        lane && r.mut
+          ? mutationColors[r.mut]
+          : ["", "", "", "#ffda62", "#cd9aff", "#ff995a"][d.type];
+      const line = contour(d.p, lane ? [6, 14, 10][(lane - 1) % 3] : 10.8);
       return (
-        '<g class="pending10" pointer-events="none"><path fill="none" stroke="#121b2e" stroke-width="8" d="' +
-        contour(d.p) +
+        '<g class="pending10" data-pending-name="' +
+        esc(r.title) +
+        '" pointer-events="none" stroke-linejoin="round"><path fill="none" stroke="#121b2e" stroke-width="8" d="' +
+        line +
         '"/><path fill="none" stroke="' +
         color +
         '" stroke-width="4.5" stroke-dasharray="' +
@@ -650,12 +690,8 @@ export function mount(store, png) {
           ? { 3: "3 4", 4: "13 5", 5: "12 4 3 4" }[d.type]
           : "8 5") +
         '" d="' +
-        contour(d.p) +
-        '"/>' +
-        [...new Set([...d.g, ...d.m])]
-          .map((j) => requirementBadge(r, d, j))
-          .join("") +
-        "</g>"
+        line +
+        '"/></g>'
       );
     }
     const slotNames10 = (a) => a.map(label).join(", ");
@@ -2657,7 +2693,8 @@ export function mount(store, png) {
       d.innerHTML =
         '<h2 id="dialogtitle">Hive shortcuts</h2>' +
         [
-          ...tools.map(([k, n]) => [k.toUpperCase(), n]),
+          ...tools.map(([k, n]) => [shortcut(k).toUpperCase(), n]),
+          ["Ctrl+C / Ctrl+V", tr10("Copy / paste bee")],
           ["Middle drag", "Pan with any tool"],
           ["Space", "Hold to pan"],
           ["Shift + click", "Add to selection"],
@@ -2679,6 +2716,24 @@ export function mount(store, png) {
       d.showModal();
     }
     $("keys").onclick = help;
+    let keyboardSeen = false;
+    window.addEventListener(
+      "keydown",
+      (e) => {
+        if (
+          !e.isTrusted ||
+          !e.code ||
+          e.code === "Unidentified" ||
+          e.isComposing ||
+          e.target.closest?.("input,textarea,select,[contenteditable=true]")
+        )
+          return;
+        keyboardSeen = true;
+        const hint = $("tip").querySelector("kbd");
+        if (hint) hint.hidden = false;
+      },
+      true,
+    );
     for (const b of $("belt").querySelectorAll("[data-tool]")) {
       const [k, name, , desc] = tools.find((t) => t[0] === b.dataset.tool);
       b.removeAttribute("title");
@@ -2688,8 +2743,10 @@ export function mount(store, png) {
         tip.innerHTML =
           "<b>" +
           tr10(name) +
-          "</b><kbd>" +
-          hot(k).toUpperCase() +
+          "</b><kbd" +
+          (mobile.matches && !keyboardSeen ? " hidden" : "") +
+          ">" +
+          esc(shortcut(k).toUpperCase()) +
           "</kbd><div>" +
           tr10(
             mobile.matches && k === "q"
@@ -2817,6 +2874,7 @@ export function mount(store, png) {
       syncZoom();
       let box = $("canvas");
       if (!box.clientHeight) return;
+      box.classList.toggle("zoomed", zoom > 1);
       const width = box.clientWidth;
       const base = Math.max(
         1,
@@ -3685,7 +3743,7 @@ export function mount(store, png) {
           )
           .filter((r) => lit >= 0 || !prefs.favOnly || saved.has(r.i))
           .flatMap((r) => r.hits.map((p) => outline(r, p)))
-          .join("") + recipes.map(pending10).join("");
+          .join("") + pendingOutlines();
       let badges = "";
       hive.forEach((v, i) => {
         if (v === "-") return;
@@ -3827,6 +3885,59 @@ export function mount(store, png) {
           : label(i) + " · " + nameOf(v) + " Bee placed",
       );
     }
+    let copiedBee = null;
+    function clipboardShortcut(e) {
+      const key = e.key.toLowerCase();
+      if (
+        !(e.ctrlKey || e.metaKey) ||
+        e.shiftKey ||
+        !["c", "v"].includes(key) ||
+        adding ||
+        candidate ||
+        gesture ||
+        pickup ||
+        group.size ||
+        first < 0 ||
+        !window.getSelection()?.isCollapsed
+      )
+        return false;
+      const i = first;
+      if (key === "c") {
+        if (hive[i] === "-") return false;
+        copiedBee = { code: hive[i], stats: statsOnly(traits[i]) };
+        notice8(tr10("Bee copied") + " · " + nameOf(hive[i]));
+      } else {
+        if (!copiedBee) return false;
+        if (locked.has(i)) {
+          notice8(tr10("Unlock first"));
+          return true;
+        }
+        const { code, stats } = copiedBee;
+        if (
+          groups.Event.includes(code) &&
+          hive.includes(code) &&
+          hive[i] !== code
+        ) {
+          notice8(tr10("Only one event bee of each species is allowed"));
+          return true;
+        }
+        const next = hive.slice(),
+          data = traits.slice();
+        next[i] = code;
+        data[i] = { ...fresh(), ...stats };
+        const apply = () =>
+          finishEdit(next, i, tr10("Bee pasted") + " · " + label(i), data);
+        const active = activeAt(i);
+        if (
+          active &&
+          (hive[i] !== code ||
+            active.hits.some((p) => p.includes(i) && req10(active, p, data).n))
+        )
+          confirmBreak({ src: [i] }, apply);
+        else apply();
+      }
+      return true;
+    }
     let lastTap = null;
     function tapBee(i, e) {
       const now = performance.now();
@@ -3865,7 +3976,7 @@ export function mount(store, png) {
         return;
       }
       clear();
-      if (hive[i] === "-") {
+      if (hive[i] === "-" && !(copiedBee && !details)) {
         board();
         if (locked.has(i)) return notice8(label(i) + " is locked.");
         picker(i, tr10("Add bee") + " · " + label(i), true);
@@ -3927,6 +4038,16 @@ export function mount(store, png) {
         return;
 
       if (e.key === "Escape") {
+        if (
+          copiedBee &&
+          tool === "v" &&
+          !gesture &&
+          !group.size &&
+          !selectMode &&
+          target < 0 &&
+          $("viewOptions").hidden
+        )
+          copiedBee = null;
         if (gesture || group.size || selectMode) {
           e.preventDefault();
           selectMode = "";
@@ -3964,15 +4085,13 @@ export function mount(store, png) {
           $("fit").click();
           return;
         }
-        if (e.code === "Space" && !e.target.closest("button")) {
+        if (
+          e.code === "Space" &&
+          (!e.target.closest("button") || e.target.closest("#belt [data-tool]"))
+        ) {
           e.preventDefault();
           space = true;
           boxEl.classList.add("pan");
-          return;
-        }
-        if (!e.repeat && tools.some((t) => t[0] === e.key.toLowerCase())) {
-          e.preventDefault();
-          equip(e.key.toLowerCase());
           return;
         }
       }
@@ -5080,6 +5199,16 @@ export function mount(store, png) {
         storeAll();
       }
     }
+    function duplicateName() {
+      const names = new Set(ws.docs.map((d) => d.name));
+      let n = 2,
+        name;
+      do {
+        const suffix = " " + n++;
+        name = hiveTitle.slice(0, 60 - suffix.length).trimEnd() + suffix;
+      } while (names.has(name));
+      return name;
+    }
     function create(name, state, open = true) {
       const s = pack(unpack(state)),
         d = {
@@ -5814,8 +5943,9 @@ export function mount(store, png) {
     for (const ev of ["pointerup", "pointercancel", "lostpointercapture"])
       boxEl.addEventListener(ev, endPaint, true);
     window.addEventListener("blur", endPaint);
+    const toolKeys = { q: "p", b: "l", u: "m", l: "s" };
     const commands = [
-      ...tools.map(([k, n, , desc]) => [k, n, k, desc]),
+      ...tools.map(([k, n, , desc]) => [k, n, toolKeys[k] ?? k, desc]),
       ["fit", "Fit hive", "f"],
       ["manager", "Workspace", "w"],
       ["history", "History", "j"],
@@ -5832,6 +5962,12 @@ export function mount(store, png) {
       ["redo", "Redo", "ctrl+y"],
     ];
     const hot = (k) => ws.keys[k] || commands.find((c) => c[0] === k)?.[2] || k;
+    function shortcut(k) {
+      const key = hot(k);
+      if (k === "q" && !ws.keys.q && !commands.some(([id]) => hot(id) === "b"))
+        return key + " / b";
+      return k === "h" ? key + " / Space" : key;
+    }
     const uk10 = Object.fromEntries(
       `Changelog|Журнал змін
 Changelog, unread updates|Журнал змін, є нові оновлення
@@ -6022,6 +6158,10 @@ Export image…|Експорт зображення…
 Workspace & presets|Простір і шаблони
 Save snapshot|Зберегти знімок
 Duplicate hive|Дублювати вулик
+Hive planner guide|Посібник із планування вулика
+Bee copied|Бджолу скопійовано
+Bee pasted|Бджолу вставлено
+Copy / paste bee|Копіювати / вставити бджолу
 Compare hives|Порівняти вулики
 Focus mode|Режим фокуса
 Display options|Параметри показу
@@ -6509,7 +6649,14 @@ Settings could not be saved|Не вдалося зберегти налашту�
           typeof x !== "string" ||
           !/^(ctrl\+)?(shift\+)?[a-z0-9]$/.test(x) ||
           used.has(x) ||
-          ["ctrl+n", "ctrl+s", "ctrl+o", "ctrl+shift+s"].includes(x)
+          [
+            "ctrl+c",
+            "ctrl+v",
+            "ctrl+n",
+            "ctrl+s",
+            "ctrl+o",
+            "ctrl+shift+s",
+          ].includes(x)
         )
           throw Error("key");
         if (key !== x) v.keys[k] = x;
@@ -6735,7 +6882,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
           download8,
           esc,
           groups10,
-          hot,
+          hot: shortcut,
           layout,
           prefDlg,
           recipes,
@@ -6780,7 +6927,10 @@ Settings could not be saved|Не вдалося зберегти налашту�
       document
         .querySelectorAll("[data-tool]")
         .forEach((b) =>
-          b.setAttribute("aria-keyshortcuts", hot(b.dataset.tool)),
+          b.setAttribute(
+            "aria-keyshortcuts",
+            shortcut(b.dataset.tool).replace(" / ", " "),
+          ),
         );
       const u = ws.ui,
         cl = document.body.classList;
@@ -6862,7 +7012,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
         }
         case "copy":
           dlg.close();
-          create(hiveTitle + " copy", pack(snapshot()));
+          create(duplicateName(), pack(snapshot()));
           break;
         case "rename":
           dlg.close();
@@ -7068,7 +7218,16 @@ Settings could not be saved|Не вдалося зберегти налашту�
           e.altKey
         )
           return;
-        const action = commands.find(([k]) => hot(k) === comboKey(e));
+        if (e.target.isContentEditable || e.isComposing) return;
+        if (!e.repeat && clipboardShortcut(e)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          return;
+        }
+        const key = comboKey(e);
+        const action =
+          commands.find(([k]) => hot(k) === key) ??
+          (key === "b" && !ws.keys.q ? ["q"] : null);
         if (action) {
           e.preventDefault();
           e.stopImmediatePropagation();
@@ -7091,9 +7250,7 @@ Settings could not be saved|Не вдалося зберегти налашту�
     });
     function init6() {
       for (const b of [
-        ...["undo", "redo", "pick", "trace", "hide", "dismissPanel"].map((id) =>
-          $(id),
-        ),
+        ...["undo", "redo", "pick", "trace", "hide"].map((id) => $(id)),
         ...$("selectChips").querySelectorAll("button"),
       ]) {
         let down = null,
@@ -7483,7 +7640,16 @@ Settings could not be saved|Не вдалося зберегти налашту�
       });
       try {
         const raw = store.getItem(configKey);
-        if (raw) cfg = parseCfg(JSON.parse(raw));
+        if (raw) {
+          const saved = JSON.parse(raw);
+          try {
+            cfg = parseCfg(saved);
+          } catch (error) {
+            // An older keymap may collide with the new defaults. Preserve other preferences.
+            if (error.message !== "key") throw error;
+            cfg = parseCfg({ ...saved, keys: {} });
+          }
+        }
       } catch {
         /* Optional browser preference is unavailable. */
       }
