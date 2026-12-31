@@ -103,6 +103,48 @@ test("tool hotkeys and full-width zoom", async ({ page: p }) => {
     )
     .toBe("20px");
 });
+test("empty cells keep their search picker after copying a bee", async ({
+  page: p,
+}) => {
+  const cell = (n: number) => p.locator('[data-cell="' + n + '"]');
+  await cell(45).click();
+  await p.keyboard.press("Control+c");
+  await cell(20).click();
+  await expect(p.locator("#picker")).toBeVisible();
+  await p.fill("#findBee", "Stubborn");
+  await p.keyboard.press("Control+v");
+  await expect(cell(20)).toHaveAccessibleName(/Empty/);
+  await p.fill("#findBee", "Stubborn");
+  await expect(p.locator("#results button")).toHaveCount(1);
+  await p.locator("#results button").click();
+  await expect(cell(20)).toHaveAccessibleName(/Stubborn/);
+  await cell(21).click();
+  await expect(p.locator("#picker")).toBeVisible();
+  await p.keyboard.press("Control+v");
+  await expect(p.locator("#picker")).toBeHidden();
+  await expect(cell(21)).toHaveAccessibleName(/Basic/);
+  await p.click("#undo");
+  await expect(cell(21)).toHaveAccessibleName(/Empty/);
+  await cell(22).click();
+  await expect(p.locator("#picker")).toBeVisible();
+  await p.keyboard.press("Escape");
+  await expect(p.locator("#picker")).toBeHidden();
+  await expect(cell(22)).toHaveAccessibleName(/Empty/);
+});
+test.describe("touch picker with a keyboard clipboard", () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  test("tap an empty cell to search after copying", async ({ page: p }) => {
+    await p.tap('[data-cell="45"]');
+    await p.keyboard.press("Control+c");
+    await p.tap('[data-cell="20"]');
+    await expect(p.locator("#picker")).toBeVisible();
+    await p.fill("#findBee", "Stubborn");
+    await p.locator("#results button").tap();
+    await expect(p.locator('[data-cell="20"]')).toHaveAccessibleName(
+      /Stubborn/,
+    );
+  });
+});
 test("mobile hides shortcuts until keyboard use", async ({ page: p }) => {
   await p.setViewportSize({ width: 360, height: 800 });
   await p.hover("[data-tool=v]");

@@ -3888,6 +3888,10 @@ export function mount(store, png) {
     let copiedBee = null;
     function clipboardShortcut(e) {
       const key = e.key.toLowerCase();
+      const i =
+        key === "v" && target >= 0 && hive[target] === "-" && tool === "v"
+          ? target
+          : first;
       if (
         !(e.ctrlKey || e.metaKey) ||
         e.shiftKey ||
@@ -3897,11 +3901,10 @@ export function mount(store, png) {
         gesture ||
         pickup ||
         group.size ||
-        first < 0 ||
+        i < 0 ||
         !window.getSelection()?.isCollapsed
       )
         return false;
-      const i = first;
       if (key === "c") {
         if (hive[i] === "-") return false;
         copiedBee = { code: hive[i], stats: statsOnly(traits[i]) };
@@ -3976,12 +3979,15 @@ export function mount(store, png) {
         return;
       }
       clear();
-      if (hive[i] === "-" && !(copiedBee && !details)) {
+      if (hive[i] === "-") {
         board();
         if (locked.has(i)) return notice8(label(i) + " is locked.");
         picker(i, tr10("Add bee") + " · " + label(i), true);
         results();
-        $("findBee").focus({ preventScroll: true });
+        // Keep the search available while allowing Ctrl+V on the selected cell.
+        // Once the search field is focused, normal text shortcuts apply.
+        if (copiedBee) goCell(i);
+        else $("findBee").focus({ preventScroll: true });
       } else {
         first = i;
         // A plain selection changes no hive data, combo matches or saved history.
