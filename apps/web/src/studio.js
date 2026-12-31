@@ -489,31 +489,70 @@ export function mount(store, png) {
         }
       return { hits, blocked, pending };
     }
-    function mutationChoices(r, d, i) {
-      const choices = [{ recipe: r, path: d.p }];
-      for (const other of recipes) {
-        if (
-          other === r ||
-          other.hits.length ||
-          !other.mut ||
-          (prefs.favOnly && !saved.has(other.i))
-        )
-          continue;
+    // Preview shared mutation requirements without changing planning counts or ownership.
+    const mutationTargets = new Map();
+    function pendingOutlines() {
+      mutationTargets.clear();
+      if (!cfg.dashes || adding || candidate || lit >= 0 || !overlays)
+        return "";
+      const visible = recipes.filter(
+        (r) => !r.hits.length && (!prefs.favOnly || saved.has(r.i)),
+      );
+      const paths = new Map();
+      const shared = new Set();
+      for (const r of visible) {
+        if (!r.plan) continue;
+        paths.set(r, r.plan);
+        for (const i of r.plan.m) shared.add(i);
+      }
+      for (const r of visible) {
+        if (paths.has(r) || !r.mut) continue;
         let best;
-        for (const need of pendingRequirements[other.i]) {
-          if (!need.m.includes(i) || need.p.some((j) => activeAt(j))) continue;
+        for (const need of pendingRequirements[r.i]) {
+          if (
+            !need.m.some((i) => shared.has(i)) ||
+            need.p.some((i) => activeAt(i))
+          )
+            continue;
           if (!best || need.n < best.n) best = need;
         }
-        if (best) choices.push({ recipe: other, path: best.p });
+        if (best) paths.set(r, best);
       }
-      return choices.some((c) => c.recipe.mut !== r.mut) ? choices : null;
+      const badges = new Map(),
+        owners = new Map();
+      for (const [r, d] of paths) {
+        for (const i of d.p) {
+          if (!owners.has(i)) owners.set(i, []);
+          owners.get(i).push(r);
+        }
+        for (const i of [...d.g, ...d.m]) {
+          if (!badges.has(i)) badges.set(i, { r, gift: false, choices: [] });
+          const badge = badges.get(i);
+          if (d.g.includes(i)) badge.gift = true;
+        }
+        for (const i of d.m)
+          badges.get(i).choices.push({ recipe: r, path: d.p });
+      }
+      let art = "";
+      for (const [r, d] of paths) {
+        const overlap = d.p.find((i) => owners.get(i).length > 1);
+        const lane =
+          overlap === undefined ? 0 : owners.get(overlap).indexOf(r) + 1;
+        art += pending10(r, d, lane);
+      }
+      for (const [i, badge] of badges) {
+        if (badge.choices.length) mutationTargets.set(i, badge.choices);
+        art += requirementBadge(badge, i);
+      }
+      return art;
     }
-    function requirementBadge(r, d, j) {
-      const mutation = d.m.includes(j),
-        gift = d.g.includes(j);
+    function requirementBadge({ r: owner, gift, choices: options }, j) {
+      const mutation = options.length > 0;
+      const r = options[0]?.recipe ?? owner;
       const disabled = locked.has(j);
-      const choices = mutation && !disabled && mutationChoices(r, d, j);
-      const wide = choices && gift;
+      const choices = options.some((c) => c.recipe.mut !== r.mut)
+        ? options
+        : null;
       const title = esc(
         [
           label(j),
@@ -532,32 +571,32 @@ export function mount(store, png) {
       const action = mutation
         ? `data-mutation-slot="${j}" data-recipe-index="${r.i}" role="button" tabindex="${disabled ? -1 : 0}" aria-disabled="${disabled}" aria-label="${title}"`
         : "";
-      return `<g data-requirement="${j}" transform="translate(${point(j)})">
+      return `<g data-requirement="${j}" pointer-events="none" transform="translate(${point(j)})">
         <g ${action} transform="translate(4 -18)">
           <title>${title}</title>
-          <rect x="-17" y="-14" width="34" height="28" fill="transparent"/>
-          <rect x="${wide ? -17 : -14}" y="-10" width="${wide ? 34 : 28}" height="20" rx="6" fill="#141927"/>
-          <text y="5" text-anchor="middle" font-size="13" font-weight="bold">${gift ? '<tspan fill="#ffda62">★</tspan>' : ""}${mutation ? `<tspan class="mut16" fill="${choices ? "#ffffff" : mutationColors[r.mut]}">${choices ? "M?" : "M"}</tspan>` : ""}</text>
+          <circle r="15" fill="transparent"/>
+          <circle class="markerFace" r="12" fill="#141927"/>
+          ${
+            mutation
+              ? `<g class="mut16" fill="${choices ? "#ffffff" : mutationColors[r.mut]}">
+            <circle r="2.1"/>
+            <path d="M-8.5 0A8.5 8.5 0 0 1-4.25-7.36L-1.6-2.77A3.2 3.2 0 0 0-3.2 0Z M4.25-7.36A8.5 8.5 0 0 1 8.5 0H3.2A3.2 3.2 0 0 0 1.6-2.77Z M4.25 7.36A8.5 8.5 0 0 1-4.25 7.36L-1.6 2.77A3.2 3.2 0 0 0 1.6 2.77Z"/>
+          </g>`
+              : ""
+          }
+          ${choices ? '<circle cx="11" cy="-6" r="6.5" fill="#141927"/><text x="11" y="-1.5" fill="white" font-size="13" font-weight="bold" text-anchor="middle">?</text>' : ""}
+          ${gift ? `<text x="${mutation ? -10 : 0}" y="${mutation ? 10 : 5}" text-anchor="middle" font-size="14" fill="#ffda62" stroke="#141927" stroke-width="2" paint-order="stroke">★</text>` : ""}
         </g></g>`;
     }
     function applyRequirement(button) {
       const i = Number(button.dataset.mutationSlot);
-      const r = recipes[Number(button.dataset.recipeIndex)];
-      const d = r?.plan;
-      if (
-        !button.isConnected ||
-        !d?.m.includes(i) ||
-        adding ||
-        painting ||
-        d.p.some((j) => activeAt(j)) ||
-        matchesMutation(traits[i].mutation, r.mut)
-      )
-        return;
+      const choices = mutationTargets.get(i);
+      if (!button.isConnected || !choices || adding || painting) return;
       if (locked.has(i))
         return notice8(tr10("Unlock first") + " · " + label(i));
       const old = traits[i];
-      const choices = mutationChoices(r, d, i);
-      if (!choices) return choose({ recipe: r, path: d.p });
+      if (choices.every((c) => c.recipe.mut === choices[0].recipe.mut))
+        return choose(choices[0]);
       modal(
         tr10("Choose a combo"),
         line(label(i), nameOf(hive[i])) +
@@ -583,7 +622,14 @@ export function mount(store, png) {
           choose(choices[Number(el.dataset.choice)]);
         };
       function choose({ recipe, path }) {
-        if (r.plan?.p !== d.p || traits[i] !== old || locked.has(i)) return;
+        if (
+          !mutationTargets
+            .get(i)
+            ?.some((c) => c.recipe === recipe && c.path === path) ||
+          traits[i] !== old ||
+          locked.has(i)
+        )
+          return;
         confirmRequirement(i, old, recipe, path);
       }
     }
@@ -626,23 +672,17 @@ export function mount(store, png) {
         apply();
       };
     }
-    function pending10(r) {
-      const d = r.plan;
-      if (
-        !d ||
-        r.hits.length ||
-        !cfg.dashes ||
-        adding ||
-        candidate ||
-        lit >= 0 ||
-        !overlays ||
-        (prefs.favOnly && !saved.has(r.i))
-      )
-        return "";
-      const color = ["", "", "", "#ffda62", "#cd9aff", "#ff995a"][d.type];
+    function pending10(r, d, lane) {
+      const color =
+        lane && r.mut
+          ? mutationColors[r.mut]
+          : ["", "", "", "#ffda62", "#cd9aff", "#ff995a"][d.type];
+      const line = contour(d.p, lane ? [6, 14, 10][(lane - 1) % 3] : 10.8);
       return (
-        '<g class="pending10" pointer-events="none"><path fill="none" stroke="#121b2e" stroke-width="8" d="' +
-        contour(d.p) +
+        '<g class="pending10" data-pending-name="' +
+        esc(r.title) +
+        '" pointer-events="none" stroke-linejoin="round"><path fill="none" stroke="#121b2e" stroke-width="8" d="' +
+        line +
         '"/><path fill="none" stroke="' +
         color +
         '" stroke-width="4.5" stroke-dasharray="' +
@@ -650,12 +690,8 @@ export function mount(store, png) {
           ? { 3: "3 4", 4: "13 5", 5: "12 4 3 4" }[d.type]
           : "8 5") +
         '" d="' +
-        contour(d.p) +
-        '"/>' +
-        [...new Set([...d.g, ...d.m])]
-          .map((j) => requirementBadge(r, d, j))
-          .join("") +
-        "</g>"
+        line +
+        '"/></g>'
       );
     }
     const slotNames10 = (a) => a.map(label).join(", ");
@@ -3685,7 +3721,7 @@ export function mount(store, png) {
           )
           .filter((r) => lit >= 0 || !prefs.favOnly || saved.has(r.i))
           .flatMap((r) => r.hits.map((p) => outline(r, p)))
-          .join("") + recipes.map(pending10).join("");
+          .join("") + pendingOutlines();
       let badges = "";
       hive.forEach((v, i) => {
         if (v === "-") return;
