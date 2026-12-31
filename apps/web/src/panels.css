@@ -815,7 +815,16 @@ body #bees button:is(.star, .onlyStars)[aria-pressed="true"] svg {
 body
   .boardHead
   .bar
-  > button:is(#zoomMenu, #fit, #full, #keys, #viewMenu, #openLocal, #shareImage)
+  > button:is(
+    #zoomMenu,
+    #fit,
+    #full,
+    #keys,
+    #viewMenu,
+    #duplicateHive,
+    #openLocal,
+    #shareImage
+  )
   svg {
   display: block;
   width: var(--glyph-size, 24px);
@@ -861,13 +870,21 @@ body .boardHead .bar {
   gap: 4px;
 }
 body .boardHead .bar.compactZoom {
-  --action-width: clamp(24px, 8.5cqw, 36px);
+  --action-width: clamp(22px, 7.8cqw, 36px);
   padding-inline: 6px;
 }
 body
   .boardHead
   .bar
-  > button:is(#fit, #full, #keys, #viewMenu, #openLocal, #shareImage),
+  > button:is(
+    #fit,
+    #full,
+    #keys,
+    #viewMenu,
+    #duplicateHive,
+    #openLocal,
+    #shareImage
+  ),
 body .boardHead .bar.compactZoom > button#zoomMenu,
 body .boardHead .bar #zoomControls button:is(#plus, #scale, #minus) {
   display: grid;
@@ -958,4 +975,25 @@ body.noComboMotion :is(.recipe, .recipe *, #board .pending10, #board .bounce) {
   background: var(--panel);
   color: var(--text);
   font: 12px monospace;
+}
+
+/* The canvas continues behind the floating tools. */
+body #stage #canvas {
+  margin-left: 0;
+}
+#stage:has(#canvas.zoomed)::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 20px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--bg, #0c1018), transparent);
+  backdrop-filter: blur(4px);
+  mask-image: linear-gradient(to bottom, black, transparent);
+}
+body[data-skin="Light"] #stage {
+  --bg: #e5ebf6;
+}
+body.noShadows #stage::after {
+  backdrop-filter: none;
 }

@@ -1,7 +1,35 @@
-export const alphaVersion = "0.2.7";
+export const alphaVersion = "0.2.8";
 export const releaseLabel = "Alpha " + alphaVersion;
 export const releaseEntry = [
   alphaVersion,
+  "Copy hives and bees, and work across a wider canvas",
+  "Копіювання вуликів і бджіл та ширше полотно",
+  [
+    [
+      0,
+      "Use Duplicate hive beside the folder to open an independent, numbered copy in a new tab.",
+      "Кнопка «Дублювати вулик» біля папки відкриває незалежну нумеровану копію в новій вкладці.",
+    ],
+    [
+      0,
+      "Select a bee and press Ctrl+C. Select a cell in any hive and press Ctrl+V to paste its species, level, Gifted status and mutation type. Locks and Beequips stay behind.",
+      "Виберіть бджолу й натисніть Ctrl+C. Виберіть комірку в будь-якому вулику й натисніть Ctrl+V, щоб вставити вид, рівень, обдарованість і тип мутації. Блокування й спорядження не копіюються.",
+    ],
+    [
+      1,
+      "Start with Select (V). Use I for Eyedropper, P or B for Brush, L for Levels, G for Gifted, M for Mutation, S for Lock, E for Eraser and H for Pan. Hold Space to pan temporarily.",
+      "Починайте з вибору (V). I — піпетка, P або B — пензель, L — рівні, G — обдарованість, M — мутація, S — замок, E — гумка, H — переміщення. Утримуйте пробіл для тимчасового переміщення.",
+    ],
+    [
+      1,
+      "Mobile tooltips show shortcuts once you use a keyboard. The hive extends behind the floating toolbar, with a soft top edge when zoomed in.",
+      "На мобільних пристроях підказки показують клавіші після використання клавіатури. Вулик займає всю ширину під панеллю інструментів, а верхній край плавно розмивається при збільшенні.",
+    ],
+  ],
+  ["31 Dec 2026", "31 груд. 2026"],
+] as const;
+export const release027 = [
+  "0.2.7",
   "One-tap mutations and clearer combo outlines",
   "Мутації одним дотиком і чіткіші контури комбінацій",
   [

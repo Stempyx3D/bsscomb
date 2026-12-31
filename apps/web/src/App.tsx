@@ -318,6 +318,17 @@ export function App() {
                 aria-controls="viewOptions"
               ></button>
               <button
+                id="duplicateHive"
+                data-op="copy"
+                title="Duplicate hive"
+                aria-label="Duplicate hive"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="8" y="8" width="13" height="13" rx="2" />
+                  <path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2" />
+                </svg>
+              </button>
+              <button
                 id="openLocal"
                 title="Open project or JSON"
                 aria-label="Open project or JSON"

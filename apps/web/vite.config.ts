@@ -91,6 +91,7 @@ export default defineConfig({
  })()))
  self.addEventListener("fetch",e=>{
  if(e.request.method!=="GET"||!e.request.url.startsWith(self.registration.scope))return
+ if(e.request.mode==="navigate" && new URL(e.request.url).pathname===new URL("about/",self.registration.scope).pathname)return
  const req=e.request.mode==="navigate"?"index.html":e.request.url.slice(self.registration.scope.length)
  if(!shell.includes(req))return
  e.respondWith(caches.open(key).then(async c=>(await c.match(urlFor(req),{ignoreVary:true}))||fetch(e.request)))

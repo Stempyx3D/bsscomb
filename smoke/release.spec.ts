@@ -261,6 +261,9 @@ test("Alpha release appears once after a 0.13 upgrade and has Ukrainian tool lab
   );
   await p.keyboard.press("Escape");
   await p.click("#change17");
+  await expect(p.locator("#detail17")).toContainText("Alpha 0.2.8");
+  await expect(p.locator("#detail17")).toContainText("Ctrl+C");
+  await p.getByRole("button", { name: "Alpha 0.2.7", exact: true }).click();
   await expect(p.locator("#detail17")).toContainText(
     "Alpha 0.2.7 · 27 груд. 2026",
   );
@@ -290,7 +293,7 @@ test("Alpha release appears once after a 0.13 upgrade and has Ukrainian tool lab
   await expect(p.locator("#detail17")).toContainText("позначки рівнів");
   await p.getByRole("button", { name: "Alpha 0.2.3", exact: true }).click();
   await expect(p.locator("#detail17")).toContainText("раз за кадр");
-  await p.fill("#search17", "спорядження");
+  await p.fill("#search17", "41 предмета");
   await p.selectOption("#filter17", "0");
   await expect(p.locator("#detail17")).toContainText("41 предмета");
   await expect(p.locator("#detail17 .tag2")).toHaveCount(0);
