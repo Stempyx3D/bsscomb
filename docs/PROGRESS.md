@@ -1,5 +1,9 @@
 # Development handoff
 
+## Combo catalog review, 1 January 2027
+
+Compared the 204 layouts, Gifted slots and mutation requirements against [BSS Tools](https://bss-tools.com/hive-combos). Keep placements and saved IDs unchanged. The [December 25 change history](https://bss-tools.com/hive-combos/changelog) lists Melody granting +20% Bubble Pollen for Hyper Pop and a limit of 10 concurrent Fire Bees from Hot Potato. [Output Lag](https://outputlag.com/guides/bee-swarm-hive-combos/) also reports the Melody bonus. [BSSMeta](https://bssmeta.org/guides/hive-combos) lists +10% and omits the summon limit. These are community reports pending in-game verification. Check both languages in the live catalog. No archive or save changes.
+
 ## Alpha 0.2.8 empty-cell picker hotfix
 
 Following [#51](https://github.com/Stempyx3D/bsscomb/pull/51), keep the search picker visible even when a bee has been copied. Focus the target cell while the clipboard is populated so Ctrl+V can paste directly, and preserve native text shortcuts when the search input is focused. No project format or release version change. Regression coverage in smoke/update028.spec.ts. Pending independent review and Verify.
