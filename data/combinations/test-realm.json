@@ -416,7 +416,7 @@
     "familyId": "family-k01c12O10k21",
     "sourceId": "HC321",
     "name": "Hot Potato",
-    "effect": "Fuzz Bombs throw Inferno",
+    "effect": "Fuzz Bombs lob Inferno when they pop. Up to 10 Fire Bees can be active from this combo at once",
     "cells": [
       ["k", 0, 0],
       ["c", 0, 2],
@@ -1798,7 +1798,7 @@
     "familyId": "family-N02F00K13",
     "sourceId": "HC391",
     "name": "Hyper Pop",
-    "effect": "+10% bubble pollen. Melody creates 2 bubbles",
+    "effect": "Melody grants +20% bubble pollen and creates 2 bubbles",
     "cells": [
       ["N", 0, 0],
       ["F", 0, 2],
