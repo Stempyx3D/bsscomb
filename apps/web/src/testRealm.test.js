@@ -4,6 +4,14 @@ import { catalog as archive } from "../../../packages/game-data/src";
 import { catalog } from "../../../packages/game-data/src/testRealm";
 import { readRoster, workspaceFrame, retiredPriority } from "./inventory";
 
+test("live effects distinguish Melody bonuses and the Inferno summon cap", () => {
+  const effect = (id) => patterns.find((r) => r.sourceId === id).effect;
+  expect(effect("HC391")).toMatch(
+    /Melody grants \+20% bubble pollen and creates 2 bubbles/,
+  );
+  expect(effect("HC321")).toMatch(/Inferno.*10 Fire Bees/);
+});
+
 test("Beesmas mutation gates apply to every member", () => {
   for (const [id, mutation] of [
     ["HC366", "Critical Chance"],
